@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / memory
 
-已学习 0 / 23
+已学习 0 / 25
 
 - [ ] [Shared memory](shared_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.shared_memory -->
   - Each block has its own shared array; each lane reads its initialized element.
@@ -71,3 +71,9 @@
 - [ ] [Generic device address space](generic_pointer.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.generic_pointer -->
   - The same device function consumes either global or shared pointers; address-space predicates identify the originating memory.
   - 先修 [shared_memory](shared_memory.cu), [device_recursion](../execution/device_recursion.cu)
+- [ ] [atomicOr](atomic_or.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_or -->
+  - Concurrent lanes set disjoint bits of one mask without lost updates.
+  - 先修 [atomic_add](atomic_add.cu)
+- [ ] [Export and import a VMM handle](vmm_shareable_handle.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_shareable_handle -->
+  - A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other.
+  - 先修 [vmm_mapping](vmm_mapping.cu)

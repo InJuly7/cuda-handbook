@@ -1,0 +1,59 @@
+/* demo-meta
+{
+  "id": "sm80.combination.matrix.gated_mla_epilogue",
+  "title": "Sigmoid gate over GEMM output",
+  "stage": "sm80",
+  "kind": "combination",
+  "topic": "matrix",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [],
+  "variants": [],
+  "knowledge_points": [
+    "A learned projection produces a sigmoid gate applied to an independent activation before BF16 output conversion."
+  ],
+  "prerequisites": [
+    "sm80.combination.numeric.activation_functions",
+    "sm80.cuda.numeric.bfloat16_conversion"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include "verify.hpp"
+#include <cstdio>
+#include <cstdlib>
+#include <cuda_bf16.h>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+__global__ void gated_mla_epilogue_kernel(float* out) {
+    int i = threadIdx.x;
+    float a = float(i % 7 - 3), g = float(i % 5 - 2);
+    out[i] = __bfloat162float(__float2bfloat16(a / (1.f + expf(-g))));
+}
+int main() {
+    float host[32]{}, *device = nullptr;
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+
+    gated_mla_epilogue_kernel<<<1, 32>>>(device);
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::check_indices(32, [&](int i) {
+        float v = (i % 7 - 3) / (1 + std::exp(float(2 - i % 5)));
+        return std::abs(host[i] - v) < 0.01f;
+    });
+
+    CUDA_CHECK(cudaFree(device));
+}

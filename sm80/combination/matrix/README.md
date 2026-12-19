@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / matrix
 
-已学习 0 / 4
+已学习 0 / 22
 
 - [ ] [One thread per matrix output](matmul_naive.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_naive -->
   - Row-major offset arithmetic maps a thread to one dot product; non-square shapes are checked.
@@ -14,3 +14,57 @@
 - [ ] [Convolution lowering to GEMM](im2col_gemm.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.im2col_gemm -->
   - Input patches are expanded into columns indexed by channel and filter coordinates; matrix multiplication reproduces direct convolution.
   - 先修 [cnn_forward](../image/cnn_forward.cu), [matmul_naive](matmul_naive.cu)
+- [ ] [Grouped GEMM tile map](grouped_tile_map.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.grouped_tile_map -->
+  - One output task per valid expert tile records its expert and local tile, including experts with zero tiles.
+  - 先修 [expert_prefix_offsets](../scan/expert_prefix_offsets.cu)
+- [ ] [Split-K partial GEMM reduction](splitk_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.splitk_reduce -->
+  - Accumulators for disjoint K segments can be reduced into the same output element.
+  - 先修 [matmul_tiled](matmul_tiled.cu)
+- [ ] [BF16 high plus scaled residual weight](bf16_residual_weight.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.bf16_residual_weight -->
+  - Represent an FP32 weight by two BF16 terms, then combine two dot products to recover precision.
+  - 先修 [bfloat16_conversion](../../cuda/numeric/bfloat16_conversion.cu), [splitk_reduce](splitk_reduce.cu)
+- [ ] [Online softmax with weighted values](online_softmax.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.online_softmax -->
+  - Streaming tiles update the running max, denominator, and numerator by rescaling old state before adding new terms.
+  - 先修 [softmax_merge_stats](../reduction/softmax_merge_stats.cu)
+- [ ] [Causal attention mask](attention_causal_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_causal_mask -->
+  - Masked future positions contribute zero probability and valid prefix probabilities sum to one.
+  - 先修 [stable_softmax](../reduction/stable_softmax.cu)
+- [ ] [Combine split-K attention outputs](attention_splitk_combine.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_splitk_combine -->
+  - Normalized per-split vectors are merged with log-sum-exp weights, retaining the full attention result.
+  - 先修 [online_softmax](online_softmax.cu), [softmax_merge_stats](../reduction/softmax_merge_stats.cu)
+- [ ] [Block-sparse attention tile compaction](attention_sparse_tiles.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_sparse_tiles -->
+  - A ballot and population count compact active tiles into an ordered per-query list.
+  - 先修 [warp_compaction](../warp/warp_compaction.cu)
+- [ ] [Persistent tiled attention task assignment](attention_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_tile_schedule -->
+  - A prefix of query tile counts maps flattened tile ids to variable-length sequences and local tile offsets.
+  - 先修 [grouped_tile_map](grouped_tile_map.cu)
+- [ ] [Blockwise scaled partial GEMM](blockwise_scaled_gemm.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.blockwise_scaled_gemm -->
+  - Each K tile has independent input and weight scales applied to its dot product before accumulation.
+  - 先修 [splitk_reduce](splitk_reduce.cu)
+- [ ] [Warp prefix task lookup](grouped_tile_scan.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.grouped_tile_scan -->
+  - A warp scans group tile counts and uses ballot plus first-set-bit to locate the owner of a flattened tile id.
+  - 先修 [grouped_tile_map](grouped_tile_map.cu), [ffs](../../cuda/numeric/ffs.cu)
+- [ ] [Reverse zigzag tile traversal](reverse_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.reverse_tile_schedule -->
+  - Successive persistent workers cover tiles in alternating directions while preserving a one-to-one work assignment.
+  - 先修 [persistent_work_queue](../execution/persistent_work_queue.cu)
+- [ ] [Two projections sharing input registers](paired_dot_product.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.paired_dot_product -->
+  - A single input element updates two independent dot-product accumulators.
+  - 先修 [fmaf_rn](../../cuda/numeric/fmaf_rn.cu)
+- [ ] [Gated channel mixing epilogue](gated_channel_mix.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_channel_mix -->
+  - Four input channels are weighted by per-row gates and collapsed to a single hidden vector.
+  - 先修 [paired_dot_product](paired_dot_product.cu)
+- [ ] [Gated mix with fused RMS normalization](gated_mix_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_mix_rmsnorm -->
+  - The mixed hidden value is retained in registers and used directly for row RMS normalization.
+  - 先修 [gated_channel_mix](gated_channel_mix.cu), [rmsnorm](../reduction/rmsnorm.cu)
+- [ ] [STEM strided sample-group reduction](stem_sample_group_sum.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.stem_sample_group_sum -->
+  - Token rows separated by a stride are summed with individual scales; K groups are stored in reverse order.
+  - 先修 [blockwise_scaled_gemm](blockwise_scaled_gemm.cu)
+- [ ] [STEM Frobenius score epilogue](stem_frobenius_epilogue.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.stem_frobenius_epilogue -->
+  - A scaled Q-flat dot K-flat product adds a per-K-block bias and excludes positions beyond the causal frontier.
+  - 先修 [stem_sample_group_sum](stem_sample_group_sum.cu), [stem_vbias_normalize](../reduction/stem_vbias_normalize.cu)
+- [ ] [Sparse mask with sink, window and diagonal](stem_sparse_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.stem_sparse_mask -->
+  - A top-K threshold combines with fixed initial and recent-window positions and the absolute query diagonal.
+  - 先修 [stem_radix_budget](../sorting/stem_radix_budget.cu)
+- [ ] [Sigmoid gate over GEMM output](gated_mla_epilogue.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_mla_epilogue -->
+  - A learned projection produces a sigmoid gate applied to an independent activation before BF16 output conversion.
+  - 先修 [activation_functions](../numeric/activation_functions.cu), [bfloat16_conversion](../../cuda/numeric/bfloat16_conversion.cu)

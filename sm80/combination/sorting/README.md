@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / sorting
 
-已学习 0 / 8
+已学习 0 / 18
 
 - [ ] [Stable parallel merge using co-rank](merge_corank.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.merge_corank -->
   - Binary-search co-rank identifies the next item from two sorted arrays; equality favors the left input.
@@ -26,3 +26,33 @@
 - [ ] [Two records per lane in radix sort](radix_coarsened.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.radix_coarsened -->
   - Warp prefix scans count two local records per lane for every digit, keeping the sort stable while each lane processes multiple keys.
   - 先修 [radix_sort](radix_sort.cu), [scan_coarsened](../scan/scan_coarsened.cu)
+- [ ] [Warp bitonic candidate selection](warp_bitonic_topk.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.warp_bitonic_topk -->
+  - Shuffle-based compare-exchange sorts values descending with deterministic index tie-breaking to retain top candidates.
+  - 先修 [shfl_xor_sync](../../cuda/warp/shfl_xor_sync.cu)
+- [ ] [Merge independent local top-K lists](merge_local_topk.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.merge_local_topk -->
+  - Keeping K candidates from each partition is sufficient for exact global top-K with a common tie rule.
+  - 先修 [warp_bitonic_topk](warp_bitonic_topk.cu)
+- [ ] [Ordered FP32 radix keys](ordered_float_key.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.ordered_float_key -->
+  - IEEE float bit encodings become descending integer keys across negative values, signed zero and positive values.
+  - 先修 [bitcast](../../cuda/numeric/bitcast.cu)
+- [ ] [Coarse top-K bins from FP16](fp16_coarse_key.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.fp16_coarse_key -->
+  - FP16 rounding followed by sign ordering and a high-bit bin projection coalesces nearby scores while preserving descending bin order.
+  - 先修 [ordered_float_key](ordered_float_key.cu), [low_precision_bitcast](../../cuda/numeric/low_precision_bitcast.cu)
+- [ ] [Exact FP16 bin boundary in FP32](fp16_rounding_boundary.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.fp16_rounding_boundary -->
+  - The midpoint between neighboring FP16 values rounds to the even significand; an odd accepted endpoint requires advancing one FP32 ULP.
+  - 先修 [fp16_coarse_key](fp16_coarse_key.cu)
+- [ ] [Find a rank threshold with histogram prefix sums](histogram_rank_threshold.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.histogram_rank_threshold -->
+  - A bin prefix locates the first bin containing a target rank and yields the number strictly above its boundary.
+  - 先修 [histogram_private](../histogram/histogram_private.cu), [kogge_stone](../scan/kogge_stone.cu)
+- [ ] [Refine top-K boundary with 11-11-10 radix passes](radix_refine_boundary.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.radix_refine_boundary -->
+  - Three descending-key histogram passes keep the candidates sharing the selected prefix and resolve a rank to an exact FP32 bit pattern.
+  - 先修 [histogram_rank_threshold](histogram_rank_threshold.cu), [ordered_float_key](ordered_float_key.cu)
+- [ ] [Exact top-K tie backfill](topk_equal_ties.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.topk_equal_ties -->
+  - Only entries above the threshold and a bounded subset of equal entries are emitted, preserving exactly K results.
+  - 先修 [warp_compaction](../warp/warp_compaction.cu), [histogram_rank_threshold](histogram_rank_threshold.cu)
+- [ ] [Sampled top-K threshold with exact fallback](topk_sampled_fallback.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.topk_sampled_fallback -->
+  - A sampled threshold may underfill K; the full-row histogram provides a fallback that preserves exact candidate count.
+  - 先修 [histogram_rank_threshold](histogram_rank_threshold.cu)
+- [ ] [BF16 radix selection by count](stem_radix_budget.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.stem_radix_budget -->
+  - An MSB-first bit probe retains a threshold bit whenever at least K finite ordered values meet it.
+  - 先修 [bf16_ordered_threshold](../numeric/bf16_ordered_threshold.cu), [popc](../../cuda/numeric/popc.cu)

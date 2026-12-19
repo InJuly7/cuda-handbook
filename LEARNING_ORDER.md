@@ -189,6 +189,104 @@
 - [ ] [Four-way spatial partition](sm80/combination/algorithms/quadrant_partition.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.quadrant_partition -->
 - [ ] [Adaptive child grid sizes](sm80/combination/execution/adaptive_child_grid.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.adaptive_child_grid -->
 - [ ] [Shared-memory occupancy limits](sm80/cuda/runtime/occupancy_shared.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
+- [ ] [ex2.approx.ftz.f32](sm80/ptx/numeric/ex2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.ex2_approx -->
+- [ ] [lg2.approx.ftz.f32](sm80/ptx/numeric/lg2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.lg2_approx -->
+- [ ] [rcp.approx.ftz.f32](sm80/ptx/numeric/rcp_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.rcp_approx -->
+- [ ] [sqrt.approx.ftz.f32](sm80/ptx/numeric/sqrt_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.sqrt_approx -->
+- [ ] [rsqrt.approx.ftz.f32](sm80/ptx/numeric/rsqrt_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.rsqrt_approx -->
+- [ ] [__byte_perm](sm80/cuda/numeric/byte_perm.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.byte_perm -->
+- [ ] [__ffs](sm80/cuda/numeric/ffs.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.ffs -->
+- [ ] [__umulhi](sm80/cuda/numeric/umulhi.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.umulhi -->
+- [ ] [Packed BF16 pair conversion](sm80/cuda/numeric/bfloat162_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bfloat162_conversion -->
+- [ ] [FP16/BF16 bit reinterpretation](sm80/cuda/numeric/low_precision_bitcast.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.low_precision_bitcast -->
+- [ ] [atomicOr](sm80/cuda/memory/atomic_or.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_or -->
+- [ ] [Contiguous and strided subwarp reduction](sm80/combination/warp/subwarp_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.subwarp_reduce -->
+- [ ] [Half-warp maximum](sm80/combination/warp/half_warp_max.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.half_warp_max -->
+- [ ] [Volatile vector global load](sm80/ptx/memory/ld_global_volatile.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global_volatile -->
+- [ ] [Cache-global vector load](sm80/ptx/memory/ld_global_cg_vector.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global_cg_vector -->
+- [ ] [cp.async source-size zero fill](sm80/ptx/async/cp_async_zero_fill.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_zero_fill -->
+- [ ] [System-scope CAS memory ordering](sm80/ptx/synchronization/atom_cas_memory_order.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.atom_cas_memory_order -->
+- [ ] [Stream-ordered allocation](sm80/cuda/runtime/async_alloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.async_alloc -->
+- [ ] [CUDA pipeline intrinsics](sm80/cuda/async/pipeline_intrinsics.cu) - `sm_80`  <!-- lesson: sm80.cuda.async.pipeline_intrinsics -->
+- [ ] [SiLU gate and multiply](sm80/combination/numeric/silu_gate.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.silu_gate -->
+- [ ] [Sigmoid, ReLU and softplus](sm80/combination/numeric/activation_functions.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.activation_functions -->
+- [ ] [Warp RMS normalization](sm80/combination/reduction/rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.rmsnorm -->
+- [ ] [Multi-warp RMS normalization](sm80/combination/reduction/multiwarp_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.multiwarp_rmsnorm -->
+- [ ] [NeoX rotary position embedding](sm80/combination/numeric/rope_neox.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.rope_neox -->
+- [ ] [Paged KV-cache indexing](sm80/combination/memory/paged_kv_cache.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.paged_kv_cache -->
+- [ ] [Clear unused cache rows](sm80/combination/memory/kv_cache_clear_tail.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.kv_cache_clear_tail -->
+- [ ] [RMSNorm followed by RoPE](sm80/combination/numeric/rope_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.rope_rmsnorm -->
+- [ ] [Sign-sensitive repetition penalty](sm80/combination/numeric/repetition_penalty.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.repetition_penalty -->
+- [ ] [Stable warp softmax](sm80/combination/reduction/stable_softmax.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.stable_softmax -->
+- [ ] [Merge split softmax statistics](sm80/combination/reduction/softmax_merge_stats.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.softmax_merge_stats -->
+- [ ] [Guarded Gumbel transform](sm80/combination/numeric/gumbel_noise.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.gumbel_noise -->
+- [ ] [Philox device RNG](sm80/cuda/numeric/philox_uniform.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.philox_uniform -->
+- [ ] [Warp bitonic candidate selection](sm80/combination/sorting/warp_bitonic_topk.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.warp_bitonic_topk -->
+- [ ] [Merge independent local top-K lists](sm80/combination/sorting/merge_local_topk.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.merge_local_topk -->
+- [ ] [Nucleus sampling prefix cutoff](sm80/combination/scan/top_p_cutoff.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.top_p_cutoff -->
+- [ ] [Gumbel-max token selection](sm80/combination/reduction/gumbel_argmax.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.gumbel_argmax -->
+- [ ] [Packed repetition-mask update](sm80/combination/memory/sampling_penalty_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.sampling_penalty_mask -->
+- [ ] [Shared expert histogram](sm80/combination/histogram/expert_route_counts.cu) - `sm_80`  <!-- lesson: sm80.combination.histogram.expert_route_counts -->
+- [ ] [Expert prefix offsets and padded tiles](sm80/combination/scan/expert_prefix_offsets.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.expert_prefix_offsets -->
+- [ ] [Atomic expert-local routing](sm80/combination/algorithms/expert_row_route.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.expert_row_route -->
+- [ ] [Locate an expert by cumulative row offsets](sm80/combination/algorithms/expert_group_lookup.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.expert_group_lookup -->
+- [ ] [Grouped GEMM tile map](sm80/combination/matrix/grouped_tile_map.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.grouped_tile_map -->
+- [ ] [Weighted MoE output reduction](sm80/combination/algorithms/moe_weighted_gather.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.moe_weighted_gather -->
+- [ ] [Split-K partial GEMM reduction](sm80/combination/matrix/splitk_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.splitk_reduce -->
+- [ ] [BF16 high plus scaled residual weight](sm80/combination/matrix/bf16_residual_weight.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.bf16_residual_weight -->
+- [ ] [Online softmax with weighted values](sm80/combination/matrix/online_softmax.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.online_softmax -->
+- [ ] [Causal attention mask](sm80/combination/matrix/attention_causal_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_causal_mask -->
+- [ ] [Combine split-K attention outputs](sm80/combination/matrix/attention_splitk_combine.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_splitk_combine -->
+- [ ] [Block-sparse attention tile compaction](sm80/combination/matrix/attention_sparse_tiles.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_sparse_tiles -->
+- [ ] [Persistent tiled attention task assignment](sm80/combination/matrix/attention_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_tile_schedule -->
+- [ ] [Greedy decode tile load balancing](sm80/combination/algorithms/greedy_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.greedy_tile_schedule -->
+- [ ] [Ordered FP32 radix keys](sm80/combination/sorting/ordered_float_key.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.ordered_float_key -->
+- [ ] [Coarse top-K bins from FP16](sm80/combination/sorting/fp16_coarse_key.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.fp16_coarse_key -->
+- [ ] [Exact FP16 bin boundary in FP32](sm80/combination/sorting/fp16_rounding_boundary.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.fp16_rounding_boundary -->
+- [ ] [Find a rank threshold with histogram prefix sums](sm80/combination/sorting/histogram_rank_threshold.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.histogram_rank_threshold -->
+- [ ] [Refine top-K boundary with 11-11-10 radix passes](sm80/combination/sorting/radix_refine_boundary.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.radix_refine_boundary -->
+- [ ] [Exact top-K tie backfill](sm80/combination/sorting/topk_equal_ties.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.topk_equal_ties -->
+- [ ] [Sampled top-K threshold with exact fallback](sm80/combination/sorting/topk_sampled_fallback.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.topk_sampled_fallback -->
+- [ ] [Shared candidate buffer with global overflow](sm80/combination/memory/candidate_spill.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.candidate_spill -->
+- [ ] [Byte interleave using permutation](sm80/combination/memory/byte_interleave_0189.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.byte_interleave_0189 -->
+- [ ] [XOR swizzle for shared-memory tiles](sm80/combination/memory/xor_shared_swizzle.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.xor_shared_swizzle -->
+- [ ] [Group-padded scale layout transpose](sm80/combination/memory/transpose_scale_layout.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.transpose_scale_layout -->
+- [ ] [Blockwise scaled partial GEMM](sm80/combination/matrix/blockwise_scaled_gemm.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.blockwise_scaled_gemm -->
+- [ ] [Warp prefix task lookup](sm80/combination/matrix/grouped_tile_scan.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.grouped_tile_scan -->
+- [ ] [Persistent CTA work queue](sm80/combination/execution/persistent_work_queue.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.persistent_work_queue -->
+- [ ] [Reverse zigzag tile traversal](sm80/combination/matrix/reverse_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.reverse_tile_schedule -->
+- [ ] [Two projections sharing input registers](sm80/combination/matrix/paired_dot_product.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.paired_dot_product -->
+- [ ] [Gated channel mixing epilogue](sm80/combination/matrix/gated_channel_mix.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_channel_mix -->
+- [ ] [Gated mix with fused RMS normalization](sm80/combination/matrix/gated_mix_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_mix_rmsnorm -->
+- [ ] [Merge split hidden-dimension norm](sm80/combination/reduction/split_hidden_norm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.split_hidden_norm -->
+- [ ] [BF16 ordered radix threshold](sm80/combination/numeric/bf16_ordered_threshold.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.bf16_ordered_threshold -->
+- [ ] [Two-shot logical-rank allreduce](sm80/combination/reduction/two_shot_allreduce.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.two_shot_allreduce -->
+- [ ] [Reduce, residual add and RMSNorm](sm80/combination/reduction/allreduce_residual_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.allreduce_residual_rmsnorm -->
+- [ ] [cp.async with explicit L2 policy](sm80/ptx/async/cp_async_cache_policy.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_cache_policy -->
+- [ ] [4-byte cp.async zero fill](sm80/ptx/async/cp_async_ca_zero_fill.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_ca_zero_fill -->
+- [ ] [Runtime named warpgroup barrier](sm80/ptx/synchronization/named_warpgroup_barrier.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.named_warpgroup_barrier -->
+- [ ] [Two-stage cp.async pipeline](sm80/combination/async/cp_async_double_buffer.cu) - `sm_80`  <!-- lesson: sm80.combination.async.cp_async_double_buffer -->
+- [ ] [Release reduction counter](sm80/ptx/memory/red_release_counter.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.red_release_counter -->
+- [ ] [Last-arriving CTA reduction](sm80/combination/synchronization/last_cta_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.synchronization.last_cta_reduce -->
+- [ ] [Lamport negative-zero sentinel](sm80/combination/synchronization/lamport_sentinel.cu) - `sm_80`  <!-- lesson: sm80.combination.synchronization.lamport_sentinel -->
+- [ ] [Lamport three-buffer rotation](sm80/combination/memory/lamport_triple_buffer.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.lamport_triple_buffer -->
+- [ ] [STEM strided sample-group reduction](sm80/combination/matrix/stem_sample_group_sum.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.stem_sample_group_sum -->
+- [ ] [STEM max-downsampled V norm](sm80/combination/reduction/stem_v_norm_down.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.stem_v_norm_down -->
+- [ ] [STEM value-norm bias normalization](sm80/combination/reduction/stem_vbias_normalize.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.stem_vbias_normalize -->
+- [ ] [STEM Frobenius score epilogue](sm80/combination/matrix/stem_frobenius_epilogue.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.stem_frobenius_epilogue -->
+- [ ] [BF16 radix selection by count](sm80/combination/sorting/stem_radix_budget.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.stem_radix_budget -->
+- [ ] [Sparse mask with sink, window and diagonal](sm80/combination/matrix/stem_sparse_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.stem_sparse_mask -->
+- [ ] [Absolute-position sparse attention budget](sm80/combination/algorithms/stem_prompt_budget.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.stem_prompt_budget -->
+- [ ] [Pack-transpose FP8 V registers](sm80/combination/memory/fp8_v_transpose_pack.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.fp8_v_transpose_pack -->
+- [ ] [Fast constant division and modulo](sm80/combination/numeric/fast_divmod.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.fast_divmod -->
+- [ ] [Sigmoid gate over GEMM output](sm80/combination/matrix/gated_mla_epilogue.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_mla_epilogue -->
+- [ ] [Cooperative count and route](sm80/combination/algorithms/cooperative_expert_route.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.cooperative_expert_route -->
+- [ ] [Export and import a VMM handle](sm80/cuda/memory/vmm_shareable_handle.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_shareable_handle -->
+- [ ] [CUB block exclusive scan](sm80/cuda/scan/cub_block_scan.cu) - `sm_80`  <!-- lesson: sm80.cuda.scan.cub_block_scan -->
+- [ ] [CUB block reduction](sm80/cuda/reduction/cub_block_reduce.cu) - `sm_80`  <!-- lesson: sm80.cuda.reduction.cub_block_reduce -->
+- [ ] [CUB block radix sort key-value](sm80/cuda/sorting/cub_radix_sort.cu) - `sm_80`  <!-- lesson: sm80.cuda.sorting.cub_radix_sort -->
+- [ ] [PTX predicate selection](sm80/ptx/numeric/selp.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.selp -->
+- [ ] [PTX zero-extension conversion](sm80/ptx/numeric/cvt_u64_u32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.cvt_u64_u32 -->
 
 ## Hopper / SM90
 
@@ -208,6 +306,32 @@
 - [ ] [WGMMA register/shared](sm90/ptx/matrix/wgmma_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_rs -->
 - [ ] [Warpgroup register budget](sm90/ptx/execution/setmaxnreg.cu) - `sm_90a`  <!-- lesson: sm90.ptx.execution.setmaxnreg -->
 - [ ] [Driver entry point lookup](sm90/cuda/runtime/driver_entry_point.cu) - `sm_90`  <!-- lesson: sm90.cuda.runtime.driver_entry_point -->
+- [ ] [Packed FP8 x4 conversion](sm90/cuda/numeric/fp8x4_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8x4_conversion -->
+- [ ] [Programmatic dependent launch](sm90/cuda/runtime/programmatic_launch.cu) - `sm_90`  <!-- lesson: sm90.cuda.runtime.programmatic_launch -->
+- [ ] [Half-warp FP8 block quantization](sm90/combination/numeric/fp8_block_quant.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.fp8_block_quant -->
+- [ ] [Scaled FP8 vector body plus scalar tail](sm90/combination/numeric/fp8_scale_tail.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.fp8_scale_tail -->
+- [ ] [Fused SiLU, multiply and scaled FP8 output](sm90/combination/numeric/fused_silu_fp8.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.fused_silu_fp8 -->
+- [ ] [RMSNorm with two FP8 output scales](sm90/combination/reduction/rmsnorm_multi_scale.cu) - `sm_90`  <!-- lesson: sm90.combination.reduction.rmsnorm_multi_scale -->
+- [ ] [Per-head FP8 KV-cache scaling](sm90/combination/numeric/kv_fp8_per_head.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.kv_fp8_per_head -->
+- [ ] [Nonblocking mbarrier.test_wait parity](sm90/ptx/synchronization/mbarrier_test_parity.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.mbarrier_test_parity -->
+- [ ] [Remote cluster mbarrier arrival](sm90/ptx/synchronization/cluster_barrier_remote.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.cluster_barrier_remote -->
+- [ ] [Remote cluster mbarrier transaction](sm90/ptx/synchronization/cluster_barrier_tx.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.cluster_barrier_tx -->
+- [ ] [Async proxy fence for global data](sm90/ptx/async/fence_proxy_global.cu) - `sm_90`  <!-- lesson: sm90.ptx.async.fence_proxy_global -->
+- [ ] [Vector BF16x2 reduction store](sm90/ptx/memory/red_bf16_vector.cu) - `sm_90`  <!-- lesson: sm90.ptx.memory.red_bf16_vector -->
+- [ ] [Two-stage barrier ring with phase reuse](sm90/combination/async/mbarrier_ring.cu) - `sm_90`  <!-- lesson: sm90.combination.async.mbarrier_ring -->
+- [ ] [Device-side tensor map update](sm90/ptx/tma/tensormap_replace.cu) - `sm_90a`  <!-- lesson: sm90.ptx.tma.tensormap_replace -->
+- [ ] [WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_fp8_ss -->
+- [ ] [WGMMA bf16.bf16](sm90/ptx/matrix/wgmma_bf16_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_bf16_ss -->
+- [ ] [FP8 attention per-token QK and per-head V scales](sm90/combination/matrix/attention_fp8_scales.cu) - `sm_90`  <!-- lesson: sm90.combination.matrix.attention_fp8_scales -->
+- [ ] [Probability scaling before FP8 PV multiplication](sm90/combination/matrix/attention_fp8_probability.cu) - `sm_90`  <!-- lesson: sm90.combination.matrix.attention_fp8_probability -->
+- [ ] [Warp leader election](sm90/ptx/warp/elect_sync.cu) - `sm_90`  <!-- lesson: sm90.ptx.warp.elect_sync -->
+- [ ] [Distributed shared-memory histogram combine](sm90/combination/histogram/cluster_histogram.cu) - `sm_90`  <!-- lesson: sm90.combination.histogram.cluster_histogram -->
+- [ ] [NVLink multicast load-reduce and store](sm90/ptx/memory/multimem_allreduce.cu) - `sm_90`  <!-- lesson: sm90.ptx.memory.multimem_allreduce -->
+- [ ] [Runtime cluster launch attribute](sm90/cuda/runtime/cluster_launch_attribute.cu) - `sm_90`  <!-- lesson: sm90.cuda.runtime.cluster_launch_attribute -->
+- [ ] [Register/shared WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_fp8_rs -->
+- [ ] [Register/shared WGMMA bf16.bf16](sm90/ptx/matrix/wgmma_bf16_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_bf16_rs -->
+- [ ] [Per-tensor scaled FP8 GEMM epilogue](sm90/combination/matrix/fp8_per_tensor_gemm.cu) - `sm_90`  <!-- lesson: sm90.combination.matrix.fp8_per_tensor_gemm -->
+- [ ] [Warp-specialized producer and consumer ring](sm90/combination/async/warp_specialized_pipeline.cu) - `sm_90`  <!-- lesson: sm90.combination.async.warp_specialized_pipeline -->
 
 ## Blackwell
 
@@ -218,3 +342,15 @@
 - [ ] [SM100 Tensor Core MMA](blackwell/ptx/matrix/tcgen05_mma.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.matrix.tcgen05_mma -->
 - [ ] [Sub-byte ldmatrix](blackwell/ptx/matrix/ldmatrix_fp4.cu) - `sm_120a`  <!-- lesson: blackwell.ptx.matrix.ldmatrix_fp4 -->
 - [ ] [SM100 shared to tensor memory copy](blackwell/ptx/tensor_memory/tcgen05_copy.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.tensor_memory.tcgen05_copy -->
+- [ ] [Packed FP32 pair SIMD](blackwell/ptx/numeric/f32x2.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.numeric.f32x2 -->
+- [ ] [256-bit aligned global load](blackwell/ptx/memory/ld_global_v8.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.memory.ld_global_v8 -->
+- [ ] [UE8M0 scale rounding](blackwell/cuda/numeric/e8m0_scale.cu) - `sm_100a`  <!-- lesson: blackwell.cuda.numeric.e8m0_scale -->
+- [ ] [MXFP8 block-scaled MMA](blackwell/ptx/matrix/mma_mxfp8.cu) - `sm_120a`  <!-- lesson: blackwell.ptx.matrix.mma_mxfp8 -->
+- [ ] [Cluster launch cancellation](blackwell/ptx/execution/cluster_launch_control.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.execution.cluster_launch_control -->
+- [ ] [Multicast cluster launch cancellation](blackwell/ptx/execution/cluster_launch_multicast.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.execution.cluster_launch_multicast -->
+- [ ] [CTA-pair TMA load](blackwell/ptx/tma/tma_2cta_load.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.tma.tma_2cta_load -->
+- [ ] [CTA-pair TCGEN05 MMA](blackwell/ptx/matrix/tcgen05_mma_2cta.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.matrix.tcgen05_mma_2cta -->
+- [ ] [MXFP8 x MXFP4 block-scaled MMA](blackwell/ptx/matrix/mma_mxfp8_mxfp4.cu) - `sm_120a`  <!-- lesson: blackwell.ptx.matrix.mma_mxfp8_mxfp4 -->
+- [ ] [CUDA packed float2 multiplication](blackwell/cuda/numeric/float2_mul_intrinsic.cu) - `sm_100a`  <!-- lesson: blackwell.cuda.numeric.float2_mul_intrinsic -->
+- [ ] [Wide tensor-memory load shapes](blackwell/ptx/tensor_memory/tmem_wide_load.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.tensor_memory.tmem_wide_load -->
+- [ ] [MXFP8 block quantization with UE8M0 scale](blackwell/combination/numeric/mxfp8_quant.cu) - `sm_100a`  <!-- lesson: blackwell.combination.numeric.mxfp8_quant -->

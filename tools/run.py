@@ -82,7 +82,12 @@ def main():
             item = futures[future]
             if args.run and record["compile"] == "passed" and not (args.h20 and item["stage"] == "blackwell"):
                 folder = args.output_dir / item["id"]
-                record["run"] = "passed" if command([str(folder / "demo")], folder / "run.log", args.timeout) == 0 else "failed"
+                status = command([str(folder / "demo")], folder / "run.log", args.timeout)
+                if status == 77 and item.get("may_skip"):
+                    record["run"] = "skipped"
+                    record["skip_reason"] = (folder / "run.log").read_text().strip()
+                else:
+                    record["run"] = "passed" if status == 0 else "failed"
             print(f"{record['id']}: {record['compile']} / {record['run']}", flush=True)
     records.sort(key=lambda x: x["id"])
     gpu = None

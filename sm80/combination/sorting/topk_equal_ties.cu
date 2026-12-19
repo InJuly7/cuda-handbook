@@ -1,0 +1,62 @@
+/* demo-meta
+{
+  "id": "sm80.combination.sorting.topk_equal_ties",
+  "title": "Exact top-K tie backfill",
+  "stage": "sm80",
+  "kind": "combination",
+  "topic": "sorting",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [],
+  "variants": [],
+  "knowledge_points": [
+    "Only entries above the threshold and a bounded subset of equal entries are emitted, preserving exactly K results."
+  ],
+  "prerequisites": [
+    "sm80.combination.warp.warp_compaction",
+    "sm80.combination.sorting.histogram_rank_threshold"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include "verify.hpp"
+#include <cstdio>
+#include <cstdlib>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+__global__ void topk_equal_ties_kernel(int* out) {
+    int i = threadIdx.x;
+    int score = i % 4;
+    unsigned above = __ballot_sync(0xffffffff, score > 2), equal = __ballot_sync(0xffffffff, score == 2);
+    unsigned prior = (1u << i) - 1;
+    if (score > 2)
+        out[__popc(above & prior)] = i;
+    else if (score == 2) {
+        int offset = __popc(above) + __popc(equal & prior);
+        if (offset < 11) out[offset] = i;
+    }
+}
+int main() {
+    int host[11]{}, *device = nullptr;
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+
+    topk_equal_ties_kernel<<<1, 32>>>(device);
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::generated(host, [](int i) { return i < 8 ? 4 * i + 3 : 4 * (i - 8) + 2; });
+
+    CUDA_CHECK(cudaFree(device));
+}

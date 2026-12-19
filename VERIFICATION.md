@@ -92,3 +92,24 @@ python3 tools/h20.py --stage sm90
 - compile-all/results.json
 - h20-sm80/results.json
 - h20-sm90/results.json
+
+## HPC-Ops 源码扩展 (2026-12-20)
+
+上游固定版本 9d3e7caf2cb1553eead7a93a50a1640a649ebb2f. 扫描自研 C/C++ 源码 134 个文件(含全部 68 个 .cu/.cuh), 共 40066 行, 逐片段记录 956 个连续行段. 847 个行段关联实验, 109 个为构建, 接口, 静态配置或调试上下文. 82 个字面 CUDA 调用候选与 44 个 PTX 候选中, 125 个关联实验, brkpt 为故意触发的调试陷阱. 同时扫描 822 个内嵌 CUTLASS 源码文件, 对实际引用的指令 atom, 布局及同步接口建立 57 条依赖映射. 详见 HPC_OPS.md 和 hpc_ops_curriculum.json.
+
+新增 136 个独立 demo, 其中 SM80 98, Hopper 26, Blackwell 12. 最长新实验 164 行, 原有 210 个实验源码保持原值, 新实验学习状态为未学习. 全部实验均按 LeetCUDA 风格独立定义所需宏.
+
+| 阶段 | 总数 | 精确目标编译 | GPU 实跑 |
+| --- | ---: | ---: | --- |
+| Ampere | 285 | 285/285 | H20 重编译 sm_90 后 285/285 |
+| Hopper | 42 | 42/42 | H20 41/41, 1 个双 GPU multicast 跳过 |
+| Blackwell | 19 | 19/19 | 待对应 GPU |
+
+NVCC 13.0.88 按精确目标编译 346/346. 本地精简工具链补充 NVIDIA cuRAND 10.4.0.35 头文件. H20 容器 CUDA 12.8.93 共实跑通过 326 个, multicast 需要两块支持 NVLink multicast 的 GPU, 单卡 H20 已验证其能力检测和跳过路径. Blackwell 仅编译验证. 两个最终 API 细化实验在全量验证后另外重编译和实跑, 最终报告逐项匹配当前源码与验证头文件 SHA-256.
+
+源码片段, 字面调用, 实际 CUTLASS atom 和 SHA-256 校验通过, 课程/PMPP 覆盖检查, 格式检查与 8 项单元测试通过. 最终本地证据位于 codex-output/hpc-ops/:
+
+- inventory.json - 上游源码扫描记录.
+- final-compile.json - 346 个精确编译结果.
+- final-h20-sm80.json - 285 个 SM80 兼容实跑结果.
+- final-h20-sm90.json - 42 个 Hopper 编译及实跑/跳过结果.

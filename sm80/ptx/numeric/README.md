@@ -1,7 +1,28 @@
 # Ampere / SM80 / ptx / numeric
 
-已学习 0 / 1
+已学习 0 / 8
 
 - [ ] [Bitwise register move](mov_b32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.mov_b32 -->
   - mov.b32 preserves an exact bit pattern.
   - 先修 [laneid](../execution/laneid.cu)
+- [ ] [ex2.approx.ftz.f32](ex2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.ex2_approx -->
+  - The approximate FTZ instruction agrees with a host reference on normal floating-point inputs.
+  - 先修 [bitcast](../../cuda/numeric/bitcast.cu)
+- [ ] [lg2.approx.ftz.f32](lg2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.lg2_approx -->
+  - The approximate FTZ instruction agrees with a host reference on normal floating-point inputs.
+  - 先修 [bitcast](../../cuda/numeric/bitcast.cu)
+- [ ] [rcp.approx.ftz.f32](rcp_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.rcp_approx -->
+  - The approximate FTZ instruction agrees with a host reference on normal floating-point inputs.
+  - 先修 [bitcast](../../cuda/numeric/bitcast.cu)
+- [ ] [sqrt.approx.ftz.f32](sqrt_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.sqrt_approx -->
+  - The approximate FTZ instruction agrees with a host reference on normal floating-point inputs.
+  - 先修 [bitcast](../../cuda/numeric/bitcast.cu)
+- [ ] [rsqrt.approx.ftz.f32](rsqrt_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.rsqrt_approx -->
+  - The approximate FTZ instruction agrees with a host reference on normal floating-point inputs.
+  - 先修 [bitcast](../../cuda/numeric/bitcast.cu)
+- [ ] [PTX predicate selection](selp.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.selp -->
+  - setp creates a predicate and selp chooses between two distinct register values without branching.
+  - 先修 [mov_b32](mov_b32.cu)
+- [ ] [PTX zero-extension conversion](cvt_u64_u32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.cvt_u64_u32 -->
+  - cvt.u64.u32 preserves the unsigned low 32 bits and clears the upper bits.
+  - 先修 [mov_b32](mov_b32.cu)

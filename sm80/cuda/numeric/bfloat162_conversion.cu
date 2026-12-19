@@ -1,0 +1,61 @@
+/* demo-meta
+{
+  "id": "sm80.cuda.numeric.bfloat162_conversion",
+  "title": "Packed BF16 pair conversion",
+  "stage": "sm80",
+  "kind": "cuda",
+  "topic": "numeric",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [
+    "__float22bfloat162_rn",
+    "__bfloat1622float2",
+    "__floats2bfloat162_rn"
+  ],
+  "variants": [],
+  "knowledge_points": [
+    "Two BF16 values can be converted together and unpacked without changing exactly representable inputs."
+  ],
+  "prerequisites": [
+    "sm80.cuda.numeric.bfloat16_conversion"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include "verify.hpp"
+#include <cstdio>
+#include <cstdlib>
+#include <cuda_bf16.h>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+__global__ void bfloat162_conversion_kernel(float* out) {
+    float2 x = make_float2(float(threadIdx.x), -float(threadIdx.x));
+    __nv_bfloat162 pair = (threadIdx.x % 2) ? __float22bfloat162_rn(x) : __floats2bfloat162_rn(x.x, x.y);
+    float2 y = __bfloat1622float2(pair);
+    out[2 * threadIdx.x] = y.x;
+    out[2 * threadIdx.x + 1] = y.y;
+}
+int main() {
+    float host[64]{}, *device = nullptr;
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+
+    bfloat162_conversion_kernel<<<1, 32>>>(device);
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::generated(host, [](int i) { return (i % 2 ? -1 : 1) * float(i / 2); });
+
+    CUDA_CHECK(cudaFree(device));
+}

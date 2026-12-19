@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / scan
 
-已学习 0 / 7
+已学习 0 / 9
 
 - [ ] [Kogge-Stone inclusive scan](kogge_stone.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.kogge_stone -->
   - Double-buffered shared storage prevents read/write races at each doubling step; output equals a serial prefix sum.
@@ -23,3 +23,9 @@
 - [ ] [Adjacent-block single-pass scan](scan_adjacent.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.scan_adjacent -->
   - A logical block index is assigned through an atomic counter. Release/acquire publication transfers one prefix between neighboring resident blocks.
   - 先修 [scan_cooperative](scan_cooperative.cu), [threadfence](../../cuda/synchronization/threadfence.cu), [atomic_add](../../cuda/memory/atomic_add.cu)
+- [ ] [Nucleus sampling prefix cutoff](top_p_cutoff.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.top_p_cutoff -->
+  - After sorting probabilities descending, the minimal prefix reaching the requested probability mass is retained.
+  - 先修 [kogge_stone](kogge_stone.cu)
+- [ ] [Expert prefix offsets and padded tiles](expert_prefix_offsets.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.expert_prefix_offsets -->
+  - Exclusive token offsets and tile-rounded row offsets form compact and padded expert ranges.
+  - 先修 [expert_route_counts](../histogram/expert_route_counts.cu), [scan_exclusive](scan_exclusive.cu)

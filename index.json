@@ -4875,6 +4875,2173 @@
     "path": "sm80/cuda/runtime/occupancy_shared.cu"
   },
   {
+    "id": "sm80.ptx.numeric.ex2_approx",
+    "title": "ex2.approx.ftz.f32",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "ex2.approx.ftz.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The approximate FTZ instruction agrees with a host reference on normal floating-point inputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/numeric/ex2_approx.cu"
+  },
+  {
+    "id": "sm80.ptx.numeric.lg2_approx",
+    "title": "lg2.approx.ftz.f32",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "lg2.approx.ftz.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The approximate FTZ instruction agrees with a host reference on normal floating-point inputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/numeric/lg2_approx.cu"
+  },
+  {
+    "id": "sm80.ptx.numeric.rcp_approx",
+    "title": "rcp.approx.ftz.f32",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "rcp.approx.ftz.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The approximate FTZ instruction agrees with a host reference on normal floating-point inputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/numeric/rcp_approx.cu"
+  },
+  {
+    "id": "sm80.ptx.numeric.sqrt_approx",
+    "title": "sqrt.approx.ftz.f32",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "sqrt.approx.ftz.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The approximate FTZ instruction agrees with a host reference on normal floating-point inputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/numeric/sqrt_approx.cu"
+  },
+  {
+    "id": "sm80.ptx.numeric.rsqrt_approx",
+    "title": "rsqrt.approx.ftz.f32",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "rsqrt.approx.ftz.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The approximate FTZ instruction agrees with a host reference on normal floating-point inputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/numeric/rsqrt_approx.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.byte_perm",
+    "title": "__byte_perm",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__byte_perm"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Selector nibbles select bytes from two 32-bit input words."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/numeric/byte_perm.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.ffs",
+    "title": "__ffs",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__ffs"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "First-set-bit is one-based and returns zero for an empty mask."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.popc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/numeric/ffs.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.umulhi",
+    "title": "__umulhi",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__umulhi"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Unsigned multiply-high returns the upper 32 bits of the full product."
+    ],
+    "prerequisites": [],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/numeric/umulhi.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.bfloat162_conversion",
+    "title": "Packed BF16 pair conversion",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__float22bfloat162_rn",
+      "__bfloat1622float2",
+      "__floats2bfloat162_rn"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two BF16 values can be converted together and unpacked without changing exactly representable inputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bfloat16_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/numeric/bfloat162_conversion.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.low_precision_bitcast",
+    "title": "FP16/BF16 bit reinterpretation",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__ushort_as_half",
+      "__half_as_ushort",
+      "__bfloat16_as_ushort"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Raw half and BF16 bit patterns preserve their encodings through reinterpretation."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion",
+      "sm80.cuda.numeric.bfloat16_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/numeric/low_precision_bitcast.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.atomic_or",
+    "title": "atomicOr",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atomicOr"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Concurrent lanes set disjoint bits of one mask without lost updates."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/memory/atomic_or.cu"
+  },
+  {
+    "id": "sm80.combination.warp.subwarp_reduce",
+    "title": "Contiguous and strided subwarp reduction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "XOR masks 1,2 reduce contiguous groups of four while masks 4,8,16 reduce the eight lanes sharing a residue modulo four."
+    ],
+    "prerequisites": [
+      "sm80.combination.warp.warp_reduce"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/warp/subwarp_reduce.cu"
+  },
+  {
+    "id": "sm80.combination.warp.half_warp_max",
+    "title": "Half-warp maximum",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Width 16 partitions the warp into independent reductions; each lane receives its partition maximum."
+    ],
+    "prerequisites": [
+      "sm80.combination.warp.warp_reduce"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/warp/half_warp_max.cu"
+  },
+  {
+    "id": "sm80.ptx.memory.ld_global_volatile",
+    "title": "Volatile vector global load",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "ld.volatile.global"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "An aligned vector volatile load preserves four input words in order."
+    ],
+    "prerequisites": [
+      "sm80.ptx.memory.ld_global"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/memory/ld_global_volatile.cu"
+  },
+  {
+    "id": "sm80.ptx.memory.ld_global_cg_vector",
+    "title": "Cache-global vector load",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "ld.global.cg.v4"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A 16-byte vector loaded with .cg returns four independent aligned words."
+    ],
+    "prerequisites": [
+      "sm80.ptx.memory.ld_global",
+      "sm80.cuda.memory.vector_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/memory/ld_global_cg_vector.cu"
+  },
+  {
+    "id": "sm80.ptx.async.cp_async_zero_fill",
+    "title": "cp.async source-size zero fill",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cp.async.cg source-size"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "An eight-byte source size copies valid bytes and zero-fills the remainder of a 16-byte destination."
+    ],
+    "prerequisites": [
+      "sm80.ptx.async.cp_async_cg"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/async/cp_async_zero_fill.cu"
+  },
+  {
+    "id": "sm80.ptx.synchronization.atom_cas_memory_order",
+    "title": "System-scope CAS memory ordering",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atom.global.release.sys.cas.b32",
+      "atom.global.acquire.sys.cas.b32",
+      "atom.global.relaxed.sys.cas.b32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A producer releases a payload through a flag, an acquiring consumer sees the payload, and a relaxed CAS resets the flag."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_cas"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/synchronization/atom_cas_memory_order.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.async_alloc",
+    "title": "Stream-ordered allocation",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaMallocAsync",
+      "cudaFreeAsync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Allocation, use, and deallocation are ordered in a single stream."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.stream"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-runtime-api/index.html"
+    ],
+    "path": "sm80/cuda/runtime/async_alloc.cu"
+  },
+  {
+    "id": "sm80.cuda.async.pipeline_intrinsics",
+    "title": "CUDA pipeline intrinsics",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__pipeline_memcpy_async",
+      "__pipeline_commit",
+      "__pipeline_wait_prior"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Per-thread asynchronous copy becomes visible after pipeline commit and wait."
+    ],
+    "prerequisites": [
+      "sm80.ptx.async.cp_async"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/async/pipeline_intrinsics.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.silu_gate",
+    "title": "SiLU gate and multiply",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "SiLU of the gate is multiplied by the independent up activation before output quantization."
+    ],
+    "prerequisites": [
+      "sm80.ptx.numeric.ex2_approx"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/silu_gate.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.activation_functions",
+    "title": "Sigmoid, ReLU and softplus",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A shared exponential/log implementation computes three nonlinear activations."
+    ],
+    "prerequisites": [
+      "sm80.ptx.numeric.ex2_approx",
+      "sm80.ptx.numeric.lg2_approx"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/activation_functions.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.rmsnorm",
+    "title": "Warp RMS normalization",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Reduce sum of squares across the warp, then apply per-element scale weights."
+    ],
+    "prerequisites": [
+      "sm80.combination.warp.warp_reduce",
+      "sm80.cuda.numeric.rsqrtf"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/rmsnorm.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.multiwarp_rmsnorm",
+    "title": "Multi-warp RMS normalization",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Warp reductions spill only a sum per warp to shared memory before normalization."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.rmsnorm",
+      "sm80.combination.reduction.block_reduction"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/multiwarp_rmsnorm.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.rope_neox",
+    "title": "NeoX rotary position embedding",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Pairs from opposite halves of a head rotate by the same position-dependent sine and cosine."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.cosf",
+      "sm80.cuda.numeric.sinf"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/rope_neox.cu"
+  },
+  {
+    "id": "sm80.combination.memory.paged_kv_cache",
+    "title": "Paged KV-cache indexing",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Logical tokens in a sequence map through a page table to scattered physical cache slots."
+    ],
+    "prerequisites": [
+      "sm80.combination.algorithms.scatter_gather"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/paged_kv_cache.cu"
+  },
+  {
+    "id": "sm80.combination.memory.kv_cache_clear_tail",
+    "title": "Clear unused cache rows",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A warp clears only the unused tail of an allocated cache page, preserving all live rows."
+    ],
+    "prerequisites": [
+      "sm80.combination.memory.paged_kv_cache"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/kv_cache_clear_tail.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.rope_rmsnorm",
+    "title": "RMSNorm followed by RoPE",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One warp normalizes both NeoX halves together and applies a rotation without materializing the intermediate."
+    ],
+    "prerequisites": [
+      "sm80.combination.numeric.rope_neox",
+      "sm80.combination.reduction.rmsnorm"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/rope_rmsnorm.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.repetition_penalty",
+    "title": "Sign-sensitive repetition penalty",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A bit-mask selects logits; positive repeated logits are divided while negative repeated logits are multiplied before temperature scaling."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_or"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/repetition_penalty.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.stable_softmax",
+    "title": "Stable warp softmax",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Subtract the row maximum before exponentiation and reduce the denominator over the same warp."
+    ],
+    "prerequisites": [
+      "sm80.combination.warp.warp_reduce",
+      "sm80.ptx.numeric.ex2_approx"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/stable_softmax.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.softmax_merge_stats",
+    "title": "Merge split softmax statistics",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each segment has a local maximum and exponential sum; rebasing all sums to the global maximum yields the full-row denominator."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.stable_softmax"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/softmax_merge_stats.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.gumbel_noise",
+    "title": "Guarded Gumbel transform",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Clamping the inner logarithm at a positive epsilon produces finite noise even at a uniform sample of one."
+    ],
+    "prerequisites": [
+      "sm80.ptx.numeric.lg2_approx"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/gumbel_noise.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.philox_uniform",
+    "title": "Philox device RNG",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "curand_init",
+      "curand_uniform4",
+      "curandStatePhilox4_32_10_t"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Equal seed, sequence and offset reproduce all four draws; advancing an offset changes the generated stream."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/curand/device-api-overview.html"
+    ],
+    "path": "sm80/cuda/numeric/philox_uniform.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.warp_bitonic_topk",
+    "title": "Warp bitonic candidate selection",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Shuffle-based compare-exchange sorts values descending with deterministic index tie-breaking to retain top candidates."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.shfl_xor_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/warp_bitonic_topk.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.merge_local_topk",
+    "title": "Merge independent local top-K lists",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Keeping K candidates from each partition is sufficient for exact global top-K with a common tie rule."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.warp_bitonic_topk"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/merge_local_topk.cu"
+  },
+  {
+    "id": "sm80.combination.scan.top_p_cutoff",
+    "title": "Nucleus sampling prefix cutoff",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "After sorting probabilities descending, the minimal prefix reaching the requested probability mass is retained."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.kogge_stone"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/scan/top_p_cutoff.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.gumbel_argmax",
+    "title": "Gumbel-max token selection",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Add a deterministic Gumbel perturbation to each logit and reduce the winning score and token index stably."
+    ],
+    "prerequisites": [
+      "sm80.combination.numeric.gumbel_noise",
+      "sm80.combination.warp.warp_reduce"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/gumbel_argmax.cu"
+  },
+  {
+    "id": "sm80.combination.memory.sampling_penalty_mask",
+    "title": "Packed repetition-mask update",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Concurrent lanes atomically set selected token bits while unrelated bits remain clear."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_or"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/sampling_penalty_mask.cu"
+  },
+  {
+    "id": "sm80.combination.histogram.expert_route_counts",
+    "title": "Shared expert histogram",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "histogram",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Top-k expert assignments are counted in shared memory before writing contiguous expert counts."
+    ],
+    "prerequisites": [
+      "sm80.combination.histogram.histogram_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/histogram/expert_route_counts.cu"
+  },
+  {
+    "id": "sm80.combination.scan.expert_prefix_offsets",
+    "title": "Expert prefix offsets and padded tiles",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Exclusive token offsets and tile-rounded row offsets form compact and padded expert ranges."
+    ],
+    "prerequisites": [
+      "sm80.combination.histogram.expert_route_counts",
+      "sm80.combination.scan.scan_exclusive"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/scan/expert_prefix_offsets.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.expert_row_route",
+    "title": "Atomic expert-local routing",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each token receives a unique position in a contiguous expert range while reverse indices enable a later gather."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.expert_prefix_offsets",
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/algorithms/expert_row_route.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.expert_group_lookup",
+    "title": "Locate an expert by cumulative row offsets",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Upper-bound lookup handles empty experts and maps compact row indices into padded group storage."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.expert_prefix_offsets"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/algorithms/expert_group_lookup.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.grouped_tile_map",
+    "title": "Grouped GEMM tile map",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One output task per valid expert tile records its expert and local tile, including experts with zero tiles."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.expert_prefix_offsets"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/grouped_tile_map.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.moe_weighted_gather",
+    "title": "Weighted MoE output reduction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Gather expert responses using reverse route indices, weight top-k contributions and sum per token."
+    ],
+    "prerequisites": [
+      "sm80.combination.algorithms.expert_row_route"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/algorithms/moe_weighted_gather.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.splitk_reduce",
+    "title": "Split-K partial GEMM reduction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Accumulators for disjoint K segments can be reduced into the same output element."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.matmul_tiled"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/splitk_reduce.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.bf16_residual_weight",
+    "title": "BF16 high plus scaled residual weight",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Represent an FP32 weight by two BF16 terms, then combine two dot products to recover precision."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bfloat16_conversion",
+      "sm80.combination.matrix.splitk_reduce"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/bf16_residual_weight.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.online_softmax",
+    "title": "Online softmax with weighted values",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Streaming tiles update the running max, denominator, and numerator by rescaling old state before adding new terms."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.softmax_merge_stats"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/online_softmax.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.attention_causal_mask",
+    "title": "Causal attention mask",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Masked future positions contribute zero probability and valid prefix probabilities sum to one."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.stable_softmax"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/attention_causal_mask.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.attention_splitk_combine",
+    "title": "Combine split-K attention outputs",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Normalized per-split vectors are merged with log-sum-exp weights, retaining the full attention result."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.online_softmax",
+      "sm80.combination.reduction.softmax_merge_stats"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/attention_splitk_combine.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.attention_sparse_tiles",
+    "title": "Block-sparse attention tile compaction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A ballot and population count compact active tiles into an ordered per-query list."
+    ],
+    "prerequisites": [
+      "sm80.combination.warp.warp_compaction"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/attention_sparse_tiles.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.attention_tile_schedule",
+    "title": "Persistent tiled attention task assignment",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A prefix of query tile counts maps flattened tile ids to variable-length sequences and local tile offsets."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.grouped_tile_map"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/attention_tile_schedule.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.greedy_tile_schedule",
+    "title": "Greedy decode tile load balancing",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Largest-first assignment selects the least-loaded worker while recording exact coverage of all tasks."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.attention_tile_schedule"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/algorithms/greedy_tile_schedule.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.ordered_float_key",
+    "title": "Ordered FP32 radix keys",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "IEEE float bit encodings become descending integer keys across negative values, signed zero and positive values."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/ordered_float_key.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.fp16_coarse_key",
+    "title": "Coarse top-K bins from FP16",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "FP16 rounding followed by sign ordering and a high-bit bin projection coalesces nearby scores while preserving descending bin order."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.ordered_float_key",
+      "sm80.cuda.numeric.low_precision_bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/fp16_coarse_key.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.fp16_rounding_boundary",
+    "title": "Exact FP16 bin boundary in FP32",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "The midpoint between neighboring FP16 values rounds to the even significand; an odd accepted endpoint requires advancing one FP32 ULP."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.fp16_coarse_key"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/fp16_rounding_boundary.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.histogram_rank_threshold",
+    "title": "Find a rank threshold with histogram prefix sums",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A bin prefix locates the first bin containing a target rank and yields the number strictly above its boundary."
+    ],
+    "prerequisites": [
+      "sm80.combination.histogram.histogram_private",
+      "sm80.combination.scan.kogge_stone"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/histogram_rank_threshold.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.radix_refine_boundary",
+    "title": "Refine top-K boundary with 11-11-10 radix passes",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Three descending-key histogram passes keep the candidates sharing the selected prefix and resolve a rank to an exact FP32 bit pattern."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.histogram_rank_threshold",
+      "sm80.combination.sorting.ordered_float_key"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/radix_refine_boundary.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.topk_equal_ties",
+    "title": "Exact top-K tie backfill",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Only entries above the threshold and a bounded subset of equal entries are emitted, preserving exactly K results."
+    ],
+    "prerequisites": [
+      "sm80.combination.warp.warp_compaction",
+      "sm80.combination.sorting.histogram_rank_threshold"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/topk_equal_ties.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.topk_sampled_fallback",
+    "title": "Sampled top-K threshold with exact fallback",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A sampled threshold may underfill K; the full-row histogram provides a fallback that preserves exact candidate count."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.histogram_rank_threshold"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/topk_sampled_fallback.cu"
+  },
+  {
+    "id": "sm80.combination.memory.candidate_spill",
+    "title": "Shared candidate buffer with global overflow",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "The first bounded set of candidates remains shared; extra candidates spill to a global slice without loss."
+    ],
+    "prerequisites": [
+      "sm80.combination.graph.bfs_private_frontier",
+      "sm80.combination.sorting.topk_equal_ties"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/candidate_spill.cu"
+  },
+  {
+    "id": "sm80.combination.memory.byte_interleave_0189",
+    "title": "Byte interleave using permutation",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Two source words are permuted into alternating low/high halves, the basic register operation for FP8 V transposes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.byte_perm"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/byte_interleave_0189.cu"
+  },
+  {
+    "id": "sm80.combination.memory.xor_shared_swizzle",
+    "title": "XOR swizzle for shared-memory tiles",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A row-dependent XOR permutes each tile row bijectively and the inverse restores logical element order."
+    ],
+    "prerequisites": [
+      "sm80.combination.memory.transpose_tiled"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/xor_shared_swizzle.cu"
+  },
+  {
+    "id": "sm80.combination.memory.transpose_scale_layout",
+    "title": "Group-padded scale layout transpose",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Row-major blockwise scales are transposed into tile-major stride with padding left untouched."
+    ],
+    "prerequisites": [
+      "sm80.combination.memory.transpose_tiled",
+      "sm80.combination.scan.expert_prefix_offsets"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/transpose_scale_layout.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.blockwise_scaled_gemm",
+    "title": "Blockwise scaled partial GEMM",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each K tile has independent input and weight scales applied to its dot product before accumulation."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.splitk_reduce"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/blockwise_scaled_gemm.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.grouped_tile_scan",
+    "title": "Warp prefix task lookup",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A warp scans group tile counts and uses ballot plus first-set-bit to locate the owner of a flattened tile id."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.grouped_tile_map",
+      "sm80.cuda.numeric.ffs"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/grouped_tile_scan.cu"
+  },
+  {
+    "id": "sm80.combination.execution.persistent_work_queue",
+    "title": "Persistent CTA work queue",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Several CTAs claim unique logical work items from one atomic counter until the queue is exhausted."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.combination.execution.grid_stride"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/execution/persistent_work_queue.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.reverse_tile_schedule",
+    "title": "Reverse zigzag tile traversal",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Successive persistent workers cover tiles in alternating directions while preserving a one-to-one work assignment."
+    ],
+    "prerequisites": [
+      "sm80.combination.execution.persistent_work_queue"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/reverse_tile_schedule.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.paired_dot_product",
+    "title": "Two projections sharing input registers",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A single input element updates two independent dot-product accumulators."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.fmaf_rn"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/paired_dot_product.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.gated_channel_mix",
+    "title": "Gated channel mixing epilogue",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Four input channels are weighted by per-row gates and collapsed to a single hidden vector."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.paired_dot_product"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/gated_channel_mix.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.gated_mix_rmsnorm",
+    "title": "Gated mix with fused RMS normalization",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "The mixed hidden value is retained in registers and used directly for row RMS normalization."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.gated_channel_mix",
+      "sm80.combination.reduction.rmsnorm"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/gated_mix_rmsnorm.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.split_hidden_norm",
+    "title": "Merge split hidden-dimension norm",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One projection split per warp produces a norm contribution; their sums normalize the entire vector."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.multiwarp_rmsnorm"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/split_hidden_norm.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.bf16_ordered_threshold",
+    "title": "BF16 ordered radix threshold",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "BF16 bits can be ordered monotonically and scanned to identify a threshold independently of FP32 representation."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.ordered_float_key",
+      "sm80.cuda.numeric.low_precision_bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/bf16_ordered_threshold.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.two_shot_allreduce",
+    "title": "Two-shot logical-rank allreduce",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Reduce-scatter assigns distinct result partitions to logical ranks; allgather reconstructs the same full vector for each rank."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.block_reduction"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/two_shot_allreduce.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.allreduce_residual_rmsnorm",
+    "title": "Reduce, residual add and RMSNorm",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A reduced activation and residual feed one row norm in registers and the weighted result is stored once."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.two_shot_allreduce",
+      "sm80.combination.reduction.rmsnorm"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/allreduce_residual_rmsnorm.cu"
+  },
+  {
+    "id": "sm80.ptx.async.cp_async_cache_policy",
+    "title": "cp.async with explicit L2 policy",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "createpolicy.fractional",
+      "cp.async.cg.shared.global.L2::cache_hint"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A cache-policy descriptor can be supplied to cp.async while preserving a 16-byte copy."
+    ],
+    "prerequisites": [
+      "sm80.ptx.async.cp_async_cg"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/async/cp_async_cache_policy.cu"
+  },
+  {
+    "id": "sm80.ptx.async.cp_async_ca_zero_fill",
+    "title": "4-byte cp.async zero fill",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cp.async.ca source-size"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Source size zero suppresses the source read and writes a zero into the destination."
+    ],
+    "prerequisites": [
+      "sm80.ptx.async.cp_async"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/async/cp_async_ca_zero_fill.cu"
+  },
+  {
+    "id": "sm80.ptx.synchronization.named_warpgroup_barrier",
+    "title": "Runtime named warpgroup barrier",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "barrier.cta.sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Disjoint warpgroups synchronize their own 128 threads using different barrier ids."
+    ],
+    "prerequisites": [
+      "sm80.ptx.synchronization.bar_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/synchronization/named_warpgroup_barrier.cu"
+  },
+  {
+    "id": "sm80.combination.async.cp_async_double_buffer",
+    "title": "Two-stage cp.async pipeline",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Wait-group 1 exposes the oldest committed tile while the newer group can remain pending; the final wait exposes the second tile."
+    ],
+    "prerequisites": [
+      "sm80.ptx.async.cp_async"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/async/cp_async_double_buffer.cu"
+  },
+  {
+    "id": "sm80.ptx.memory.red_release_counter",
+    "title": "Release reduction counter",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "red.release.global.gpu.add.u32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A release atomic reduction increments a counter without returning the previous value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/memory/red_release_counter.cu"
+  },
+  {
+    "id": "sm80.combination.synchronization.last_cta_reduce",
+    "title": "Last-arriving CTA reduction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each CTA publishes one partial and atomically increments a counter; the last CTA combines all disjoint partial results."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.synchronization.threadfence"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/synchronization/last_cta_reduce.cu"
+  },
+  {
+    "id": "sm80.combination.synchronization.lamport_sentinel",
+    "title": "Lamport negative-zero sentinel",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "The producer sanitizes negative zero in valid payloads and publishes a vector; a consumer tests raw sentinels before reducing."
+    ],
+    "prerequisites": [
+      "sm80.ptx.memory.ld_global_volatile",
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/synchronization/lamport_sentinel.cu"
+  },
+  {
+    "id": "sm80.combination.memory.lamport_triple_buffer",
+    "title": "Lamport three-buffer rotation",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Current and dirty buffer slots rotate modulo three, clearing only the retired slot while preserving in-flight values."
+    ],
+    "prerequisites": [
+      "sm80.combination.synchronization.lamport_sentinel"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/lamport_triple_buffer.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.stem_sample_group_sum",
+    "title": "STEM strided sample-group reduction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Token rows separated by a stride are summed with individual scales; K groups are stored in reverse order."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.blockwise_scaled_gemm"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/stem_sample_group_sum.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.stem_v_norm_down",
+    "title": "STEM max-downsampled V norm",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One warp computes L2 norm per row then reduces the maximum norm across a sample group."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.rmsnorm"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/stem_v_norm_down.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.stem_vbias_normalize",
+    "title": "STEM value-norm bias normalization",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Log norm values are globally standardized, rectified, scaled and averaged over local blocks."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.stem_v_norm_down",
+      "sm80.combination.warp.subwarp_reduce"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/reduction/stem_vbias_normalize.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.stem_frobenius_epilogue",
+    "title": "STEM Frobenius score epilogue",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A scaled Q-flat dot K-flat product adds a per-K-block bias and excludes positions beyond the causal frontier."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.stem_sample_group_sum",
+      "sm80.combination.reduction.stem_vbias_normalize"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/stem_frobenius_epilogue.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.stem_radix_budget",
+    "title": "BF16 radix selection by count",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "An MSB-first bit probe retains a threshold bit whenever at least K finite ordered values meet it."
+    ],
+    "prerequisites": [
+      "sm80.combination.numeric.bf16_ordered_threshold",
+      "sm80.cuda.numeric.popc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/sorting/stem_radix_budget.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.stem_sparse_mask",
+    "title": "Sparse mask with sink, window and diagonal",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A top-K threshold combines with fixed initial and recent-window positions and the absolute query diagonal."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.stem_radix_budget"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/stem_sparse_mask.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.stem_prompt_budget",
+    "title": "Absolute-position sparse attention budget",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A schedule based on the full prompt length and an absolute query offset gives the same budget to a position regardless of chunking."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.stem_sparse_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/algorithms/stem_prompt_budget.cu"
+  },
+  {
+    "id": "sm80.combination.memory.fp8_v_transpose_pack",
+    "title": "Pack-transpose FP8 V registers",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Two four-byte registers are interleaved into even and odd rows for the next matrix operand layout."
+    ],
+    "prerequisites": [
+      "sm80.combination.memory.byte_interleave_0189"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/memory/fp8_v_transpose_pack.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.fast_divmod",
+    "title": "Fast constant division and modulo",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Multiply-high with a precomputed reciprocal maps a linear work index to quotient and remainder."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.umulhi"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/numeric/fast_divmod.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.gated_mla_epilogue",
+    "title": "Sigmoid gate over GEMM output",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A learned projection produces a sigmoid gate applied to an independent activation before BF16 output conversion."
+    ],
+    "prerequisites": [
+      "sm80.combination.numeric.activation_functions",
+      "sm80.cuda.numeric.bfloat16_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/matrix/gated_mla_epilogue.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.cooperative_expert_route",
+    "title": "Cooperative count and route",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [
+      "cudaLaunchAttributeCooperative"
+    ],
+    "knowledge_points": [
+      "CTAs publish shared expert histograms, grid-sync, and emit unique grouped positions in one cooperative kernel."
+    ],
+    "prerequisites": [
+      "sm80.cuda.synchronization.cooperative_grid",
+      "sm80.combination.algorithms.expert_row_route"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/combination/algorithms/cooperative_expert_route.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.vmm_shareable_handle",
+    "title": "Export and import a VMM handle",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cuMemExportToShareableHandle",
+      "cuMemImportFromShareableHandle",
+      "cuMemRetainAllocationHandle",
+      "cuMemGetAllocationPropertiesFromHandle",
+      "cuGetErrorString"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.vmm_mapping"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-driver-api/index.html"
+    ],
+    "driver_api": true,
+    "may_skip": true,
+    "path": "sm80/cuda/memory/vmm_shareable_handle.cu"
+  },
+  {
+    "id": "sm80.cuda.scan.cub_block_scan",
+    "title": "CUB block exclusive scan",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cub::BlockScan",
+      "BlockScan::ExclusiveSum"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "BlockScan yields exclusive per-thread offsets and the block aggregate across multiple warps."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.scan_hierarchical"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/scan/cub_block_scan.cu"
+  },
+  {
+    "id": "sm80.cuda.reduction.cub_block_reduce",
+    "title": "CUB block reduction",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cub::BlockReduce",
+      "BlockReduce::Sum"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "BlockReduce combines scalar values from two warps and returns the block total to lane zero."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.block_reduction"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/reduction/cub_block_reduce.cu"
+  },
+  {
+    "id": "sm80.cuda.sorting.cub_radix_sort",
+    "title": "CUB block radix sort key-value",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cub::BlockRadixSort",
+      "BlockRadixSort::SortDescending"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "BlockRadixSort sorts floating-point logits descending and preserves the associated token ids across two items per lane."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.radix_sort"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm80/cuda/sorting/cub_radix_sort.cu"
+  },
+  {
+    "id": "sm80.ptx.numeric.selp",
+    "title": "PTX predicate selection",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "selp.u32",
+      "setp.lt.u32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "setp creates a predicate and selp chooses between two distinct register values without branching."
+    ],
+    "prerequisites": [
+      "sm80.ptx.numeric.mov_b32"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/numeric/selp.cu"
+  },
+  {
+    "id": "sm80.ptx.numeric.cvt_u64_u32",
+    "title": "PTX zero-extension conversion",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cvt.u64.u32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cvt.u64.u32 preserves the unsigned low 32 bits and clears the upper bits."
+    ],
+    "prerequisites": [
+      "sm80.ptx.numeric.mov_b32"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm80/ptx/numeric/cvt_u64_u32.cu"
+  },
+  {
     "id": "sm90.ptx.synchronization.mbarrier_parity",
     "title": "mbarrier phase parity",
     "stage": "sm90",
@@ -5300,6 +7467,649 @@
     "path": "sm90/cuda/runtime/driver_entry_point.cu"
   },
   {
+    "id": "sm90.cuda.numeric.fp8x4_conversion",
+    "title": "Packed FP8 x4 conversion",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "__nv_fp8x4_e4m3"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A packed E4M3 vector round trips four exactly representable float and BF16 inputs."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8x2_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/cuda/numeric/fp8x4_conversion.cu"
+  },
+  {
+    "id": "sm90.cuda.runtime.programmatic_launch",
+    "title": "Programmatic dependent launch",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cudaLaunchKernelEx",
+      "cudaLaunchAttributeProgrammaticStreamSerialization",
+      "cudaTriggerProgrammaticLaunchCompletion",
+      "cudaGridDependencySynchronize"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A secondary kernel waits for a primary grid before consuming its output using the programmatic serialization launch attribute."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.stream"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html",
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-runtime-api/index.html"
+    ],
+    "path": "sm90/cuda/runtime/programmatic_launch.cu"
+  },
+  {
+    "id": "sm90.combination.numeric.fp8_block_quant",
+    "title": "Half-warp FP8 block quantization",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Independent half-warps derive FP8 E4M3 scale from maximum magnitude and reconstruct their values."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8_conversion",
+      "sm80.combination.warp.half_warp_max"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/numeric/fp8_block_quant.cu"
+  },
+  {
+    "id": "sm90.combination.numeric.fp8_scale_tail",
+    "title": "Scaled FP8 vector body plus scalar tail",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Four-element vector conversion and scalar cleanup cover a non-aligned logical length without writing its sentinel."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8x4_conversion",
+      "sm80.combination.execution.predicated_tail"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/numeric/fp8_scale_tail.cu"
+  },
+  {
+    "id": "sm90.combination.numeric.fused_silu_fp8",
+    "title": "Fused SiLU, multiply and scaled FP8 output",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Gate, up projection, and output scaling are applied in registers before FP8 conversion."
+    ],
+    "prerequisites": [
+      "sm80.combination.numeric.silu_gate",
+      "sm90.cuda.numeric.fp8_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/numeric/fused_silu_fp8.cu"
+  },
+  {
+    "id": "sm90.combination.reduction.rmsnorm_multi_scale",
+    "title": "RMSNorm with two FP8 output scales",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One FP32 normalized value is reused for two distinct FP8 quantization scales."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.rmsnorm",
+      "sm90.cuda.numeric.fp8_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/reduction/rmsnorm_multi_scale.cu"
+  },
+  {
+    "id": "sm90.combination.numeric.kv_fp8_per_head",
+    "title": "Per-head FP8 KV-cache scaling",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A warp computes head-wide max magnitude and saves a scale alongside its FP8 cache values."
+    ],
+    "prerequisites": [
+      "sm90.combination.numeric.fp8_block_quant",
+      "sm80.combination.memory.paged_kv_cache"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/numeric/kv_fp8_per_head.cu"
+  },
+  {
+    "id": "sm90.ptx.synchronization.mbarrier_test_parity",
+    "title": "Nonblocking mbarrier.test_wait parity",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "mbarrier.test_wait.parity"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Test-wait can observe an unfinished phase without blocking and then report the completed phase after arrival."
+    ],
+    "prerequisites": [
+      "sm90.ptx.synchronization.mbarrier_parity"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/synchronization/mbarrier_test_parity.cu"
+  },
+  {
+    "id": "sm90.ptx.synchronization.cluster_barrier_remote",
+    "title": "Remote cluster mbarrier arrival",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "mapa.shared::cluster",
+      "mbarrier.arrive.shared::cluster",
+      "fence.mbarrier_init.release.cluster",
+      "barrier.cluster.arrive.relaxed",
+      "barrier.cluster.wait"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two CTAs map each other shared addresses and send a remote mbarrier arrival; each waits for its local phase to complete."
+    ],
+    "prerequisites": [
+      "sm90.cuda.cluster.cluster_group",
+      "sm90.ptx.synchronization.mbarrier_parity"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/synchronization/cluster_barrier_remote.cu"
+  },
+  {
+    "id": "sm90.ptx.synchronization.cluster_barrier_tx",
+    "title": "Remote cluster mbarrier transaction",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "mbarrier.arrive.expect_tx.shared::cluster",
+      "st.async.shared::cluster.mbarrier::complete_tx::bytes"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A remote arrival registers four expected bytes; an asynchronous cluster store completes that transaction and releases the waiting CTA."
+    ],
+    "prerequisites": [
+      "sm90.ptx.synchronization.cluster_barrier_remote",
+      "sm90.ptx.async.bulk_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/synchronization/cluster_barrier_tx.cu"
+  },
+  {
+    "id": "sm90.ptx.async.fence_proxy_global",
+    "title": "Async proxy fence for global data",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "fence.proxy.async.global"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Generic global writes become visible to a subsequent bulk asynchronous global-to-shared transfer."
+    ],
+    "prerequisites": [
+      "sm90.ptx.async.bulk_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/async/fence_proxy_global.cu"
+  },
+  {
+    "id": "sm90.ptx.memory.red_bf16_vector",
+    "title": "Vector BF16x2 reduction store",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "red.global.add.noftz.v4.bf16x2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A single no-return vector atomic adds eight BF16 values; two lanes contribute without lost updates."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.numeric.bfloat162_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/memory/red_bf16_vector.cu"
+  },
+  {
+    "id": "sm90.combination.async.mbarrier_ring",
+    "title": "Two-stage barrier ring with phase reuse",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "async",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each slot has an independent transaction barrier; reusing a stage toggles the phase only after its previous payload has been consumed."
+    ],
+    "prerequisites": [
+      "sm90.ptx.async.fence_proxy_global",
+      "sm90.ptx.synchronization.mbarrier_test_parity"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/async/mbarrier_ring.cu"
+  },
+  {
+    "id": "sm90.ptx.tma.tensormap_replace",
+    "title": "Device-side tensor map update",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "tma",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "tensormap.replace.tile.global_address",
+      "tensormap.replace.tile.global_dim",
+      "tensormap.cp_fenceproxy",
+      "fence.proxy.tensormap::generic.acquire",
+      "tensormap.replace.tile.global_stride"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Shared descriptor address, dimension and row byte stride are replaced, then published using a proxy fence and used by TMA with out-of-bounds zero fill."
+    ],
+    "prerequisites": [
+      "sm90.ptx.tma.tma_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "driver_api": true,
+    "path": "sm90/ptx/tma/tensormap_replace.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.wgmma_fp8_ss",
+    "title": "WGMMA e4m3.e4m3",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "wgmma.mma_async.f32.e4m3.e4m3"
+    ],
+    "variants": [
+      "m64n8k32",
+      "m64n16k32",
+      "m64n24k32",
+      "m64n32k32",
+      "m64n48k32",
+      "m64n64k32",
+      "m64n96k32",
+      "m64n128k32"
+    ],
+    "knowledge_points": [
+      "A full 128-thread warpgroup accumulates two shared-memory matrices and waits before reading its four FP32 registers."
+    ],
+    "prerequisites": [
+      "sm90.ptx.matrix.wgmma_ss"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/matrix/wgmma_fp8_ss.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.wgmma_bf16_ss",
+    "title": "WGMMA bf16.bf16",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "wgmma.mma_async.f32.bf16.bf16"
+    ],
+    "variants": [
+      "m64n8k16",
+      "m64n16k16",
+      "m64n24k16",
+      "m64n32k16",
+      "m64n40k16",
+      "m64n64k16",
+      "m64n128k16"
+    ],
+    "knowledge_points": [
+      "A full 128-thread warpgroup accumulates two shared-memory matrices and waits before reading its four FP32 registers."
+    ],
+    "prerequisites": [
+      "sm90.ptx.matrix.wgmma_ss"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/matrix/wgmma_bf16_ss.cu"
+  },
+  {
+    "id": "sm90.combination.matrix.attention_fp8_scales",
+    "title": "FP8 attention per-token QK and per-head V scales",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "QK dot products are corrected by independent token scales before stable softmax; V uses its separate head scale."
+    ],
+    "prerequisites": [
+      "sm90.combination.numeric.kv_fp8_per_head",
+      "sm80.combination.matrix.online_softmax"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/matrix/attention_fp8_scales.cu"
+  },
+  {
+    "id": "sm90.combination.matrix.attention_fp8_probability",
+    "title": "Probability scaling before FP8 PV multiplication",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Scale softmax weights into FP8 dynamic range, multiply by V, and apply the reciprocal scale after accumulation."
+    ],
+    "prerequisites": [
+      "sm90.combination.matrix.attention_fp8_scales"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/matrix/attention_fp8_probability.cu"
+  },
+  {
+    "id": "sm90.ptx.warp.elect_sync",
+    "title": "Warp leader election",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "warp",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "elect.sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Each participating warp elects exactly one lane for a single issuer operation."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.reduce_add_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/warp/elect_sync.cu"
+  },
+  {
+    "id": "sm90.combination.histogram.cluster_histogram",
+    "title": "Distributed shared-memory histogram combine",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "histogram",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each CTA makes a local histogram and the cluster reads the peer bins before either CTA exits."
+    ],
+    "prerequisites": [
+      "sm90.cuda.cluster.cluster_group",
+      "sm80.combination.histogram.histogram_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/histogram/cluster_histogram.cu"
+  },
+  {
+    "id": "sm90.ptx.memory.multimem_allreduce",
+    "title": "NVLink multicast load-reduce and store",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cuMulticastCreate",
+      "cuMulticastAddDevice",
+      "cuMulticastBindMem",
+      "cuMulticastUnbind",
+      "multimem.ld_reduce.relaxed.sys.global.add.acc::f32.v4.bf16x2",
+      "multimem.st.relaxed.sys.global.v4.f32",
+      "multimem.st.relaxed.sys.global.v2.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two multicast-bound physical allocations are reduced by a vector BF16x2 load and updated on both GPUs by multimem stores."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.vmm_shareable_handle",
+      "sm90.ptx.memory.red_bf16_vector"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-driver-api/index.html",
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "driver_api": true,
+    "may_skip": true,
+    "required_gpu_count": 2,
+    "path": "sm90/ptx/memory/multimem_allreduce.cu"
+  },
+  {
+    "id": "sm90.cuda.runtime.cluster_launch_attribute",
+    "title": "Runtime cluster launch attribute",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cudaLaunchAttributeClusterDimension"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaLaunchKernelEx specifies a two-CTA cluster at runtime; each CTA observes its cluster-relative rank."
+    ],
+    "prerequisites": [
+      "sm90.cuda.runtime.programmatic_launch",
+      "sm90.cuda.cluster.cluster_group"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/cuda/runtime/cluster_launch_attribute.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.wgmma_fp8_rs",
+    "title": "Register/shared WGMMA e4m3.e4m3",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "wgmma.mma_async.rs.f32.e4m3.e4m3"
+    ],
+    "variants": [
+      "m64n8k32",
+      "m64n16k32",
+      "m64n24k32",
+      "m64n32k32",
+      "m64n128k32"
+    ],
+    "knowledge_points": [
+      "Four packed A registers and a shared B descriptor produce four FP32 accumulator results per warpgroup lane."
+    ],
+    "prerequisites": [
+      "sm90.ptx.matrix.wgmma_rs",
+      "sm90.ptx.matrix.wgmma_fp8_ss"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/matrix/wgmma_fp8_rs.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.wgmma_bf16_rs",
+    "title": "Register/shared WGMMA bf16.bf16",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "wgmma.mma_async.rs.f32.bf16.bf16"
+    ],
+    "variants": [
+      "m64n8k16",
+      "m64n128k16"
+    ],
+    "knowledge_points": [
+      "Four packed A registers and a shared B descriptor produce four FP32 accumulator results per warpgroup lane."
+    ],
+    "prerequisites": [
+      "sm90.ptx.matrix.wgmma_rs",
+      "sm90.ptx.matrix.wgmma_bf16_ss"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "sm90/ptx/matrix/wgmma_bf16_rs.cu"
+  },
+  {
+    "id": "sm90.combination.matrix.fp8_per_tensor_gemm",
+    "title": "Per-tensor scaled FP8 GEMM epilogue",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A single product of tensor scales corrects the accumulated FP8 dot product before BF16 output conversion."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8_conversion",
+      "sm80.combination.matrix.splitk_reduce"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/matrix/fp8_per_tensor_gemm.cu"
+  },
+  {
+    "id": "sm90.combination.async.warp_specialized_pipeline",
+    "title": "Warp-specialized producer and consumer ring",
+    "stage": "sm90",
+    "kind": "combination",
+    "topic": "async",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A producer warp issues bulk copies into alternating slots while a consumer warpgroup waits for ready parity and returns the slot through a second barrier."
+    ],
+    "prerequisites": [
+      "sm90.combination.async.mbarrier_ring",
+      "sm80.ptx.synchronization.named_warpgroup_barrier"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "sm90/combination/async/warp_specialized_pipeline.cu"
+  },
+  {
     "id": "blackwell.ptx.numeric.cvt_fp4",
     "title": "Packed FP4 conversion",
     "stage": "blackwell",
@@ -5488,5 +8298,297 @@
     ],
     "warp_reason": "Four warps cover all 128 tensor-memory lanes.",
     "path": "blackwell/ptx/tensor_memory/tcgen05_copy.cu"
+  },
+  {
+    "id": "blackwell.ptx.numeric.f32x2",
+    "title": "Packed FP32 pair SIMD",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "mul.f32x2",
+      "fma.rn.f32x2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two FP32 products and two fused multiply-adds are computed with independent lanes in a 64-bit register."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.float2_vector",
+      "sm80.cuda.numeric.fmaf_rn"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/numeric/f32x2.cu"
+  },
+  {
+    "id": "blackwell.ptx.memory.ld_global_v8",
+    "title": "256-bit aligned global load",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "ld.global.v8.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A 32-byte aligned vector load returns eight FP32 registers from one address."
+    ],
+    "prerequisites": [
+      "sm80.ptx.memory.ld_global",
+      "sm80.cuda.memory.alignment"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/memory/ld_global_v8.cu"
+  },
+  {
+    "id": "blackwell.cuda.numeric.e8m0_scale",
+    "title": "UE8M0 scale rounding",
+    "stage": "blackwell",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "__nv_cvt_float_to_e8m0"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Positive powers of two encode as exponent-only scales, and round-up maps a non-power-of-two scale to the next power."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "blackwell/cuda/numeric/e8m0_scale.cu"
+  },
+  {
+    "id": "blackwell.ptx.matrix.mma_mxfp8",
+    "title": "MXFP8 block-scaled MMA",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_120a",
+    "learned": false,
+    "primitives": [
+      "mma.sync.aligned.kind::mxf8f6f4.block_scale.scale_vec::1X"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A warp multiplies E4M3 matrices with UE8M0 scaling and FP32 accumulation using the 16x8x32 shape."
+    ],
+    "prerequisites": [
+      "blackwell.cuda.numeric.e8m0_scale",
+      "blackwell.ptx.matrix.mma_block_scaled"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/matrix/mma_mxfp8.cu"
+  },
+  {
+    "id": "blackwell.ptx.execution.cluster_launch_control",
+    "title": "Cluster launch cancellation",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "execution",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "clusterlaunchcontrol.try_cancel",
+      "clusterlaunchcontrol.query_cancel",
+      "ld.shared.b128"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Each original or successfully canceled CTA id is processed exactly once; a failed cancellation terminates the worker."
+    ],
+    "prerequisites": [
+      "sm90.ptx.synchronization.mbarrier_parity",
+      "sm80.combination.execution.persistent_work_queue"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/execution/cluster_launch_control.cu"
+  },
+  {
+    "id": "blackwell.ptx.execution.cluster_launch_multicast",
+    "title": "Multicast cluster launch cancellation",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "execution",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "clusterlaunchcontrol.try_cancel.multicast::cluster::all"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Both CTAs in a pair receive the same cancellation response, cooperatively claim a new pair and process every logical CTA once."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.execution.cluster_launch_control",
+      "sm90.ptx.synchronization.cluster_barrier_remote"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/execution/cluster_launch_multicast.cu"
+  },
+  {
+    "id": "blackwell.ptx.tma.tma_2cta_load",
+    "title": "CTA-pair TMA load",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "tma",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "cp.async.bulk.tensor.2d.cta_group::2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two CTA-local tensor loads use the leader CTA barrier to track their combined transaction byte count."
+    ],
+    "prerequisites": [
+      "sm90.ptx.tma.tma_load",
+      "sm90.ptx.synchronization.cluster_barrier_tx"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "driver_api": true,
+    "path": "blackwell/ptx/tma/tma_2cta_load.cu"
+  },
+  {
+    "id": "blackwell.ptx.matrix.tcgen05_mma_2cta",
+    "title": "CTA-pair TCGEN05 MMA",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "tcgen05.alloc.cta_group::2",
+      "tcgen05.mma.cta_group::2",
+      "tcgen05.commit.cta_group::2.mbarrier::arrive::one.shared::cluster.multicast::cluster",
+      "tcgen05.dealloc.cta_group::2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two CTA warps allocate TMEM collectively; the pair leader issues a dense matrix multiply and multicasts completion to both CTA barriers."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.matrix.tcgen05_mma",
+      "sm90.ptx.synchronization.cluster_barrier_remote"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/matrix/tcgen05_mma_2cta.cu"
+  },
+  {
+    "id": "blackwell.ptx.matrix.mma_mxfp8_mxfp4",
+    "title": "MXFP8 x MXFP4 block-scaled MMA",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_120a",
+    "learned": false,
+    "primitives": [
+      "mma.sync.block_scale.e4m3.e2m1"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "E4M3 activations and E2M1 weight operands share the same exponent-only scaling interface."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.matrix.mma_mxfp8",
+      "blackwell.ptx.matrix.ldmatrix_fp4"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/matrix/mma_mxfp8_mxfp4.cu"
+  },
+  {
+    "id": "blackwell.cuda.numeric.float2_mul_intrinsic",
+    "title": "CUDA packed float2 multiplication",
+    "stage": "blackwell",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "__fmul2_rn"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The CUDA __fmul2_rn intrinsic computes two FP32 products in one packed operation."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.float2_vector"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "blackwell/cuda/numeric/float2_mul_intrinsic.cu"
+  },
+  {
+    "id": "blackwell.ptx.tensor_memory.tmem_wide_load",
+    "title": "Wide tensor-memory load shapes",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "tensor_memory",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "tcgen05.ld.sync.aligned.16x256b.x2.b32",
+      "tcgen05.ld.sync.aligned.16x256b.x4.b32",
+      "tcgen05.ld.sync.aligned.32x32b.x8.b32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The 16x256b x2/x4 and 32x32b x8 load variants return different register counts from initialized tensor memory."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.tensor_memory.tmem_store_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
+    ],
+    "path": "blackwell/ptx/tensor_memory/tmem_wide_load.cu"
+  },
+  {
+    "id": "blackwell.combination.numeric.mxfp8_quant",
+    "title": "MXFP8 block quantization with UE8M0 scale",
+    "stage": "blackwell",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A group of 32 elements derives an exponent-only upward-rounded scale and uses it to quantize E4M3 values without overflow."
+    ],
+    "prerequisites": [
+      "blackwell.cuda.numeric.e8m0_scale",
+      "sm90.combination.numeric.fp8_block_quant"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    ],
+    "path": "blackwell/combination/numeric/mxfp8_quant.cu"
   }
 ]

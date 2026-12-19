@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 
 from catalog import ROOT, load, set_learned
+from hpc_ops import MAP as HPC_MAP, PAGE as HPC_PAGE, navigation as hpc_navigation, validate as hpc_validate
 from pmpp import MAP as PMPP_MAP, PAGE as PMPP_PAGE, navigation
 
 CACHE = ROOT / "codex-output/learning/progress.json"
@@ -73,6 +74,10 @@ def outputs(curriculum, lessons, timestamps):
     result[ROOT / "LEARNING.md"] = "\n".join(progress).rstrip() + "\n"
     if (ROOT / PMPP_MAP).exists():
         result[ROOT / PMPP_PAGE] = navigation(ROOT, lessons)
+    if (ROOT / HPC_MAP).exists():
+        mapping = json.loads((ROOT / HPC_MAP).read_text())
+        hpc_validate(mapping, lessons)
+        result[ROOT / HPC_PAGE] = hpc_navigation(mapping, lessons)
     return result
 
 
