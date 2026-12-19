@@ -1,0 +1,70 @@
+# Ampere / SM80 / cuda / numeric
+
+已学习 0 / 22
+
+- [ ] [half conversion](half_conversion.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_conversion -->
+  - FP32 value is rounded to binary16 and converted back.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [half2 conversion](half2_conversion.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_conversion -->
+  - A half2 holds two binary16 values; conversion preserves both component positions.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [bfloat16 conversion](bfloat16_conversion.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.bfloat16_conversion -->
+  - An exactly representable value survives BF16 conversion.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [half to integer](half_to_integer.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_to_integer -->
+  - Round toward zero truncates a negative fractional half. / Integer-to-half conversion rounds to nearest; 2 is represented exactly.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half add](half_add.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_add -->
+  - Half addition returns a half-precision result.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half sub](half_sub.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_sub -->
+  - Half subtraction computes the difference.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half mul](half_mul.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_mul -->
+  - Half multiplication produces the binary16 product.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half div](half_div.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_div -->
+  - Half division computes a quotient.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half neg](half_neg.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_neg -->
+  - Half negation changes the sign.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half fma](half_fma.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_fma -->
+  - Half FMA computes a multiply-add with one rounding.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half max](half_max.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_max -->
+  - Half maximum selects the larger finite operand.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half min](half_min.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_min -->
+  - Half minimum selects the smaller finite operand.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half compare](half_compare.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_compare -->
+  - Half comparison yields a boolean.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half2 add](half2_add.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_add -->
+  - Packed half2 addition is componentwise.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half2 mul](half2_mul.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_mul -->
+  - Packed half2 multiplication is componentwise.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [half2 max](half2_max.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_max -->
+  - Packed half2 maximum is componentwise.
+  - 先修 [half_conversion](half_conversion.cu)
+- [ ] [fmaf rn](fmaf_rn.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.fmaf_rn -->
+  - Explicit round-to-nearest float FMA.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [expf](expf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.expf -->
+  - Fast exponential maps zero to one.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [frcp rn](frcp_rn.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.frcp_rn -->
+  - Round-to-nearest reciprocal.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [fdividef](fdividef.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.fdividef -->
+  - Fast division returns exact representable results for these inputs.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [float to tf32](float_to_tf32.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.float_to_tf32 -->
+  - TF32 conversion preserves an exactly representable input.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [Float integer bit interpretation](bitcast.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.bitcast -->
+  - Float-to-integer bit casts preserve the underlying IEEE 754 bits.
+  - 先修 [thread_index](../execution/thread_index.cu)
