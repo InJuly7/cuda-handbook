@@ -32,6 +32,7 @@ def compile_lesson(item, args, nvcc):
     binary = output / "demo"
     compile_args = [
         nvcc, "-std=c++17", f"-gencode=arch=compute_{target[3:]},code={target}", "-UNDEBUG", "-O2",
+        "-I", str(ROOT / "include"),
         str(ROOT / item["path"]), "-o", str(binary),
     ]
     if item.get("rdc"):
@@ -92,7 +93,9 @@ def main():
         except (OSError, subprocess.CalledProcessError):
             pass
     report = {"gpu": gpu, "nvcc": subprocess.check_output([nvcc, "--version"], text=True),
-              "h20": args.h20, "seconds": round(time.time() - started, 2), "results": records}
+              "h20": args.h20, "seconds": round(time.time() - started, 2),
+              "verify_header_sha256": hashlib.sha256((ROOT / "include/verify.hpp").read_bytes()).hexdigest(),
+              "results": records}
     (args.output_dir / "results.json").write_text(json.dumps(report, indent=2) + "\n")
     if any(x["compile"] != "passed" or x["run"] == "failed" for x in records):
         raise SystemExit(1)

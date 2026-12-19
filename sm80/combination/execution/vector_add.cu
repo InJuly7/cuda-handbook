@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 
@@ -38,10 +38,9 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void add(const int* a, const int* b, int* result, int n) {
+__global__ void vector_add_kernel(const int* a, const int* b, int* result, int n) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < n)
-        result[i] = a[i] + b[i];
+    if (i < n) result[i] = a[i] + b[i];
 }
 
 int main() {
@@ -56,12 +55,11 @@ int main() {
     check(cudaMalloc(&out, sizeof(host)));
     check(cudaMemcpy(da, a, sizeof(a), cudaMemcpyHostToDevice));
     check(cudaMemcpy(db, b, sizeof(b), cudaMemcpyHostToDevice));
-    add<<<(n + 31) / 32, 32>>>(da, db, out, n);
+    vector_add_kernel<<<(n + 31) / 32, 32>>>(da, db, out, n);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < n; ++i)
-        assert(host[i] == a[i] + b[i]);
+    verify::generated(host, [&](int i) { return a[i] + b[i]; });
     check(cudaFree(da));
     check(cudaFree(db));
     check(cudaFree(out));

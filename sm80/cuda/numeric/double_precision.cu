@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,7 +41,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
+__global__ void double_precision_kernel(int* out) {
     float f = __fadd_rn(1.0f, 0x1p-30f);
     double d = __dadd_rn(1.0, 0x1p-30);
     out[threadIdx.x] = f == 1.0f && d > 1.0 && d - 1.0 == 0x1p-30;
@@ -50,11 +50,10 @@ int main() {
     int host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    double_precision_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == 1);
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

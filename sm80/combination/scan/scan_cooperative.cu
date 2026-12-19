@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,39 +42,31 @@ void check(cudaError_t status) {
 
 #include <cooperative_groups.h>
 namespace cg = cooperative_groups;
-__global__ void demo(const int* in, int* out, int* totals) {
+__global__ void scan_cooperative_kernel(const int* in, int* out, int* totals) {
     auto grid = cg::this_grid();
     int t = threadIdx.x, i = blockIdx.x * 32 + t, sum = i < 101 ? in[i] : 0;
     for (int stride = 1; stride < 32; stride *= 2) {
         int p = __shfl_up_sync(0xffffffff, sum, stride);
-        if (t >= stride)
-            sum += p;
+        if (t >= stride) sum += p;
     }
-    if (t == 31)
-        totals[blockIdx.x] = sum;
+    if (t == 31) totals[blockIdx.x] = sum;
     grid.sync();
-    for (int j = 0; j < int(blockIdx.x); ++j)
-        sum += totals[j];
-    if (i < 101)
-        out[i] = sum;
+    for (int j = 0; j < int(blockIdx.x); ++j) sum += totals[j];
+    if (i < 101) out[i] = sum;
 }
 int main() {
     int source[101], result[101], *in = nullptr, *out = nullptr, *totals = nullptr;
-    for (int i = 0; i < 101; ++i)
-        source[i] = (i * 3) % 8 - 2;
+    for (int i = 0; i < 101; ++i) source[i] = (i * 3) % 8 - 2;
     check(cudaMalloc(&in, sizeof(source)));
     check(cudaMalloc(&out, sizeof(result)));
     check(cudaMalloc(&totals, 4 * sizeof(int)));
     check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
     void* args[] = {&in, &out, &totals};
-    check(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(demo), dim3(4), dim3(32), args, 0, nullptr));
+    check(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(scan_cooperative_kernel), dim3(4), dim3(32), args, 0, nullptr));
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, out, sizeof(result), cudaMemcpyDeviceToHost));
     int sum = 0;
-    for (int i = 0; i < 101; ++i) {
-        sum += source[i];
-        assert(result[i] == sum);
-    }
+    verify::generated(result, [&](int i) { return sum += source[i]; });
     check(cudaFree(in));
     check(cudaFree(out));
     check(cudaFree(totals));

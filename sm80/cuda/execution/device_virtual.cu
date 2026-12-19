@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -45,20 +45,14 @@ struct Base {
     __device__ virtual int apply(int) = 0;
 };
 struct Add : Base {
-    __device__ int apply(int x) override {
-        return x + 3;
-    }
+    __device__ int apply(int x) override { return x + 3; }
 };
 struct Multiply : Base {
-    __device__ int apply(int x) override {
-        return 2 * x;
-    }
+    __device__ int apply(int x) override { return 2 * x; }
 };
-__device__ __noinline__ int invoke(Base* fun, int x) {
-    return fun->apply(x);
-}
+__device__ __noinline__ int invoke(Base* fun, int x) { return fun->apply(x); }
 
-__global__ void demo(int* out) {
+__global__ void device_virtual_kernel(int* out) {
     Add a;
     Multiply b;
     Base* fun = threadIdx.x % 2 ? static_cast<Base*>(&a) : static_cast<Base*>(&b);
@@ -68,11 +62,10 @@ int main() {
     int host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    device_virtual_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == (i % 2 ? i + 3 : i * 2));
+    verify::generated(host, [&](int i) { return (i % 2 ? i + 3 : i * 2); });
     check(cudaFree(device));
 }

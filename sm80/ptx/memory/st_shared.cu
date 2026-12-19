@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,11 +38,10 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(unsigned* out) {
+__global__ void st_shared_kernel(unsigned* out) {
     __shared__ unsigned data[32];
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(data + threadIdx.x));
-    asm volatile("st.shared.u32 [%0], %1;" :: "r"(address), "r"(threadIdx.x + 1) : "memory");
+    asm volatile("st.shared.u32 [%0], %1;" ::"r"(address), "r"(threadIdx.x + 1) : "memory");
     __syncwarp();
     out[threadIdx.x] = data[threadIdx.x ^ 1];
 }
@@ -53,12 +52,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    st_shared_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == unsigned((i^1)+1));
-    }
+    verify::generated(host, [&](int i) { return unsigned((i ^ 1) + 1); });
     check(cudaFree(device));
 }

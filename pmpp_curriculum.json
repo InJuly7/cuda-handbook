@@ -10,7 +10,7 @@
       "first": 1,
       "last": 25,
       "chapter": "Front",
-      "summary": "封面、版权、目录、序言与致谢",
+      "summary": "封面, 版权, 目录, 序言与致谢",
       "scope": "context",
       "lessons": [],
       "note": "导航与出版信息"
@@ -19,7 +19,7 @@
       "first": 26,
       "last": 31,
       "chapter": "1",
-      "summary": "异构计算、CPU 延迟与 GPU 吞吐的设计取向",
+      "summary": "异构计算, CPU 延迟与 GPU 吞吐的设计取向",
       "scope": "concept",
       "lessons": [
         "sm80.combination.execution.vector_add",
@@ -30,7 +30,7 @@
       "first": 32,
       "last": 37,
       "chapter": "1",
-      "summary": "并行加速、串行比例、Amdahl 定律和数值正确性",
+      "summary": "并行加速, 串行比例, Amdahl 定律和数值正确性",
       "scope": "concept",
       "lessons": [
         "sm80.combination.reduction.block_reduction",
@@ -41,18 +41,18 @@
       "first": 38,
       "last": 45,
       "chapter": "1",
-      "summary": "CUDA 与其他并行接口、学习目标和参考文献",
+      "summary": "CUDA 与其他并行接口, 学习目标和参考文献",
       "scope": "context",
       "lessons": [
         "sm80.combination.execution.vector_add"
       ],
-      "note": "OpenMP、MPI、OpenCL 等外部接口不作为 CUDA 原语课程"
+      "note": "OpenMP, MPI, OpenCL 等外部接口不作为 CUDA 原语课程"
     },
     {
       "first": 46,
       "last": 53,
       "chapter": "2",
-      "summary": "数据并行、向量加法、主机与设备程序结构",
+      "summary": "数据并行, 向量加法, 主机与设备程序结构",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.execution.vector_add",
@@ -64,7 +64,7 @@
       "first": 54,
       "last": 58,
       "chapter": "2",
-      "summary": "设备分配、双向拷贝、运行时错误处理",
+      "summary": "设备分配, 双向拷贝, 运行时错误处理",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.runtime.malloc",
@@ -76,7 +76,7 @@
       "first": 59,
       "last": 64,
       "chapter": "2",
-      "summary": "线程索引、核函数限定符、启动与边界检查",
+      "summary": "线程索引, 核函数限定符, 启动与边界检查",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.execution.thread_index",
@@ -90,7 +90,7 @@
       "first": 65,
       "last": 69,
       "chapter": "2",
-      "summary": "nvcc 编译、独立核函数、习题",
+      "summary": "nvcc 编译, 独立核函数, 习题",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.runtime.device_synchronize",
@@ -104,7 +104,7 @@
       "first": 70,
       "last": 75,
       "chapter": "3",
-      "summary": "多维 block/grid、线性线程索引",
+      "summary": "多维 block/grid, 线性线程索引",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.execution.dim3",
@@ -117,7 +117,7 @@
       "first": 76,
       "last": 80,
       "chapter": "3",
-      "summary": "行主序、二维数据映射、向上取整和边缘线程",
+      "summary": "行主序, 二维数据映射, 向上取整和边缘线程",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.image.grayscale",
@@ -139,7 +139,7 @@
       "first": 85,
       "last": 91,
       "chapter": "3",
-      "summary": "矩阵乘积、输出映射及习题",
+      "summary": "矩阵乘积, 输出映射及习题",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.matrix.matmul_naive"
@@ -160,7 +160,7 @@
       "first": 94,
       "last": 97,
       "chapter": "4",
-      "summary": "块内 barrier、块间独立、可扩展性",
+      "summary": "块内 barrier, 块间独立, 可扩展性",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.synchronization.syncthreads",
@@ -172,7 +172,7 @@
       "first": 98,
       "last": 101,
       "chapter": "4",
-      "summary": "warp 划分、线程线性化和 SIMD/SIMT",
+      "summary": "warp 划分, 线程线性化和 SIMD/SIMT",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.execution.warp_size",
@@ -184,7 +184,7 @@
       "first": 102,
       "last": 105,
       "chapter": "4",
-      "summary": "控制流分歧、同步参与条件、warp 内通信",
+      "summary": "控制流分歧, 同步参与条件, warp 内通信",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.warp.warp_divergence",
@@ -196,7 +196,7 @@
       "first": 106,
       "last": 109,
       "chapter": "4",
-      "summary": "warp 调度、延迟隐藏、资源限制与 occupancy",
+      "summary": "warp 调度, 延迟隐藏, 资源限制与 occupancy",
       "scope": "concept",
       "lessons": [
         "sm80.cuda.runtime.occupancy",
@@ -207,7 +207,7 @@
       "first": 110,
       "last": 115,
       "chapter": "4",
-      "summary": "设备属性查询、资源限制与习题",
+      "summary": "设备属性查询, 资源限制与习题",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.runtime.device_properties",
@@ -218,7 +218,7 @@
       "first": 116,
       "last": 118,
       "chapter": "5",
-      "summary": "运算强度、全局访存与数据复用",
+      "summary": "运算强度, 全局访存与数据复用",
       "scope": "concept",
       "lessons": [
         "sm80.combination.matrix.matmul_naive",
@@ -229,7 +229,7 @@
       "first": 119,
       "last": 125,
       "chapter": "5",
-      "summary": "全局、共享、常量、线程私有存储和限定符",
+      "summary": "全局, 共享, 常量, 线程私有存储和限定符",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.runtime.malloc",
@@ -265,7 +265,7 @@
       "first": 135,
       "last": 137,
       "chapter": "5",
-      "summary": "不整除的矩阵维度、补零和边界保护",
+      "summary": "不整除的矩阵维度, 补零和边界保护",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.matrix.matmul_tiled",
@@ -276,7 +276,7 @@
       "first": 138,
       "last": 144,
       "chapter": "5",
-      "summary": "动态共享内存、寄存器和 occupancy、习题",
+      "summary": "动态共享内存, 寄存器和 occupancy, 习题",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.memory.dynamic_shared",
@@ -288,7 +288,7 @@
       "first": 145,
       "last": 154,
       "chapter": "6",
-      "summary": "合并访存、行主序与角转置",
+      "summary": "合并访存, 行主序与角转置",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.memory.transpose_tiled",
@@ -299,7 +299,7 @@
       "first": 155,
       "last": 159,
       "chapter": "6",
-      "summary": "DRAM burst、bank/channel、内存并行度与延迟隐藏",
+      "summary": "DRAM burst, bank/channel, 内存并行度与延迟隐藏",
       "scope": "concept",
       "lessons": [
         "sm80.combination.memory.transpose_tiled",
@@ -311,7 +311,7 @@
       "first": 160,
       "last": 163,
       "chapter": "6",
-      "summary": "线程粗化、寄存器复用",
+      "summary": "线程粗化, 寄存器复用",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.matrix.matmul_coarsened",
@@ -322,7 +322,7 @@
       "first": 164,
       "last": 169,
       "chapter": "6",
-      "summary": "优化检查、瓶颈定位与算术强度",
+      "summary": "优化检查, 瓶颈定位与算术强度",
       "scope": "concept",
       "lessons": [
         "sm80.combination.matrix.matmul_coarsened",
@@ -334,7 +334,7 @@
       "first": 170,
       "last": 174,
       "chapter": "7",
-      "summary": "卷积窗口、边界与补零",
+      "summary": "卷积窗口, 边界与补零",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.image.convolution_direct"
@@ -354,7 +354,7 @@
       "first": 178,
       "last": 181,
       "chapter": "7",
-      "summary": "常量内存、符号拷贝、cache 层级",
+      "summary": "常量内存, 符号拷贝, cache 层级",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.memory.constant_memory",
@@ -365,7 +365,7 @@
       "first": 182,
       "last": 186,
       "chapter": "7",
-      "summary": "共享分块、halo 与同步",
+      "summary": "共享分块, halo 与同步",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.image.convolution_halo"
@@ -375,7 +375,7 @@
       "first": 187,
       "last": 190,
       "chapter": "7",
-      "summary": "共享内部数据和缓存 halo、复习",
+      "summary": "共享内部数据和缓存 halo, 复习",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.image.convolution_cached_halo",
@@ -386,7 +386,7 @@
       "first": 191,
       "last": 195,
       "chapter": "8",
-      "summary": "规则网格、1D/2D/3D stencil 和边界",
+      "summary": "规则网格, 1D/2D/3D stencil 和边界",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.stencil.stencil_3d",
@@ -408,7 +408,7 @@
       "first": 201,
       "last": 207,
       "chapter": "8",
-      "summary": "z 方向粗化、寄存器滚动复用",
+      "summary": "z 方向粗化, 寄存器滚动复用",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.stencil.stencil_register_rolling"
@@ -418,7 +418,7 @@
       "first": 208,
       "last": 213,
       "chapter": "9",
-      "summary": "直方图、竞争条件与原子计数",
+      "summary": "直方图, 竞争条件与原子计数",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.memory.atomic_add",
@@ -429,7 +429,7 @@
       "first": 214,
       "last": 216,
       "chapter": "9",
-      "summary": "原子操作、冲突和吞吐",
+      "summary": "原子操作, 冲突和吞吐",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.histogram.histogram_global",
@@ -475,7 +475,7 @@
       "first": 228,
       "last": 233,
       "chapter": "10",
-      "summary": "结合运算、单位元与归约树",
+      "summary": "结合运算, 单位元与归约树",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.reduction.block_reduction",
@@ -486,7 +486,7 @@
       "first": 234,
       "last": 241,
       "chapter": "10",
-      "summary": "归约线程分配、分歧与访存模式",
+      "summary": "归约线程分配, 分歧与访存模式",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.reduction.block_reduction",
@@ -508,7 +508,7 @@
       "first": 245,
       "last": 250,
       "chapter": "10",
-      "summary": "线程粗化与任意长度、复习",
+      "summary": "线程粗化与任意长度, 复习",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.reduction.coarsened_reduction"
@@ -518,7 +518,7 @@
       "first": 251,
       "last": 259,
       "chapter": "11",
-      "summary": "inclusive/exclusive scan、Kogge-Stone",
+      "summary": "inclusive/exclusive scan, Kogge-Stone",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.scan.kogge_stone",
@@ -553,20 +553,20 @@
       "first": 272,
       "last": 275,
       "chapter": "11",
-      "summary": "相邻块前缀发布、单次启动扫描",
+      "summary": "相邻块前缀发布, 单次启动扫描",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.scan.scan_adjacent",
         "sm80.combination.scan.scan_cooperative",
         "sm80.cuda.synchronization.threadfence"
       ],
-      "note": "使用 cooperative launch 保证驻留条件，release/acquire 原子发布替代仅依赖旧式 volatile 的写法"
+      "note": "使用 cooperative launch 保证驻留条件, release/acquire 原子发布替代仅依赖旧式 volatile 的写法"
     },
     {
       "first": 276,
       "last": 277,
       "chapter": "11",
-      "summary": "复习、习题与参考",
+      "summary": "复习, 习题与参考",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.scan.scan_exclusive",
@@ -587,7 +587,7 @@
       "first": 281,
       "last": 287,
       "chapter": "12",
-      "summary": "co-rank 的边界、不等式与二分",
+      "summary": "co-rank 的边界, 不等式与二分",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.sorting.merge_corank"
@@ -597,7 +597,7 @@
       "first": 288,
       "last": 296,
       "chapter": "12",
-      "summary": "并行输出分段、共享分块合并",
+      "summary": "并行输出分段, 共享分块合并",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.sorting.merge_corank",
@@ -608,7 +608,7 @@
       "first": 297,
       "last": 304,
       "chapter": "12",
-      "summary": "循环缓冲保留未消费数据、粗化与复习",
+      "summary": "循环缓冲保留未消费数据, 粗化与复习",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.sorting.merge_ring_buffer",
@@ -619,7 +619,7 @@
       "first": 305,
       "last": 311,
       "chapter": "13",
-      "summary": "稳定 radix partition、前缀排名",
+      "summary": "稳定 radix partition, 前缀排名",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.sorting.radix_partition",
@@ -630,7 +630,7 @@
       "first": 312,
       "last": 317,
       "chapter": "13",
-      "summary": "多位 radix、共享重排和粗化",
+      "summary": "多位 radix, 共享重排和粗化",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.sorting.radix_sort",
@@ -694,7 +694,7 @@
       "first": 338,
       "last": 341,
       "chapter": "14",
-      "summary": "JDS 行重排、减小分歧与复习",
+      "summary": "JDS 行重排, 减小分歧与复习",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.sparse.spmv_jds"
@@ -771,7 +771,7 @@
       "first": 377,
       "last": 386,
       "chapter": "16",
-      "summary": "卷积、池化、梯度与批维度",
+      "summary": "卷积, 池化, 梯度与批维度",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.image.pooling_activation",
@@ -811,7 +811,7 @@
         "sm80.combination.image.cnn_forward",
         "sm80.combination.matrix.im2col_gemm"
       ],
-      "note": "cuDNN API 属于库级范围；本手册覆盖底层 CUDA 模式"
+      "note": "cuDNN API 属于库级范围; 本手册覆盖底层 CUDA 模式"
     },
     {
       "first": 401,
@@ -827,7 +827,7 @@
       "first": 406,
       "last": 414,
       "chapter": "17",
-      "summary": "循环分裂、交换、scatter/gather 和线程私有累加",
+      "summary": "循环分裂, 交换, scatter/gather 和线程私有累加",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.algorithms.loop_fission",
@@ -839,7 +839,7 @@
       "first": 415,
       "last": 418,
       "chapter": "17",
-      "summary": "常量内存分批、AoS/SoA 布局",
+      "summary": "常量内存分批, AoS/SoA 布局",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.memory.constant_chunking",
@@ -867,7 +867,7 @@
       "first": 425,
       "last": 431,
       "chapter": "18",
-      "summary": "距离求值、scatter/gather",
+      "summary": "距离求值, scatter/gather",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.algorithms.scatter_gather",
@@ -894,7 +894,7 @@
       "first": 436,
       "last": 441,
       "chapter": "18",
-      "summary": "截断半径、空间 binning 和复习",
+      "summary": "截断半径, 空间 binning 和复习",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.algorithms.cutoff_binning"
@@ -904,7 +904,7 @@
       "first": 442,
       "last": 448,
       "chapter": "19",
-      "summary": "正确性、可扩展性、算法选择、资源成本",
+      "summary": "正确性, 可扩展性, 算法选择, 资源成本",
       "scope": "concept",
       "lessons": [
         "sm80.combination.reduction.coarsened_reduction",
@@ -915,7 +915,7 @@
       "first": 449,
       "last": 455,
       "chapter": "19",
-      "summary": "输入中心/输出中心分解、计算思维",
+      "summary": "输入中心/输出中心分解, 计算思维",
       "scope": "concept",
       "lessons": [
         "sm80.combination.algorithms.scatter_gather",
@@ -927,7 +927,7 @@
       "first": 456,
       "last": 459,
       "chapter": "20",
-      "summary": "异构节点、halo 交换与多进程背景",
+      "summary": "异构节点, halo 交换与多进程背景",
       "scope": "concept",
       "lessons": [
         "sm80.combination.stencil.stencil_3d",
@@ -939,20 +939,20 @@
       "first": 460,
       "last": 468,
       "chapter": "20",
-      "summary": "MPI 初始化、点对点通信与节点间数据交换",
+      "summary": "MPI 初始化, 点对点通信与节点间数据交换",
       "scope": "context",
       "lessons": [
         "sm80.cuda.runtime.get_device",
         "sm80.cuda.runtime.memcpy",
         "sm80.combination.stencil.stencil_3d"
       ],
-      "note": "MPI API 属于外部通信库；本地 GPU 仅验证 CUDA 侧操作"
+      "note": "MPI API 属于外部通信库; 本地 GPU 仅验证 CUDA 侧操作"
     },
     {
       "first": 469,
       "last": 476,
       "chapter": "20",
-      "summary": "pinned 内存、异步拷贝、流有序与通信计算重叠",
+      "summary": "pinned 内存, 异步拷贝, 流有序与通信计算重叠",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.runtime.pinned_host_alloc",
@@ -966,13 +966,13 @@
       "first": 477,
       "last": 480,
       "chapter": "20",
-      "summary": "MPI collective、CUDA-aware MPI 与总结",
+      "summary": "MPI collective, CUDA-aware MPI 与总结",
       "scope": "context",
       "lessons": [
         "sm80.cuda.runtime.peer_access_query",
         "sm80.combination.async.stream_pipeline"
       ],
-      "note": "MPI collective 和多 GPU 直接交换需要额外运行环境，不作为单卡已验证内容"
+      "note": "MPI collective 和多 GPU 直接交换需要额外运行环境, 不作为单卡已验证内容"
     },
     {
       "first": 481,
@@ -989,7 +989,7 @@
       "first": 484,
       "last": 486,
       "chapter": "21",
-      "summary": "设备侧启动、父子层次与完成条件",
+      "summary": "设备侧启动, 父子层次与完成条件",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.execution.device_launch",
@@ -997,7 +997,7 @@
         "sm80.cuda.execution.device_fire_forget",
         "sm80.cuda.execution.device_named_stream"
       ],
-      "note": "使用 CDP2；不用设备端 cudaDeviceSynchronize"
+      "note": "使用 CDP2; 不用设备端 cudaDeviceSynchronize"
     },
     {
       "first": 487,
@@ -1016,7 +1016,7 @@
       "first": 490,
       "last": 495,
       "chapter": "21",
-      "summary": "递归分解、四向分区、私有计数、扫描与 scatter",
+      "summary": "递归分解, 四向分区, 私有计数, 扫描与 scatter",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.execution.recursive_device_launch",
@@ -1031,7 +1031,7 @@
       "first": 496,
       "last": 500,
       "chapter": "21",
-      "summary": "父子可见性、启动池、命名流和嵌套限制",
+      "summary": "父子可见性, 启动池, 命名流和嵌套限制",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.execution.device_tail_launch",
@@ -1045,7 +1045,7 @@
       "first": 501,
       "last": 503,
       "chapter": "21",
-      "summary": "点结构、边界、设备函数与附录",
+      "summary": "点结构, 边界, 设备函数与附录",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.numeric.float2_vector",
@@ -1059,7 +1059,7 @@
       "first": 504,
       "last": 508,
       "chapter": "22",
-      "summary": "主机设备交互、映射 host 内存、UVA、managed memory",
+      "summary": "主机设备交互, 映射 host 内存, UVA, managed memory",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.memory.mapped_host_memory",
@@ -1068,13 +1068,13 @@
         "sm80.cuda.memory.managed_symbol",
         "sm80.cuda.runtime.peer_access_query"
       ],
-      "note": "peer capability 查询经过单卡运行，实际 P2P 数据路径需要多 GPU"
+      "note": "peer capability 查询经过单卡运行, 实际 P2P 数据路径需要多 GPU"
     },
     {
       "first": 509,
       "last": 510,
       "chapter": "22",
-      "summary": "统一内存迁移、虚拟地址保留/物理分配/映射",
+      "summary": "统一内存迁移, 虚拟地址保留/物理分配/映射",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.memory.managed_memory",
@@ -1088,7 +1088,7 @@
       "first": 511,
       "last": 512,
       "chapter": "22",
-      "summary": "设备递归、虚函数、动态内存、printf、lambda、并发流",
+      "summary": "设备递归, 虚函数, 动态内存, printf, lambda, 并发流",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.execution.device_recursion",
@@ -1106,7 +1106,7 @@
       "first": 513,
       "last": 514,
       "chapter": "22",
-      "summary": "cooperative kernel、精度、Tensor Core 吞吐",
+      "summary": "cooperative kernel, 精度, Tensor Core 吞吐",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.synchronization.cooperative_grid",
@@ -1117,13 +1117,13 @@
         "sm80.cuda.synchronization.cooperative_block",
         "sm80.cuda.memory.atomic_add_double"
       ],
-      "note": "cudaLaunchCooperativeKernelMultiDevice 已从 CUDA 13 移除；保留单 GPU cooperative launch"
+      "note": "cudaLaunchCooperativeKernelMultiDevice 已从 CUDA 13 移除; 保留单 GPU cooperative launch"
     },
     {
       "first": 515,
       "last": 518,
       "chapter": "22",
-      "summary": "原子增强、统一地址空间、C++ 与关键路径 profiling",
+      "summary": "原子增强, 统一地址空间, C++ 与关键路径 profiling",
       "scope": "concept",
       "lessons": [
         "sm80.cuda.memory.atomic_add_double",
@@ -1132,13 +1132,13 @@
         "sm80.cuda.execution.device_virtual",
         "sm80.combination.async.stream_pipeline"
       ],
-      "note": "旧版 Visual Profiler 和非 CUDA 语言接口不作为原语；现代 profiling 属于工具使用"
+      "note": "旧版 Visual Profiler 和非 CUDA 语言接口不作为原语; 现代 profiling 属于工具使用"
     },
     {
       "first": 519,
       "last": 522,
       "chapter": "23",
-      "summary": "回顾架构演进、可扩展编程与正确性",
+      "summary": "回顾架构演进, 可扩展编程与正确性",
       "scope": "context",
       "lessons": [
         "sm80.cuda.runtime.occupancy_shared",
@@ -1149,7 +1149,7 @@
       "first": 523,
       "last": 531,
       "chapter": "A",
-      "summary": "IEEE 数值表示、FP32/FP64 spacing、特殊值",
+      "summary": "IEEE 数值表示, FP32/FP64 spacing, 特殊值",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.numeric.bitcast",
@@ -1164,7 +1164,7 @@
       "first": 532,
       "last": 534,
       "chapter": "A",
-      "summary": "舍入误差、ULP、运算顺序与 FMA",
+      "summary": "舍入误差, ULP, 运算顺序与 FMA",
       "scope": "lesson",
       "lessons": [
         "sm80.cuda.numeric.rounding_modes",
@@ -1176,7 +1176,7 @@
       "first": 535,
       "last": 540,
       "chapter": "A",
-      "summary": "线性系统、消元、pivoting 与数值稳定性",
+      "summary": "线性系统, 消元, pivoting 与数值稳定性",
       "scope": "lesson",
       "lessons": [
         "sm80.combination.numeric.gaussian_pivot",
@@ -1187,7 +1187,7 @@
       "first": 541,
       "last": 555,
       "chapter": "Index",
-      "summary": "术语索引，用于回查正文与课程",
+      "summary": "术语索引, 用于回查正文与课程",
       "scope": "context",
       "lessons": []
     }

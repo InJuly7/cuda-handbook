@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,7 +39,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void matmul_coarsened_kernel(const int* in, int* out) {
     __shared__ int a[4][4], b[4][8];
     int x = threadIdx.x, y = threadIdx.y, r = blockIdx.y * 4 + y;
     int accum[2] = {0, 0};
@@ -51,34 +51,29 @@ __global__ void demo(const int* in, int* out) {
         }
         __syncthreads();
         for (int k = 0; k < 4; ++k)
-            for (int j = 0; j < 2; ++j)
-                accum[j] += a[y][k] * b[k][x + 4 * j];
+            for (int j = 0; j < 2; ++j) accum[j] += a[y][k] * b[k][x + 4 * j];
         __syncthreads();
     }
     for (int j = 0; j < 2; ++j)
-        if (r < 5 && x + 4 * j < 7)
-            out[r * 7 + x + 4 * j] = accum[j];
+        if (r < 5 && x + 4 * j < 7) out[r * 7 + x + 4 * j] = accum[j];
 }
 int main() {
     int source[108]{}, result[35]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 108; ++i)
-        source[i] = (i * 7) % 13 - 6;
+    for (int i = 0; i < 108; ++i) source[i] = (i * 7) % 13 - 6;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<dim3(1, 2), dim3(4, 4)>>>(input, output);
+    matmul_coarsened_kernel<<<dim3(1, 2), dim3(4, 4)>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    for (int r = 0; r < 5; ++r)
-        for (int c = 0; c < 7; ++c) {
-            int ref = 0;
-            for (int k = 0; k < 9; ++k)
-                ref += source[r * 9 + k] * source[45 + k * 7 + c];
-            assert(result[r * 7 + c] == ref);
-        }
+    verify::check_indices(5, 7, [&](int r, int c) {
+        int ref = 0;
+        for (int k = 0; k < 9; ++k) ref += source[r * 9 + k] * source[45 + k * 7 + c];
+        return result[r * 7 + c] == ref;
+    });
     check(cudaFree(input));
     check(cudaFree(output));
 }

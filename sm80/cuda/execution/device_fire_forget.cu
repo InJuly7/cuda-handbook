@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,24 +42,21 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void child(int* p, int offset) {
-    p[offset + threadIdx.x] = offset + threadIdx.x + 1;
-}
-__global__ void parent(int* p) {
+__global__ void device_fire_forget_child_kernel(int* p, int offset) { p[offset + threadIdx.x] = offset + threadIdx.x + 1; }
+__global__ void device_fire_forget_parent_kernel(int* p) {
     if (threadIdx.x == 0) {
-        child<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 0);
-        child<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 32);
+        device_fire_forget_child_kernel<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 0);
+        device_fire_forget_child_kernel<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 32);
     }
 }
 int main() {
     int host[64]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
     check(cudaMemset(p, 0, sizeof(host)));
-    parent<<<1, 32>>>(p);
+    device_fire_forget_parent_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 64; ++i)
-        assert(host[i] == i + 1);
+    verify::generated(host, [&](int i) { return i + 1; });
     check(cudaFree(p));
 }

@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -43,26 +43,21 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void produce(int* p) {
-    p[threadIdx.x] = threadIdx.x + 1;
-}
-__global__ void consume(int* p) {
-    p[32 + threadIdx.x] = p[threadIdx.x] * 3;
-}
-__global__ void parent(int* p) {
+__global__ void device_tail_launch_produce_kernel(int* p) { p[threadIdx.x] = threadIdx.x + 1; }
+__global__ void device_tail_launch_consume_kernel(int* p) { p[32 + threadIdx.x] = p[threadIdx.x] * 3; }
+__global__ void device_tail_launch_parent_kernel(int* p) {
     if (threadIdx.x == 0) {
-        produce<<<1, 32>>>(p);
-        consume<<<1, 32, 0, cudaStreamTailLaunch>>>(p);
+        device_tail_launch_produce_kernel<<<1, 32>>>(p);
+        device_tail_launch_consume_kernel<<<1, 32, 0, cudaStreamTailLaunch>>>(p);
     }
 }
 int main() {
     int host[64]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
-    parent<<<1, 32>>>(p);
+    device_tail_launch_parent_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == i + 1 && host[32 + i] == 3 * (i + 1));
+    verify::check_indices(32, [&](int i) { return host[i] == i + 1 && host[32 + i] == 3 * (i + 1); });
     check(cudaFree(p));
 }

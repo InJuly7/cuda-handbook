@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,7 +41,7 @@ void check(cudaError_t status) {
 }
 
 __constant__ int filter[3];
-__global__ void demo(const int* in, int* out) {
+__global__ void convolution_halo_kernel(const int* in, int* out) {
     __shared__ int tile[34];
     int t = threadIdx.x, base = blockIdx.x * 32;
     for (int j = t; j < 34; j += 32) {
@@ -50,32 +50,29 @@ __global__ void demo(const int* in, int* out) {
     }
     __syncthreads();
     int i = base + t;
-    if (i < 37)
-        out[i] = tile[t] * filter[0] + tile[t + 1] * filter[1] + tile[t + 2] * filter[2];
+    if (i < 37) out[i] = tile[t] * filter[0] + tile[t + 1] * filter[1] + tile[t + 2] * filter[2];
 }
 int main() {
     int source[37]{}, result[37]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 37; ++i)
-        source[i] = i % 11 - 5;
+    for (int i = 0; i < 37; ++i) source[i] = i % 11 - 5;
     const int weights[3] = {2, -1, 3};
     check(cudaMemcpyToSymbol(filter, weights, sizeof(weights)));
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<2, 32>>>(input, output);
+    convolution_halo_kernel<<<2, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     const int filter[3] = {2, -1, 3};
-    for (int i = 0; i < 37; ++i) {
+    verify::generated(result, [&](int i) {
         int ref = 0;
         for (int k = -1; k <= 1; ++k)
-            if (i + k >= 0 && i + k < 37)
-                ref += filter[k + 1] * source[i + k];
-        assert(result[i] == ref);
-    }
+            if (i + k >= 0 && i + k < 37) ref += filter[k + 1] * source[i + k];
+        return ref;
+    });
     check(cudaFree(input));
     check(cudaFree(output));
 }

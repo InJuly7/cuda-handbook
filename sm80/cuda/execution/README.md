@@ -2,50 +2,50 @@
 
 已学习 0 / 16
 
-- [ ] [Thread and block indices](thread_index.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.thread_index -->
+- [ ] [Thread and block indices](thread_index.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.thread_index -->
   - threadIdx.x identifies a thread within its block; blockIdx.x and blockDim.x form the global index.
-- [ ] [Grid dimensions](grid_dim.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.grid_dim -->
+- [ ] [Grid dimensions](grid_dim.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.grid_dim -->
   - gridDim.x is the number of blocks in the launch.
   - 先修 [thread_index](thread_index.cu)
-- [ ] [Warp size](warp_size.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.warp_size -->
+- [ ] [Warp size](warp_size.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.warp_size -->
   - warpSize reports the number of lanes in one warp.
   - 先修 [thread_index](thread_index.cu)
-- [ ] [Kernel launch bounds](launch_bounds.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.launch_bounds -->
+- [ ] [Kernel launch bounds](launch_bounds.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.launch_bounds -->
   - A kernel annotated with a 32-thread maximum reports that launch limit.
   - 先修 [function_attributes](../runtime/function_attributes.cu)
-- [ ] [Device inline function](forceinline.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.forceinline -->
+- [ ] [Device inline function](forceinline.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.forceinline -->
   - A force-inline device function is usable from a kernel; the result checks its function semantics.
   - 先修 [thread_index](thread_index.cu)
-- [ ] [Host/device/kernel function qualifiers](function_qualifiers.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.function_qualifiers -->
+- [ ] [Host/device/kernel function qualifiers](function_qualifiers.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.function_qualifiers -->
   - A host-device function returns the same value on both sides; a global function executes on device and invokes a device function.
   - 先修 [thread_index](thread_index.cu)
-- [ ] [Multidimensional launches](dim3.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.dim3 -->
+- [ ] [Multidimensional launches](dim3.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.dim3 -->
   - dim3 describes 3D grid and block sizes; x is the fastest-varying thread dimension.
   - 先修 [thread_index](thread_index.cu), [grid_dim](grid_dim.cu)
-- [ ] [Device-side kernel launch](device_launch.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_launch -->
+- [ ] [Device-side kernel launch](device_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_launch -->
   - A parent thread launches a child grid with data-dependent dimensions. Host synchronization waits for the complete hierarchy.
   - 先修 [function_qualifiers](function_qualifiers.cu), [dim3](dim3.cu)
-- [ ] [CDP2 tail launch](device_tail_launch.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_tail_launch -->
+- [ ] [CDP2 tail launch](device_tail_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_tail_launch -->
   - A tail-launch child executes after prior child work completes; it can safely consume global memory written by those children.
   - 先修 [device_launch](device_launch.cu)
-- [ ] [Independent device child streams](device_fire_forget.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_fire_forget -->
+- [ ] [Independent device child streams](device_fire_forget.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_fire_forget -->
   - CDP2 fire-and-forget child launches do not impose ordering on other work; distinct children therefore write disjoint ranges.
   - 先修 [device_launch](device_launch.cu)
-- [ ] [Recursive device function](device_recursion.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_recursion -->
+- [ ] [Recursive device function](device_recursion.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_recursion -->
   - A bounded recursive device call computes a triangular number for each lane.
   - 先修 [function_qualifiers](function_qualifiers.cu)
-- [ ] [Device printf](device_printf.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_printf -->
+- [ ] [Device printf](device_printf.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_printf -->
   - A device thread emits a diagnostic; device synchronization flushes output and the return value counts processed arguments.
   - 先修 [device_synchronize](../runtime/device_synchronize.cu)
-- [ ] [CUDA extended lambda](extended_lambda.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.extended_lambda -->
+- [ ] [CUDA extended lambda](extended_lambda.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.extended_lambda -->
   - A host-created device lambda captures an integer by value and is passed as a callable to a kernel template.
   - 先修 [function_qualifiers](function_qualifiers.cu)
-- [ ] [Device-created named stream](device_named_stream.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_named_stream -->
+- [ ] [Device-created named stream](device_named_stream.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_named_stream -->
   - A parent creates a nonblocking device stream and submits two ordered children to it; host synchronization observes their composed result.
   - 先修 [device_launch](device_launch.cu), [stream_flags](../runtime/stream_flags.cu)
-- [ ] [Device C++ allocation and lifetime](device_new_delete.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_new_delete -->
+- [ ] [Device C++ allocation and lifetime](device_new_delete.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_new_delete -->
   - Device new constructs an object and device delete invokes its destructor and releases its allocation.
   - 先修 [device_malloc](../memory/device_malloc.cu), [function_qualifiers](function_qualifiers.cu)
-- [ ] [Device virtual dispatch](device_virtual.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_virtual -->
+- [ ] [Device virtual dispatch](device_virtual.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_virtual -->
   - Virtual dispatch is performed on objects constructed on device; one call site selects different derived implementations.
   - 先修 [device_recursion](device_recursion.cu), [device_new_delete](device_new_delete.cu)

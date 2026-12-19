@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,26 +39,27 @@ void check(cudaError_t status) {
 }
 
 #include <cuda/atomic>
-__global__ void demo(int* data) {
+__global__ void threadfence_kernel(int* data) {
     cuda::atomic_ref<int, cuda::thread_scope_device> ready(data[0]);
-    if(threadIdx.x==0) {
-        data[1]=42;
+    if (threadIdx.x == 0) {
+        data[1] = 42;
         __threadfence();
-        ready.store(1,cuda::memory_order_relaxed);
-    } else if(threadIdx.x==32) {
-        while(ready.load(cuda::memory_order_relaxed)==0) {}
+        ready.store(1, cuda::memory_order_relaxed);
+    } else if (threadIdx.x == 32) {
+        while (ready.load(cuda::memory_order_relaxed) == 0) {
+        }
         __threadfence();
-        data[2]=data[1];
+        data[2] = data[1];
     }
 }
 int main() {
-    int host[3]{}, *device=nullptr;
-    check(cudaMalloc(&device,sizeof(host)));
-    check(cudaMemset(device,0,sizeof(host)));
-    demo<<<1,64>>>(device);
+    int host[3]{}, *device = nullptr;
+    check(cudaMalloc(&device, sizeof(host)));
+    check(cudaMemset(device, 0, sizeof(host)));
+    threadfence_kernel<<<1, 64>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host,device,sizeof(host),cudaMemcpyDeviceToHost));
-    assert(host[0]==1 && host[1]==42 && host[2]==42);
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::require(host[0] == 1 && host[1] == 42 && host[2] == 42);
     check(cudaFree(device));
 }

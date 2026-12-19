@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,10 +38,11 @@ void check(cudaError_t status) {
 }
 
 int main() {
-cudaGetLastError();
-cudaError_t error = cudaSetDevice(-1);
-assert(error == cudaErrorInvalidDevice);
-cudaError_t last = cudaGetLastError();
-assert(last == cudaErrorInvalidDevice);
-assert(cudaGetLastError() == cudaSuccess);
+    cudaGetLastError();
+    cudaError_t error = cudaSetDevice(-1);
+    verify::require(error == cudaErrorInvalidDevice);
+    cudaError_t last = cudaGetLastError();
+    verify::require(last == cudaErrorInvalidDevice);
+    cudaError_t cleared = cudaGetLastError();
+    verify::require(cleared == cudaSuccess);
 }

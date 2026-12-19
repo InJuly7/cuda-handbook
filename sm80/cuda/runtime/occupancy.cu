@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -36,12 +36,12 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void kernel(int* p) { p[threadIdx.x] = threadIdx.x; }
+__global__ void occupancy_kernel(int* p) { p[threadIdx.x] = threadIdx.x; }
 
 int main() {
     int blocks = 0, device = 0, limit = 0;
     check(cudaGetDevice(&device));
-    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&blocks, kernel, 32, 0));
+    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&blocks, occupancy_kernel, 32, 0));
     check(cudaDeviceGetAttribute(&limit, cudaDevAttrMaxBlocksPerMultiprocessor, device));
-    assert(blocks > 0 && blocks <= limit);
+    verify::require(blocks > 0 && blocks <= limit);
 }

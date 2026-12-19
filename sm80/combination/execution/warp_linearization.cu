@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,7 +40,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
+__global__ void warp_linearization_kernel(int* out) {
     unsigned lane;
     asm volatile("mov.u32 %0, %%laneid;" : "=r"(lane));
     unsigned linear = threadIdx.x + blockDim.x * threadIdx.y;
@@ -50,11 +50,10 @@ int main() {
     int host[64]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, dim3(8, 8)>>>(device);
+    warp_linearization_kernel<<<1, dim3(8, 8)>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 64; ++i)
-        assert(host[i] == i % 32);
+    verify::generated(host, [&](int i) { return i % 32; });
     check(cudaFree(device));
 }

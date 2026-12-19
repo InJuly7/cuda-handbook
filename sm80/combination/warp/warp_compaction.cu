@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,33 +40,30 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void warp_compaction_kernel(const int* in, int* out) {
     unsigned t = threadIdx.x;
     bool keep = in[t] > 0;
     unsigned mask = __ballot_sync(0xffffffff, keep);
-    if (keep)
-        out[__popc(mask & ((1u << t) - 1))] = in[t];
-    if (t == 0)
-        out[32] = __popc(mask);
+    if (keep) out[__popc(mask & ((1u << t) - 1))] = in[t];
+    if (t == 0) out[32] = __popc(mask);
 }
 int main() {
     int source[32]{}, result[33]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 32; ++i)
-        source[i] = i % 5 - 2;
+    for (int i = 0; i < 32; ++i) source[i] = i % 5 - 2;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    warp_compaction_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    int count = 0;
+    int expected[32], count = 0;
     for (int x : source)
-        if (x > 0)
-            assert(result[count++] == x);
-    assert(result[32] == count);
+        if (x > 0) expected[count++] = x;
+    verify::equal(result, expected, count);
+    verify::require(result[32] == count);
     check(cudaFree(input));
     check(cudaFree(output));
 }

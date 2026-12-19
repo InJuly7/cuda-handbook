@@ -22,7 +22,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -34,18 +34,18 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
-    int value=threadIdx.x+1;
-    for(int mask=16;mask>0;mask/=2) value+=__shfl_xor_sync(0xffffffff,value,mask);
-    out[threadIdx.x]=value;
+__global__ void warp_reduce_kernel(int* out) {
+    int value = threadIdx.x + 1;
+    for (int mask = 16; mask > 0; mask /= 2) value += __shfl_xor_sync(0xffffffff, value, mask);
+    out[threadIdx.x] = value;
 }
 int main() {
-    int* device=nullptr, host[32]{};
-    check(cudaMalloc(&device,sizeof(host)));
-    demo<<<1,32>>>(device);
+    int *device = nullptr, host[32]{};
+    check(cudaMalloc(&device, sizeof(host)));
+    warp_reduce_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host,device,sizeof(host),cudaMemcpyDeviceToHost));
-    for(int i=0;i<32;++i) assert(host[i]==528);
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::all_equal(host, 528);
     check(cudaFree(device));
 }

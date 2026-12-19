@@ -30,7 +30,7 @@
 
 #include <cuda_runtime.h>
 #include <cmath>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,39 +42,35 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void prepare(const float* source, float* weights) {
+__global__ void loop_fission_prepare_kernel(const float* source, float* weights) {
     int k = threadIdx.x;
     weights[k] = source[k] * source[k] + 1;
 }
-__global__ void accumulate(const float* source, const float* weights, float* out) {
+__global__ void loop_fission_accumulate_kernel(const float* source, const float* weights, float* out) {
     int i = threadIdx.x;
-    if (i >= 12)
-        return;
+    if (i >= 12) return;
     float sum = 0;
-    for (int k = 0; k < 32; ++k)
-        sum += weights[k] * __cosf((i + 1) * source[k] * 0.01f);
+    for (int k = 0; k < 32; ++k) sum += weights[k] * __cosf((i + 1) * source[k] * 0.01f);
     out[i] = sum;
 }
 int main() {
     float source[32], host[12], *in = nullptr, *weights = nullptr, *out = nullptr;
-    for (int k = 0; k < 32; ++k)
-        source[k] = float(k - 16) / 8;
+    for (int k = 0; k < 32; ++k) source[k] = float(k - 16) / 8;
     check(cudaMalloc(&in, sizeof(source)));
     check(cudaMalloc(&weights, sizeof(source)));
     check(cudaMalloc(&out, sizeof(host)));
     check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
-    prepare<<<1, 32>>>(in, weights);
+    loop_fission_prepare_kernel<<<1, 32>>>(in, weights);
     check(cudaGetLastError());
-    accumulate<<<1, 32>>>(in, weights, out);
+    loop_fission_accumulate_kernel<<<1, 32>>>(in, weights, out);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 12; ++i) {
+    verify::check_indices(12, [&](int i) {
         double ref = 0;
-        for (float a : source)
-            ref += (a * a + 1) * std::cos((i + 1) * a * 0.01);
-        assert(std::abs(host[i] - ref) < 0.0001);
-    }
+        for (float a : source) ref += (a * a + 1) * std::cos((i + 1) * a * 0.01);
+        return std::abs(host[i] - ref) < 0.0001;
+    });
     check(cudaFree(in));
     check(cudaFree(weights));
     check(cudaFree(out));

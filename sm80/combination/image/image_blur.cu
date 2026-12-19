@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,10 +38,9 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void image_blur_kernel(const int* in, int* out) {
     int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x >= 7 || y >= 5)
-        return;
+    if (x >= 7 || y >= 5) return;
     int sum = 0, count = 0;
     for (int dy = -1; dy <= 1; ++dy)
         for (int dx = -1; dx <= 1; ++dx) {
@@ -56,27 +55,25 @@ __global__ void demo(const int* in, int* out) {
 int main() {
     int source[35]{}, result[35]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 35; ++i)
-        source[i] = i * i % 97;
+    for (int i = 0; i < 35; ++i) source[i] = i * i % 97;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<dim3(2, 1), dim3(4, 8)>>>(input, output);
+    image_blur_kernel<<<dim3(2, 1), dim3(4, 8)>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    for (int y = 0; y < 5; ++y)
-        for (int x = 0; x < 7; ++x) {
-            int sum = 0, count = 0;
-            for (int yy = 0; yy < 5; ++yy)
-                for (int xx = 0; xx < 7; ++xx)
-                    if (abs(xx - x) <= 1 && abs(yy - y) <= 1) {
-                        sum += source[yy * 7 + xx];
-                        ++count;
-                    }
-            assert(result[y * 7 + x] == sum / count);
-        }
+    verify::check_indices(5, 7, [&](int y, int x) {
+        int sum = 0, count = 0;
+        for (int yy = 0; yy < 5; ++yy)
+            for (int xx = 0; xx < 7; ++xx)
+                if (abs(xx - x) <= 1 && abs(yy - y) <= 1) {
+                    sum += source[yy * 7 + xx];
+                    ++count;
+                }
+        return result[y * 7 + x] == sum / count;
+    });
     check(cudaFree(input));
     check(cudaFree(output));
 }

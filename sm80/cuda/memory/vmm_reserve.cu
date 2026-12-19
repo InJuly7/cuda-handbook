@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -62,9 +62,9 @@ int main() {
     prop.location.id = 0;
     size_t granularity = 0;
     driver_check(cuMemGetAllocationGranularity(&granularity, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
-    assert(granularity > 0);
+    verify::require(granularity > 0);
     CUdeviceptr address = 0;
     driver_check(cuMemAddressReserve(&address, granularity, granularity, 0, 0));
-    assert(address != 0 && address % granularity == 0);
+    verify::require(address != 0 && address % granularity == 0);
     driver_check(cuMemAddressFree(address, granularity));
 }

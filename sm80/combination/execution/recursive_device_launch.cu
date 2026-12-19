@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,27 +40,24 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void split(int* out, int start, int count) {
-    if (threadIdx.x != 0)
-        return;
+__global__ void recursive_device_launch_kernel(int* out, int start, int count) {
+    if (threadIdx.x != 0) return;
     if (count <= 4) {
-        for (int i = start; i < start + count; ++i)
-            out[i] = i + 7;
+        for (int i = start; i < start + count; ++i) out[i] = i + 7;
     } else {
         int left = count / 2;
-        split<<<1, 1>>>(out, start, left);
-        split<<<1, 1>>>(out, start + left, count - left);
+        recursive_device_launch_kernel<<<1, 1>>>(out, start, left);
+        recursive_device_launch_kernel<<<1, 1>>>(out, start + left, count - left);
     }
 }
 int main() {
     int host[37]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
     check(cudaMemset(p, 0, sizeof(host)));
-    split<<<1, 1>>>(p, 0, 37);
+    recursive_device_launch_kernel<<<1, 1>>>(p, 0, 37);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 37; ++i)
-        assert(host[i] == i + 7);
+    verify::generated(host, [&](int i) { return i + 7; });
     check(cudaFree(p));
 }

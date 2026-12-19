@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,12 +39,10 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(int* out) {
+__global__ void bitcast_kernel(int* out) {
     unsigned bits = __float_as_uint(1.0f);
     float value = __uint_as_float(bits);
-    out[threadIdx.x] = (bits == 0x3f800000u && value == 1.0f &&
-                          __float_as_int(__int_as_float(0x3f800000)) == 0x3f800000);
+    out[threadIdx.x] = (bits == 0x3f800000u && value == 1.0f && __float_as_int(__int_as_float(0x3f800000)) == 0x3f800000);
 }
 
 int main() {
@@ -53,12 +51,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    bitcast_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == 1);
-    }
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

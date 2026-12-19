@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,8 +37,7 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(int* out) {
+__global__ void syncwarp_kernel(int* out) {
     __shared__ int s[32];
     s[threadIdx.x] = threadIdx.x;
     __syncwarp(0xffffffff);
@@ -51,12 +50,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    syncwarp_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == (i ^ 1));
-    }
+    verify::generated(host, [&](int i) { return (i ^ 1); });
     check(cudaFree(device));
 }

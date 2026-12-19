@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,21 +38,19 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void brent_kung_kernel(const int* in, int* out) {
     __shared__ int s[32];
     int t = threadIdx.x;
     s[t] = in[t];
     __syncthreads();
     for (int stride = 1; stride < 32; stride *= 2) {
         int j = (t + 1) * 2 * stride - 1;
-        if (j < 32)
-            s[j] += s[j - stride];
+        if (j < 32) s[j] += s[j - stride];
         __syncthreads();
     }
     for (int stride = 8; stride > 0; stride /= 2) {
         int j = (t + 1) * 2 * stride - 1;
-        if (j + stride < 32)
-            s[j + stride] += s[j];
+        if (j + stride < 32) s[j + stride] += s[j];
         __syncthreads();
     }
     out[t] = s[t];
@@ -60,21 +58,17 @@ __global__ void demo(const int* in, int* out) {
 int main() {
     int source[32]{}, result[32]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 32; ++i)
-        source[i] = i % 5 - 2;
+    for (int i = 0; i < 32; ++i) source[i] = i % 5 - 2;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    brent_kung_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     int ref = 0;
-    for (int i = 0; i < 32; ++i) {
-        ref += source[i];
-        assert(result[i] == ref);
-    }
+    verify::generated(result, [&](int i) { return ref += source[i]; });
     check(cudaFree(input));
     check(cudaFree(output));
 }

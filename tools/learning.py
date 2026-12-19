@@ -33,7 +33,7 @@ def row(item, base, timestamps, detail=False):
     mark = "x" if item["learned"] else " "
     link = os.path.relpath(ROOT / item["path"], base)
     when = timestamps.get(item["id"], "") if item["learned"] else ""
-    text = f"- [{mark}] [{item['title']}]({link}) · `{item['target']}` {when} <!-- lesson: {item['id']} -->"
+    text = f"- [{mark}] [{item['title']}]({link}) - `{item['target']}` {when} <!-- lesson: {item['id']} -->"
     if detail:
         text += "\n  - " + " / ".join(item["knowledge_points"])
         if item["prerequisites"]:

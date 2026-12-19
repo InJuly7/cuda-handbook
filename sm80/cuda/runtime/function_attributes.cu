@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,7 +37,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void kernel(int* out) {
+__global__ void function_attributes_kernel(int* out) {
     extern __shared__ int shared[];
     shared[threadIdx.x] = threadIdx.x + 1;
     out[threadIdx.x] = shared[threadIdx.x];
@@ -45,9 +45,9 @@ __global__ void kernel(int* out) {
 
 int main() {
     cudaFuncAttributes attr{};
-    check(cudaFuncGetAttributes(&attr, kernel));
-    assert(attr.maxThreadsPerBlock >= 32);
-    check(cudaFuncSetAttribute(kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, 1024));
-    check(cudaFuncGetAttributes(&attr, kernel));
-    assert(attr.maxDynamicSharedSizeBytes >= 1024);
+    check(cudaFuncGetAttributes(&attr, function_attributes_kernel));
+    verify::require(attr.maxThreadsPerBlock >= 32);
+    check(cudaFuncSetAttribute(function_attributes_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, 1024));
+    check(cudaFuncGetAttributes(&attr, function_attributes_kernel));
+    verify::require(attr.maxDynamicSharedSizeBytes >= 1024);
 }

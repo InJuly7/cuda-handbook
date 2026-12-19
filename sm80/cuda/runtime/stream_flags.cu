@@ -32,7 +32,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -49,6 +49,6 @@ int main() {
     check(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
     unsigned flags = 0;
     check(cudaStreamGetFlags(stream, &flags));
-    assert(flags == cudaStreamNonBlocking);
+    verify::require(flags == cudaStreamNonBlocking);
     check(cudaStreamDestroy(stream));
 }

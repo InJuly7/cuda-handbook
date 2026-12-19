@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,30 +39,27 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void histogram_global_kernel(const int* in, int* out) {
     int i = blockIdx.x * 32 + threadIdx.x;
-    if (i < 103)
-        atomicAdd(out + in[i], 1);
+    if (i < 103) atomicAdd(out + in[i], 1);
 }
 int main() {
     int source[103]{}, result[7]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 103; ++i)
-        source[i] = (i / 5 + i % 3) % 7;
+    for (int i = 0; i < 103; ++i) source[i] = (i / 5 + i % 3) % 7;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<4, 32>>>(input, output);
+    histogram_global_kernel<<<4, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    for (int k = 0; k < 7; ++k) {
+    verify::generated(result, [&](int k) {
         int ref = 0;
-        for (int i = 0; i < 103; ++i)
-            ref += source[i] == k;
-        assert(result[k] == ref);
-    }
+        for (int i = 0; i < 103; ++i) ref += source[i] == k;
+        return ref;
+    });
     check(cudaFree(input));
     check(cudaFree(output));
 }

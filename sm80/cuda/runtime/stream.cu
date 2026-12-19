@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -43,18 +43,18 @@ void check(cudaError_t status) {
 }
 
 int main() {
-int* device = nullptr;
-int* host = nullptr;
-cudaStream_t stream{};
-check(cudaMalloc(&device, sizeof(int)));
-check(cudaMallocHost(&host, sizeof(int)));
-check(cudaStreamCreate(&stream));
-*host = -1;
-check(cudaMemsetAsync(device, 0, sizeof(int), stream));
-check(cudaMemcpyAsync(host, device, sizeof(int), cudaMemcpyDeviceToHost, stream));
-check(cudaStreamSynchronize(stream));
-assert(*host == 0);
-check(cudaStreamDestroy(stream));
-check(cudaFreeHost(host));
-check(cudaFree(device));
+    int* device = nullptr;
+    int* host = nullptr;
+    cudaStream_t stream{};
+    check(cudaMalloc(&device, sizeof(int)));
+    check(cudaMallocHost(&host, sizeof(int)));
+    check(cudaStreamCreate(&stream));
+    *host = -1;
+    check(cudaMemsetAsync(device, 0, sizeof(int), stream));
+    check(cudaMemcpyAsync(host, device, sizeof(int), cudaMemcpyDeviceToHost, stream));
+    check(cudaStreamSynchronize(stream));
+    verify::require(*host == 0);
+    check(cudaStreamDestroy(stream));
+    check(cudaFreeHost(host));
+    check(cudaFree(device));
 }

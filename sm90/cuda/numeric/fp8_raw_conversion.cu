@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,8 +39,7 @@ void check(cudaError_t status) {
 #include <cuda_fp8.h>
 #include <cuda_fp16.h>
 
-
-__global__ void demo(int* out) {
+__global__ void fp8_raw_conversion_kernel(int* out) {
     __nv_fp8_storage_t bits = __nv_cvt_float_to_fp8(1.0f, __NV_SATFINITE, __NV_E4M3);
     __half_raw raw = __nv_cvt_fp8_to_halfraw(bits, __NV_E4M3);
     __half value(raw);
@@ -53,12 +52,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    fp8_raw_conversion_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == 1);
-    }
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

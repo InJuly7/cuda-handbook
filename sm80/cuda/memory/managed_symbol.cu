@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,13 +42,11 @@ void check(cudaError_t status) {
 }
 
 __managed__ int value;
-__global__ void demo() {
-    atomicAdd(&value, 1);
-}
+__global__ void managed_symbol_kernel() { atomicAdd(&value, 1); }
 int main() {
     value = 3;
-    demo<<<1, 32>>>();
+    managed_symbol_kernel<<<1, 32>>>();
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    assert(value == 35);
+    verify::require(value == 35);
 }

@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,10 +42,8 @@ void check(cudaError_t status) {
     }
 }
 
-__device__ __noinline__ int read_value(const int* p) {
-    return *p;
-}
-__global__ void demo(int* out) {
+__device__ __noinline__ int read_value(const int* p) { return *p; }
+__global__ void generic_pointer_kernel(int* out) {
     __shared__ int tile[32];
     int t = threadIdx.x;
     tile[t] = t + 1;
@@ -56,11 +54,10 @@ __global__ void demo(int* out) {
 int main() {
     int host[32]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
-    demo<<<1, 32>>>(p);
+    generic_pointer_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int x : host)
-        assert(x == 1);
+    verify::all_equal(host, 1);
     check(cudaFree(p));
 }

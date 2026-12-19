@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,7 +39,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
+__global__ void fp_order_kernel(int* out) {
     float huge = 0x1p24f;
     float serial = __fadd_rn(__fadd_rn(huge, 1.0f), 1.0f);
     float grouped = __fadd_rn(huge, __fadd_rn(1.0f, 1.0f));
@@ -49,11 +49,10 @@ int main() {
     int host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    fp_order_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == 1);
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,44 +40,41 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(unsigned short* out) {
+__global__ void stmatrix_trans_kernel(unsigned short* out) {
     __shared__ __align__(16) unsigned short s[4][8][8];
     unsigned lane = threadIdx.x;
-    unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(&s[lane/8][lane%8][0]));
+    unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(&s[lane / 8][lane % 8][0]));
     unsigned v[4];
     for (unsigned i = 0; i < 4; ++i) {
-        unsigned low = i*1000 + lane*2;
-        v[i] = low | ((low+1)<<16);
+        unsigned low = i * 1000 + lane * 2;
+        v[i] = low | ((low + 1) << 16);
     }
-    asm volatile("stmatrix.sync.aligned.x1.trans.m8n8.shared.b16 [%0], {%1};"
-                :: "r"(address), "r"(v[0]) : "memory");
+    asm volatile("stmatrix.sync.aligned.x1.trans.m8n8.shared.b16 [%0], {%1};" ::"r"(address), "r"(v[0]) : "memory");
     __syncwarp();
-    for (int i=lane; i<64; i+=32) out[i]=s[0][i/8][i%8];
+    for (int i = lane; i < 64; i += 32) out[i] = s[0][i / 8][i % 8];
     __syncwarp();
-    asm volatile("stmatrix.sync.aligned.x2.trans.m8n8.shared.b16 [%0], {%1,%2};"
-                :: "r"(address), "r"(v[0]), "r"(v[1]) : "memory");
+    asm volatile("stmatrix.sync.aligned.x2.trans.m8n8.shared.b16 [%0], {%1,%2};" ::"r"(address), "r"(v[0]), "r"(v[1]) : "memory");
     __syncwarp();
-    for (int i=lane; i<128; i+=32) out[64+i]=s[i/64][(i/8)%8][i%8];
+    for (int i = lane; i < 128; i += 32) out[64 + i] = s[i / 64][(i / 8) % 8][i % 8];
     __syncwarp();
-    asm volatile("stmatrix.sync.aligned.x4.trans.m8n8.shared.b16 [%0], {%1,%2,%3,%4};"
-                :: "r"(address), "r"(v[0]), "r"(v[1]), "r"(v[2]), "r"(v[3]) : "memory");
+    asm volatile("stmatrix.sync.aligned.x4.trans.m8n8.shared.b16 [%0], {%1,%2,%3,%4};" ::"r"(address), "r"(v[0]), "r"(v[1]), "r"(v[2]), "r"(v[3])
+                 : "memory");
     __syncwarp();
-    for (int i=lane; i<256; i+=32) out[192+i]=s[i/64][(i/8)%8][i%8];
+    for (int i = lane; i < 256; i += 32) out[192 + i] = s[i / 64][(i / 8) % 8][i % 8];
 }
 int main() {
-    unsigned short host[448]{}, *device=nullptr;
-    check(cudaMalloc(&device,sizeof(host)));
-    demo<<<1,32>>>(device);
+    unsigned short host[448]{}, *device = nullptr;
+    check(cudaMalloc(&device, sizeof(host)));
+    stmatrix_trans_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host,device,sizeof(host),cudaMemcpyDeviceToHost));
-    int offset=0;
-    for(int count: {1,2,4}) {
-        for(int m=0;m<count;++m)
-            for(int r=0;r<8;++r)
-                for(int c=0;c<8;++c)
-                    assert(host[offset+m*64+r*8+c]==m*1000+c*8+r);
-        offset+=count*64;
-    }
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    auto expected = [](int i) {
+        int m = i / 64, r = (i / 8) % 8, c = i % 8;
+        return m * 1000 + c * 8 + r;
+    };
+    verify::generated(host, 64, expected);
+    verify::generated(host + 64, 128, expected);
+    verify::generated(host + 192, 256, expected);
     check(cudaFree(device));
 }

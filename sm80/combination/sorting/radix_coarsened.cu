@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,7 +40,7 @@ void check(cudaError_t status) {
 }
 #include <algorithm>
 
-__global__ void demo(const int* in, int* out) {
+__global__ void radix_coarsened_kernel(const int* in, int* out) {
     __shared__ int index[64];
     unsigned t = threadIdx.x, position[2] = {2 * t, 2 * t + 1};
     for (int shift = 0; shift < 6; shift += 2) {
@@ -50,13 +50,10 @@ __global__ void demo(const int* in, int* out) {
             int count = (d0 == digit) + (d1 == digit), prefix = count;
             for (int delta = 1; delta < 32; delta *= 2) {
                 int prev = __shfl_up_sync(0xffffffff, prefix, delta);
-                if (t >= delta)
-                    prefix += prev;
+                if (t >= delta) prefix += prev;
             }
-            if (d0 == digit)
-                ranks[0] = base + prefix - count;
-            if (d1 == digit)
-                ranks[1] = base + prefix - count + (d0 == digit);
+            if (d0 == digit) ranks[0] = base + prefix - count;
+            if (d1 == digit) ranks[1] = base + prefix - count + (d0 == digit);
             base += __shfl_sync(0xffffffff, prefix, 31);
         }
         index[ranks[0]] = position[0];
@@ -72,22 +69,19 @@ __global__ void demo(const int* in, int* out) {
 int main() {
     int source[64]{}, result[64]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 64; ++i)
-        source[i] = (i * 17 + 11) % 31;
+    for (int i = 0; i < 64; ++i) source[i] = (i * 17 + 11) % 31;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    radix_coarsened_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     int index[64];
-    for (int i = 0; i < 64; ++i)
-        index[i] = i;
+    for (int i = 0; i < 64; ++i) index[i] = i;
     std::stable_sort(index, index + 64, [&](int a, int b) { return source[a] < source[b]; });
-    for (int i = 0; i < 64; ++i)
-        assert(result[i] == index[i]);
+    verify::equal(result, index);
     check(cudaFree(input));
     check(cudaFree(output));
 }

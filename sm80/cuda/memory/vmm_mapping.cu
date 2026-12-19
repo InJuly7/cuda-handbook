@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -53,9 +53,7 @@ void driver_check(CUresult status) {
     }
 }
 
-__global__ void demo(int* p) {
-    p[threadIdx.x] = threadIdx.x + 1;
-}
+__global__ void vmm_mapping_kernel(int* p) { p[threadIdx.x] = threadIdx.x + 1; }
 int main() {
     driver_check(cuInit(0));
     check(cudaSetDevice(0));
@@ -75,12 +73,11 @@ int main() {
     access.flags = CU_MEM_ACCESS_FLAGS_PROT_READWRITE;
     driver_check(cuMemSetAccess(address, bytes, &access, 1));
     int *p = reinterpret_cast<int*>(address), host[32]{};
-    demo<<<1, 32>>>(p);
+    vmm_mapping_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == i + 1);
+    verify::generated(host, [&](int i) { return i + 1; });
     driver_check(cuMemUnmap(address, bytes));
     driver_check(cuMemRelease(handle));
     driver_check(cuMemAddressFree(address, bytes));

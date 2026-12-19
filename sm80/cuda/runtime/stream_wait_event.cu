@@ -34,7 +34,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -46,9 +46,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void set_data(int* p) {
-    p[threadIdx.x] = threadIdx.x + 4;
-}
+__global__ void stream_wait_event_kernel(int* p) { p[threadIdx.x] = threadIdx.x + 4; }
 int main() {
     int *p = nullptr, *host = nullptr;
     cudaStream_t producer{}, consumer{};
@@ -58,14 +56,13 @@ int main() {
     check(cudaStreamCreateWithFlags(&producer, cudaStreamNonBlocking));
     check(cudaStreamCreateWithFlags(&consumer, cudaStreamNonBlocking));
     check(cudaEventCreateWithFlags(&ready, cudaEventDisableTiming));
-    set_data<<<1, 32, 0, producer>>>(p);
+    stream_wait_event_kernel<<<1, 32, 0, producer>>>(p);
     check(cudaGetLastError());
     check(cudaEventRecord(ready, producer));
     check(cudaStreamWaitEvent(consumer, ready, 0));
     check(cudaMemcpyAsync(host, p, 32 * sizeof(int), cudaMemcpyDeviceToHost, consumer));
     check(cudaStreamSynchronize(consumer));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == i + 4);
+    verify::generated(host, 32, [&](int i) { return i + 4; });
     check(cudaEventDestroy(ready));
     check(cudaStreamDestroy(producer));
     check(cudaStreamDestroy(consumer));

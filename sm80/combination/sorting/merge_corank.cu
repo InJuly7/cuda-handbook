@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -52,10 +52,9 @@ __device__ int co_rank(int k, const int* a, int m, const int* b, int n) {
     return -1;
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void merge_corank_kernel(const int* in, int* out) {
     int k = threadIdx.x;
-    if (k >= 29)
-        return;
+    if (k >= 29) return;
     const int* a = in;
     const int* b = in + 15;
     int i = co_rank(k, a, 15, b, 14), j = k - i;
@@ -66,23 +65,18 @@ int main() {
     int *input = nullptr, *output = nullptr;
     int a[15] = {0, 1, 1, 3, 4, 4, 8, 10, 11, 13, 15, 16, 18, 20, 23};
     int b[14] = {1, 2, 2, 4, 6, 7, 8, 8, 12, 14, 16, 17, 19, 22};
-    for (int i = 0; i < 15; ++i)
-        source[i] = a[i];
-    for (int i = 0; i < 14; ++i)
-        source[15 + i] = b[i];
+    for (int i = 0; i < 15; ++i) source[i] = a[i];
+    for (int i = 0; i < 14; ++i) source[15 + i] = b[i];
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    merge_corank_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     int i = 0, j = 0;
-    for (int k = 0; k < 29; ++k) {
-        int expected = (j == 14 || (i < 15 && source[i] <= source[15 + j])) ? i++ : 15 + j++;
-        assert(result[k] == expected);
-    }
+    verify::generated(result, [&](int) { return (j == 14 || (i < 15 && source[i] <= source[15 + j])) ? i++ : 15 + j++; });
     check(cudaFree(input));
     check(cudaFree(output));
 }

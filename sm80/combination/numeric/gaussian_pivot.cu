@@ -27,6 +27,7 @@
 */
 
 #include <cuda_runtime.h>
+#include "verify.hpp"
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
@@ -40,19 +41,17 @@ void check(cudaError_t status) {
 }
 #include <cmath>
 
-__global__ void demo(const double* in, double* out) {
+__global__ void gaussian_pivot_kernel(const double* in, double* out) {
     __shared__ double a[3][4];
     int r = threadIdx.x;
     if (r < 3)
-        for (int c = 0; c < 4; ++c)
-            a[r][c] = in[r * 4 + c];
+        for (int c = 0; c < 4; ++c) a[r][c] = in[r * 4 + c];
     __syncthreads();
     for (int k = 0; k < 3; ++k) {
         if (r == 0) {
             int pivot = k;
             for (int j = k + 1; j < 3; ++j)
-                if (fabs(a[j][k]) > fabs(a[pivot][k]))
-                    pivot = j;
+                if (fabs(a[j][k]) > fabs(a[pivot][k])) pivot = j;
             assert(fabs(a[pivot][k]) > 1e-12);
             for (int c = 0; c < 4; ++c) {
                 double tmp = a[k][c];
@@ -60,41 +59,36 @@ __global__ void demo(const double* in, double* out) {
                 a[pivot][c] = tmp;
             }
             double d = a[k][k];
-            for (int c = k; c < 4; ++c)
-                a[k][c] /= d;
+            for (int c = k; c < 4; ++c) a[k][c] /= d;
         }
         __syncthreads();
         if (r < 3 && r != k) {
             double f = a[r][k];
-            for (int c = k; c < 4; ++c)
-                a[r][c] -= f * a[k][c];
+            for (int c = k; c < 4; ++c) a[r][c] -= f * a[k][c];
         }
         __syncthreads();
     }
-    if (r < 3)
-        out[r] = a[r][3];
+    if (r < 3) out[r] = a[r][3];
 }
 int main() {
     double source[12]{}, result[3]{};
     double *input = nullptr, *output = nullptr;
     double v[12] = {0, 2, 1, 1, 4, -1, 2, 17, 1, 3, 1, 2};
-    for (int i = 0; i < 12; ++i)
-        source[i] = v[i];
+    for (int i = 0; i < 12; ++i) source[i] = v[i];
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    gaussian_pivot_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    for (int r = 0; r < 3; ++r) {
+    verify::check_indices(3, [&](int r) {
         double v = 0;
-        for (int c = 0; c < 3; ++c)
-            v += source[r * 4 + c] * result[c];
-        assert(std::abs(v - source[r * 4 + 3]) < 1e-10);
-    }
-    assert(std::isfinite(result[0]) && std::isfinite(result[1]) && std::isfinite(result[2]));
+        for (int c = 0; c < 3; ++c) v += source[r * 4 + c] * result[c];
+        return std::abs(v - source[r * 4 + 3]) < 1e-10;
+    });
+    verify::require(std::isfinite(result[0]) && std::isfinite(result[1]) && std::isfinite(result[2]));
     check(cudaFree(input));
     check(cudaFree(output));
 }

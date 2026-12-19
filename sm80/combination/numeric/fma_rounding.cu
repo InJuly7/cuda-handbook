@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,7 +39,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
+__global__ void fma_rounding_kernel(int* out) {
     float a = 0x1.000002p0f, b = 0x1.fffffcp-1f;
     float split = __fadd_rn(__fmul_rn(a, b), -1.0f);
     float fused = __fmaf_rn(a, b, -1.0f);
@@ -49,11 +49,10 @@ int main() {
     int host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    fma_rounding_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == 1);
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,21 +42,17 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void child(int* out, int value) {
-    out[threadIdx.x] = value + threadIdx.x;
-}
-__global__ void parent(int* out, int n) {
-    if (threadIdx.x == 0)
-        child<<<1, n>>>(out, 7);
+__global__ void device_launch_child_kernel(int* out, int value) { out[threadIdx.x] = value + threadIdx.x; }
+__global__ void device_launch_parent_kernel(int* out, int n) {
+    if (threadIdx.x == 0) device_launch_child_kernel<<<1, n>>>(out, 7);
 }
 int main() {
     int host[32]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
-    parent<<<1, 32>>>(p, 32);
+    device_launch_parent_kernel<<<1, 32>>>(p, 32);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == 7 + i);
+    verify::generated(host, [&](int i) { return 7 + i; });
     check(cudaFree(p));
 }

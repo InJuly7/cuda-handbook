@@ -23,7 +23,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -36,8 +36,8 @@ void check(cudaError_t status) {
 }
 
 int main() {
-int* p = nullptr;
-check(cudaMalloc(&p, 32 * sizeof(int)));
-assert(p != nullptr);
-check(cudaFree(p));
+    int* p = nullptr;
+    check(cudaMalloc(&p, 32 * sizeof(int)));
+    verify::require(p != nullptr);
+    check(cudaFree(p));
 }

@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,10 +41,9 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void level_step(const int* offsets, const int* edges, int* levels, int depth) {
+__global__ void bfs_vertex_pull_kernel(const int* offsets, const int* edges, int* levels, int depth) {
     int v = threadIdx.x;
-    if (v >= 8 || atomicAdd(levels + v, 0) != -1)
-        return;
+    if (v >= 8 || atomicAdd(levels + v, 0) != -1) return;
     for (int e = offsets[v]; e < offsets[v + 1]; ++e) {
         if (atomicAdd(levels + edges[e], 0) == depth) {
             atomicExch(levels + v, depth + 1);
@@ -63,14 +62,13 @@ int main() {
     check(cudaMemcpy(edge, edges, sizeof(edges), cudaMemcpyHostToDevice));
     check(cudaMemcpy(levels, host, sizeof(host), cudaMemcpyHostToDevice));
     for (int depth = 0; depth < 4; ++depth) {
-        level_step<<<1, 32>>>(off, edge, levels, depth);
+        bfs_vertex_pull_kernel<<<1, 32>>>(off, edge, levels, depth);
         check(cudaGetLastError());
     }
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
     const int expected[8] = {0, 1, 1, 2, 2, 2, 3, -1};
-    for (int i = 0; i < 8; ++i)
-        assert(host[i] == expected[i]);
+    verify::equal(host, expected);
     check(cudaFree(off));
     check(cudaFree(edge));
     check(cudaFree(levels));

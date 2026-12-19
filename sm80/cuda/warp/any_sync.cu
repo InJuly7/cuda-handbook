@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -36,10 +36,7 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(int* out) {
-    out[threadIdx.x] = __any_sync(0xffffffff, threadIdx.x == 17);
-}
+__global__ void any_sync_kernel(int* out) { out[threadIdx.x] = __any_sync(0xffffffff, threadIdx.x == 17); }
 
 int main() {
     int* device = nullptr;
@@ -47,12 +44,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    any_sync_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == 1);
-    }
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

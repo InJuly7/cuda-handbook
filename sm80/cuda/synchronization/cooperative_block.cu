@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,7 +42,7 @@ void check(cudaError_t status) {
 
 #include <cooperative_groups.h>
 namespace cg = cooperative_groups;
-__global__ void demo(int* out) {
+__global__ void cooperative_block_kernel(int* out) {
     __shared__ int tile[32];
     auto block = cg::this_thread_block();
     unsigned rank = block.thread_rank();
@@ -53,11 +53,10 @@ __global__ void demo(int* out) {
 int main() {
     int host[32]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
-    demo<<<1, 32>>>(p);
+    cooperative_block_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == (i + 1) % 32 + 1);
+    verify::generated(host, [&](int i) { return (i + 1) % 32 + 1; });
     check(cudaFree(p));
 }

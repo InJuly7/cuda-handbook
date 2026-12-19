@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -43,17 +43,14 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(float2* out) {
-    out[threadIdx.x] = make_float2(float(threadIdx.x), float(2 * threadIdx.x + 1));
-}
+__global__ void float2_vector_kernel(float2* out) { out[threadIdx.x] = make_float2(float(threadIdx.x), float(2 * threadIdx.x + 1)); }
 int main() {
     float2 host[32]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
-    demo<<<1, 32>>>(p);
+    float2_vector_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i].x == i && host[i].y == 2 * i + 1);
+    verify::check_indices(32, [&](int i) { return host[i].x == i && host[i].y == 2 * i + 1; });
     check(cudaFree(p));
 }

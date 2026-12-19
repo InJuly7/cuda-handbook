@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,10 +37,7 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(int* out) {
-    atomicExch(out, 9);
-}
+__global__ void atomic_exch_kernel(int* out) { atomicExch(out, 9); }
 
 int main() {
     int* device = nullptr;
@@ -48,12 +45,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    atomic_exch_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 1; ++i) {
-        assert(host[i] == 9);
-    }
+    verify::all_equal(host, 9);
     check(cudaFree(device));
 }
