@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 
 from catalog import ROOT, load, set_learned
+from pmpp import MAP as PMPP_MAP, PAGE as PMPP_PAGE, navigation
 
 CACHE = ROOT / "codex-output/learning/progress.json"
 MARK = re.compile(r"\[([ xX])\].*?<!-- lesson: ([\w.]+) -->")
@@ -70,6 +71,8 @@ def outputs(curriculum, lessons, timestamps):
         result[base / "README.md"] = "\n".join(stage_doc) + "\n"
     result[ROOT / "LEARNING_ORDER.md"] = "\n".join(order).rstrip() + "\n"
     result[ROOT / "LEARNING.md"] = "\n".join(progress).rstrip() + "\n"
+    if (ROOT / PMPP_MAP).exists():
+        result[ROOT / PMPP_PAGE] = navigation(ROOT, lessons)
     return result
 
 

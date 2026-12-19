@@ -1908,6 +1908,2973 @@
     "path": "sm80/ptx/synchronization/bar_arrive.cu"
   },
   {
+    "id": "sm80.cuda.execution.dim3",
+    "title": "Multidimensional launches",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "dim3"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "dim3 describes 3D grid and block sizes; x is the fastest-varying thread dimension."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index",
+      "sm80.cuda.execution.grid_dim"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      70,
+      75
+    ],
+    "path": "sm80/cuda/execution/dim3.cu"
+  },
+  {
+    "id": "sm80.combination.execution.predicated_tail",
+    "title": "Bounds checked launch",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A ceiling-divided launch covers all logical elements and guards surplus threads."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      60,
+      68
+    ],
+    "path": "sm80/combination/execution/predicated_tail.cu"
+  },
+  {
+    "id": "sm80.combination.execution.vector_add",
+    "title": "Vector addition over a partial final block",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Independent output elements are calculated by parallel threads; ceil division covers all elements and the final block guards excess lanes."
+    ],
+    "prerequisites": [
+      "sm80.combination.execution.predicated_tail",
+      "sm80.cuda.runtime.memcpy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      46,
+      67
+    ],
+    "path": "sm80/combination/execution/vector_add.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.thread_private",
+    "title": "Automatic thread-private variables",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "automatic device variables"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Local scalar and array values are private to each thread; the experiment does not require a specific physical placement."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      122,
+      125
+    ],
+    "path": "sm80/cuda/memory/thread_private.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.device_symbol",
+    "title": "Device global symbol",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__device__ variable",
+      "cudaMemcpyToSymbol",
+      "cudaMemcpyFromSymbol"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A device-scope symbol is shared across kernel launches and can be updated and read through the symbol copy APIs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.runtime.memcpy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/",
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      124,
+      125
+    ],
+    "path": "sm80/cuda/memory/device_symbol.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.constant_memory",
+    "title": "Constant memory",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__constant__",
+      "cudaGetSymbolSize"
+    ],
+    "variants": [
+      "cudaMemcpyToSymbol"
+    ],
+    "knowledge_points": [
+      "A host symbol copy initializes a read-only device constant array; lanes may read the same or different positions."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.device_symbol"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/",
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      124,
+      125,
+      178,
+      180,
+      415,
+      416
+    ],
+    "path": "sm80/cuda/memory/constant_memory.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.pinned_host_alloc",
+    "title": "Page-locked host allocation",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaHostAlloc"
+    ],
+    "variants": [
+      "cudaHostAllocDefault",
+      "cudaFreeHost"
+    ],
+    "knowledge_points": [
+      "cudaHostAlloc allocates page-locked host storage for asynchronous transfers; cudaFreeHost releases it."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.stream"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      469,
+      472
+    ],
+    "path": "sm80/cuda/runtime/pinned_host_alloc.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.mapped_host_memory",
+    "title": "Mapped host memory",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaHostGetDevicePointer"
+    ],
+    "variants": [
+      "cudaHostAllocMapped"
+    ],
+    "knowledge_points": [
+      "A mapped pinned allocation is accessible through a device pointer; host reads after synchronization."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.pinned_host_alloc",
+      "sm80.cuda.runtime.device_synchronize"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/",
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      506,
+      507
+    ],
+    "path": "sm80/cuda/memory/mapped_host_memory.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.unified_addressing",
+    "title": "Unified virtual addresses",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaPointerGetAttributes",
+      "cudaMemcpyDefault"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaPointerGetAttributes classifies allocated device and host pointers; cudaMemcpyDefault infers the transfer direction."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memcpy",
+      "sm80.cuda.runtime.pinned_host_alloc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      506,
+      508
+    ],
+    "path": "sm80/cuda/runtime/unified_addressing.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.managed_memory",
+    "title": "Managed memory",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaMallocManaged"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "CPU and GPU access the same allocation with one pointer; device synchronization is required before CPU consumes the output."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.unified_addressing",
+      "sm80.cuda.runtime.device_synchronize"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/",
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      508,
+      509
+    ],
+    "path": "sm80/cuda/memory/managed_memory.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.managed_symbol",
+    "title": "Managed global symbol",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__managed__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A __managed__ variable can be named on host and device, with synchronization before the host reads device writes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.managed_memory",
+      "sm80.cuda.memory.device_symbol"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      508,
+      509
+    ],
+    "path": "sm80/cuda/memory/managed_symbol.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.peer_access_query",
+    "title": "Peer-access capability",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaDeviceCanAccessPeer"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Peer-access support is queried per device pair; single-device systems have no distinct pairs to query."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.get_device"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      508,
+      478
+    ],
+    "path": "sm80/cuda/runtime/peer_access_query.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.stream_flags",
+    "title": "Non-blocking stream",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaStreamCreateWithFlags",
+      "cudaStreamGetFlags"
+    ],
+    "variants": [
+      "cudaStreamNonBlocking"
+    ],
+    "knowledge_points": [
+      "cudaStreamCreateWithFlags constructs a stream with explicitly selected default-stream interaction; query flags confirm it."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.stream"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      469,
+      475,
+      512
+    ],
+    "path": "sm80/cuda/runtime/stream_flags.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.stream_wait_event",
+    "title": "Cross-stream event dependency",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaStreamWaitEvent"
+    ],
+    "variants": [
+      "cudaEventCreateWithFlags",
+      "cudaEventDisableTiming"
+    ],
+    "knowledge_points": [
+      "A wait recorded in a consumer stream delays its copy until the producer stream event completes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.stream_flags",
+      "sm80.cuda.runtime.event",
+      "sm80.cuda.runtime.pinned_host_alloc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      470,
+      475,
+      512
+    ],
+    "path": "sm80/cuda/runtime/stream_wait_event.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.stream_priority",
+    "title": "Stream priorities",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaDeviceGetStreamPriorityRange",
+      "cudaStreamCreateWithPriority",
+      "cudaStreamGetPriority"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The runtime reports supported priority bounds and the priority assigned to a new stream."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.stream_flags"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      512
+    ],
+    "path": "sm80/cuda/runtime/stream_priority.cu"
+  },
+  {
+    "id": "sm80.cuda.synchronization.cooperative_block",
+    "title": "Cooperative thread block",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cooperative_groups::this_thread_block",
+      "thread_block::sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A thread block group reports rank and size; its sync makes preceding shared writes visible to other members."
+    ],
+    "prerequisites": [
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      513
+    ],
+    "path": "sm80/cuda/synchronization/cooperative_block.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.tiled_partition",
+    "title": "Cooperative tile partition",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cooperative_groups::tiled_partition"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "tiled_partition<8> maps successive groups of eight threads to independent tiles; shuffle broadcasts within a tile."
+    ],
+    "prerequisites": [
+      "sm80.cuda.synchronization.cooperative_block",
+      "sm80.cuda.warp.shfl_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      513
+    ],
+    "path": "sm80/cuda/warp/tiled_partition.cu"
+  },
+  {
+    "id": "sm80.cuda.synchronization.cooperative_grid",
+    "title": "Cooperative grid synchronization",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaLaunchCooperativeKernel",
+      "cooperative_groups::this_grid",
+      "grid_group::sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A cooperatively launched grid supports synchronization across blocks, which permits safe read-after-write between block outputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.synchronization.cooperative_block",
+      "sm80.cuda.runtime.occupancy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/",
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "pmpp_pdf_pages": [
+      362,
+      513
+    ],
+    "warp_reason": "Two resident blocks exchange global data at a grid barrier.",
+    "path": "sm80/cuda/synchronization/cooperative_grid.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_launch",
+    "title": "Device-side kernel launch",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "device-side kernel launch"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A parent thread launches a child grid with data-dependent dimensions. Host synchronization waits for the complete hierarchy."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.function_qualifiers",
+      "sm80.cuda.execution.dim3"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/13.2.2/cuda-programming-guide/04-special-topics/dynamic-parallelism.html"
+    ],
+    "pmpp_pdf_pages": [
+      484,
+      489
+    ],
+    "rdc": true,
+    "path": "sm80/cuda/execution/device_launch.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_tail_launch",
+    "title": "CDP2 tail launch",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaStreamTailLaunch"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A tail-launch child executes after prior child work completes; it can safely consume global memory written by those children."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.device_launch"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/13.2.2/cuda-programming-guide/04-special-topics/dynamic-parallelism.html"
+    ],
+    "pmpp_pdf_pages": [
+      484,
+      486,
+      496,
+      498
+    ],
+    "rdc": true,
+    "path": "sm80/cuda/execution/device_tail_launch.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.pending_launch_limit",
+    "title": "Device launch pool limit",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaDeviceSetLimit",
+      "cudaDeviceGetLimit"
+    ],
+    "variants": [
+      "cudaLimitDevRuntimePendingLaunchCount"
+    ],
+    "knowledge_points": [
+      "The pending-launch limit is configurable from the host; reading back confirms the runtime accepted at least the requested value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.device_launch"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/",
+      "https://docs.nvidia.com/cuda/archive/13.2.2/cuda-programming-guide/04-special-topics/dynamic-parallelism.html"
+    ],
+    "pmpp_pdf_pages": [
+      497
+    ],
+    "path": "sm80/cuda/runtime/pending_launch_limit.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.sinf",
+    "title": "__sinf",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__sinf"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Approximate sine intrinsic is checked against a host reference within a tolerance."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      419,
+      420,
+      428,
+      431
+    ],
+    "path": "sm80/cuda/numeric/sinf.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.cosf",
+    "title": "__cosf",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__cosf"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Approximate cosine intrinsic is checked against a host reference within a tolerance."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      419,
+      420,
+      428,
+      431
+    ],
+    "path": "sm80/cuda/numeric/cosf.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.rsqrtf",
+    "title": "rsqrtf",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "rsqrtf"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Reciprocal square root is useful in distance calculations."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      419,
+      420,
+      428,
+      431
+    ],
+    "path": "sm80/cuda/numeric/rsqrtf.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.sqrtf",
+    "title": "sqrtf",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "sqrtf"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Square root of an exactly representable square returns its root."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      419,
+      420,
+      428,
+      431
+    ],
+    "path": "sm80/cuda/numeric/sqrtf.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.rounding_modes",
+    "title": "Explicit addition rounding",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__fadd_rn",
+      "__fadd_ru",
+      "__fadd_rd",
+      "__fadd_rz"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "At half an ULP, round-nearest ties to even; round-up reaches the next representable float."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      531,
+      532
+    ],
+    "path": "sm80/cuda/numeric/rounding_modes.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.ieee_special",
+    "title": "Floating-point special values",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "isinf",
+      "isnan"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "CUDA FP32 supports signed zero, infinity, quiet NaN and subnormal values with default non-FTZ compilation."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      525,
+      531
+    ],
+    "path": "sm80/cuda/numeric/ieee_special.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.popc",
+    "title": "Population count",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__popc"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Population count returns the number of set bits; the mask derived from the lane contains exactly lane low bits."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.ballot_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      493,
+      495
+    ],
+    "path": "sm80/cuda/numeric/popc.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.clz",
+    "title": "Count leading zero bits",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__clz"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A single set bit in position lane has 31-lane leading zero bits."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.popc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      493,
+      495
+    ],
+    "path": "sm80/cuda/numeric/clz.cu"
+  },
+  {
+    "id": "sm80.combination.execution.grid_stride",
+    "title": "Grid-stride loop",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each lane processes a disjoint arithmetic progression; a fixed grid handles a nonmultiple of block size."
+    ],
+    "prerequisites": [
+      "sm80.combination.execution.predicated_tail",
+      "sm80.cuda.execution.grid_dim"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      63,
+      67,
+      220,
+      223
+    ],
+    "path": "sm80/combination/execution/grid_stride.cu"
+  },
+  {
+    "id": "sm80.combination.image.grayscale",
+    "title": "Independent pixel conversion",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Channels are combined independently per pixel; two-dimensional indexing maps each valid pixel once."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.dim3",
+      "sm80.combination.execution.predicated_tail"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      47,
+      49,
+      74,
+      80
+    ],
+    "path": "sm80/combination/image/grayscale.cu"
+  },
+  {
+    "id": "sm80.combination.image.image_blur",
+    "title": "Neighborhood average with boundary checks",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Every valid neighboring pixel contributes; borders divide by the number of present neighbors."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.grayscale"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      81,
+      84
+    ],
+    "path": "sm80/combination/image/image_blur.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.matmul_naive",
+    "title": "One thread per matrix output",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Row-major offset arithmetic maps a thread to one dot product; non-square shapes are checked."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.dim3",
+      "sm80.combination.execution.predicated_tail"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      85,
+      89
+    ],
+    "path": "sm80/combination/matrix/matmul_naive.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.matmul_tiled",
+    "title": "Shared-memory tiled matrix multiplication",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Both operands are staged once per tile; all threads participate in barriers while invalid loads are zero filled."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.matmul_naive",
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      126,
+      140
+    ],
+    "path": "sm80/combination/matrix/matmul_tiled.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.matmul_coarsened",
+    "title": "Thread-coarsened matrix multiplication",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each thread keeps two accumulators for adjacent output tiles, reusing an A tile across both."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.matmul_tiled",
+      "sm80.cuda.memory.thread_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      160,
+      163
+    ],
+    "path": "sm80/combination/matrix/matmul_coarsened.cu"
+  },
+  {
+    "id": "sm80.combination.memory.transpose_tiled",
+    "title": "Coalesced tiled transpose",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A padded shared tile changes row-major loads into row-major stores after transposition, including partial tiles."
+    ],
+    "prerequisites": [
+      "sm80.combination.matrix.matmul_tiled"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      146,
+      154
+    ],
+    "warp_reason": "A 64-thread tile demonstrates access reordering across warps.",
+    "path": "sm80/combination/memory/transpose_tiled.cu"
+  },
+  {
+    "id": "sm80.combination.execution.warp_linearization",
+    "title": "Linearization of multidimensional lanes",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Lane number follows the x-fastest linear thread index modulo warp size even when the block is two-dimensional."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.dim3",
+      "sm80.ptx.execution.laneid"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      97,
+      100
+    ],
+    "warp_reason": "Two warps show linear mapping.",
+    "path": "sm80/combination/execution/warp_linearization.cu"
+  },
+  {
+    "id": "sm80.combination.warp.warp_divergence",
+    "title": "Divergent and converged warp branches",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Lanes may take distinct control paths; reconvergence permits a subsequent full-warp collective."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.shfl_sync",
+      "sm80.cuda.synchronization.syncwarp"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      102,
+      105
+    ],
+    "path": "sm80/combination/warp/warp_divergence.cu"
+  },
+  {
+    "id": "sm80.combination.image.convolution_direct",
+    "title": "Direct convolution with zero padding",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each output applies a filter to its neighbors; out-of-range samples contribute zero."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.image_blur",
+      "sm80.cuda.memory.thread_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      171,
+      177
+    ],
+    "path": "sm80/combination/image/convolution_direct.cu"
+  },
+  {
+    "id": "sm80.combination.image.convolution_constant",
+    "title": "convolution constant",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One constant filter is shared by all lanes while each lane accumulates an independent window."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.convolution_direct",
+      "sm80.cuda.memory.constant_memory",
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      178,
+      181
+    ],
+    "path": "sm80/combination/image/convolution_constant.cu"
+  },
+  {
+    "id": "sm80.combination.image.convolution_halo",
+    "title": "convolution halo",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Shared tile includes two halo entries; no thread leaves before the tile barrier."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.convolution_direct",
+      "sm80.cuda.memory.constant_memory",
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      182,
+      187
+    ],
+    "path": "sm80/combination/image/convolution_halo.cu"
+  },
+  {
+    "id": "sm80.combination.image.convolution_cached_halo",
+    "title": "convolution cached halo",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Interior samples use shared memory; halo samples outside the block tile use global memory."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.convolution_direct",
+      "sm80.cuda.memory.constant_memory",
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      187,
+      189
+    ],
+    "path": "sm80/combination/image/convolution_cached_halo.cu"
+  },
+  {
+    "id": "sm80.combination.stencil.stencil_3d",
+    "title": "Seven-point 3D stencil",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "stencil",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One thread updates each interior point; fixed boundary values remain unchanged."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.dim3",
+      "sm80.combination.image.convolution_direct"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      191,
+      197
+    ],
+    "path": "sm80/combination/stencil/stencil_3d.cu"
+  },
+  {
+    "id": "sm80.combination.stencil.stencil_shared_plane",
+    "title": "Shared-memory stencil plane",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "stencil",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each block stages one complete xy plane and reads adjacent z planes; all lanes synchronize before using shared neighbors."
+    ],
+    "prerequisites": [
+      "sm80.combination.stencil.stencil_3d",
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      197,
+      200
+    ],
+    "path": "sm80/combination/stencil/stencil_shared_plane.cu"
+  },
+  {
+    "id": "sm80.combination.stencil.stencil_register_rolling",
+    "title": "Rolling stencil register tile",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "stencil",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "One thread sweeps z; previous, current and next input values are rolled through registers across iterations."
+    ],
+    "prerequisites": [
+      "sm80.combination.stencil.stencil_shared_plane",
+      "sm80.cuda.memory.thread_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      201,
+      205
+    ],
+    "path": "sm80/combination/stencil/stencil_register_rolling.cu"
+  },
+  {
+    "id": "sm80.combination.histogram.histogram_global",
+    "title": "histogram global",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "histogram",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Atomic global increments count every key despite collisions."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.combination.execution.predicated_tail"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      211,
+      216
+    ],
+    "path": "sm80/combination/histogram/histogram_global.cu"
+  },
+  {
+    "id": "sm80.combination.histogram.histogram_private",
+    "title": "histogram private",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "histogram",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Block-private shared bins reduce updates to the global histogram; a final atomic merge combines blocks."
+    ],
+    "prerequisites": [
+      "sm80.combination.histogram.histogram_global",
+      "sm80.cuda.synchronization.syncthreads",
+      "sm80.combination.execution.grid_stride"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      217,
+      223
+    ],
+    "path": "sm80/combination/histogram/histogram_private.cu"
+  },
+  {
+    "id": "sm80.combination.histogram.histogram_aggregate",
+    "title": "histogram aggregate",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "histogram",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each thread aggregates runs in a contiguous segment and submits one atomic operation per run."
+    ],
+    "prerequisites": [
+      "sm80.combination.histogram.histogram_global",
+      "sm80.cuda.memory.thread_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      220,
+      224
+    ],
+    "path": "sm80/combination/histogram/histogram_aggregate.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.block_reduction",
+    "title": "Shared-memory reduction tree",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A balanced tree reduces 64 inputs with adjacent-lane active groups and shared synchronization between levels."
+    ],
+    "prerequisites": [
+      "sm80.cuda.synchronization.syncthreads",
+      "sm80.cuda.memory.thread_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      230,
+      243
+    ],
+    "path": "sm80/combination/reduction/block_reduction.cu"
+  },
+  {
+    "id": "sm80.combination.reduction.coarsened_reduction",
+    "title": "Hierarchical coarsened reduction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "reduction",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each lane sums a strided subset in registers; each block reduces once and contributes one atomic addition."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.block_reduction",
+      "sm80.combination.execution.grid_stride",
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      243,
+      247
+    ],
+    "path": "sm80/combination/reduction/coarsened_reduction.cu"
+  },
+  {
+    "id": "sm80.combination.scan.kogge_stone",
+    "title": "Kogge-Stone inclusive scan",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Double-buffered shared storage prevents read/write races at each doubling step; output equals a serial prefix sum."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.block_reduction"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      254,
+      259
+    ],
+    "path": "sm80/combination/scan/kogge_stone.cu"
+  },
+  {
+    "id": "sm80.combination.scan.brent_kung",
+    "title": "Brent-Kung work-efficient inclusive scan",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Upsweep accumulates partial subtrees; reverse distribution fills prefix sums for other nodes."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.kogge_stone"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      262,
+      267
+    ],
+    "path": "sm80/combination/scan/brent_kung.cu"
+  },
+  {
+    "id": "sm80.combination.scan.scan_exclusive",
+    "title": "Inclusive to exclusive prefix scan",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Warp shuffle computes an inclusive prefix, then each lane subtracts its original element to obtain an exclusive prefix."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.kogge_stone",
+      "sm80.cuda.warp.shfl_up_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      259,
+      260
+    ],
+    "path": "sm80/combination/scan/scan_exclusive.cu"
+  },
+  {
+    "id": "sm80.combination.scan.scan_coarsened",
+    "title": "Three-phase coarsened scan",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Lanes scan local groups, collectively scan group totals, then add the previous group prefix to local results."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.scan_exclusive",
+      "sm80.cuda.memory.thread_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      267,
+      269
+    ],
+    "path": "sm80/combination/scan/scan_coarsened.cu"
+  },
+  {
+    "id": "sm80.combination.scan.scan_hierarchical",
+    "title": "Multi-block hierarchical prefix scan",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each block produces an inclusive scan and a block sum. A second stage scans block totals; a third stage adds offsets."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.scan_coarsened",
+      "sm80.cuda.runtime.device_synchronize"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      269,
+      271
+    ],
+    "path": "sm80/combination/scan/scan_hierarchical.cu"
+  },
+  {
+    "id": "sm80.combination.scan.scan_cooperative",
+    "title": "Single-launch cooperative scan",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Block scans publish totals to global memory; a grid barrier allows all blocks to add prefix offsets without unsafe scheduling assumptions."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.scan_hierarchical",
+      "sm80.cuda.synchronization.cooperative_grid"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      272,
+      275
+    ],
+    "warp_reason": "Four cooperative blocks contribute one prefix each.",
+    "path": "sm80/combination/scan/scan_cooperative.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.merge_corank",
+    "title": "Stable parallel merge using co-rank",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Binary-search co-rank identifies the next item from two sorted arrays; equality favors the left input."
+    ],
+    "prerequisites": [
+      "sm80.combination.execution.predicated_tail"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      281,
+      289
+    ],
+    "path": "sm80/combination/sorting/merge_corank.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.merge_tiled",
+    "title": "Tiled shared-memory merge",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Block-level co-ranks delimit the portions of both inputs needed for a contiguous output tile; threads merge from staged slices."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.merge_corank",
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      290,
+      296
+    ],
+    "path": "sm80/combination/sorting/merge_tiled.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.merge_ring_buffer",
+    "title": "Circular shared-memory merge buffers",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Four-output chunks load bounded input windows into shared ring slots indexed modulo capacity; co-rank locates each next record."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.merge_tiled",
+      "sm80.cuda.synchronization.syncwarp"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      297,
+      303
+    ],
+    "path": "sm80/combination/sorting/merge_ring_buffer.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.radix_partition",
+    "title": "Stable radix bit partition",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Ballot and popcount compute a stable destination rank within zero and one buckets, without atomics."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.ballot_sync",
+      "sm80.cuda.numeric.popc",
+      "sm80.combination.scan.scan_exclusive"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      308,
+      311
+    ],
+    "path": "sm80/combination/sorting/radix_partition.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.radix_sort",
+    "title": "Stable two-bit radix sort",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each two-bit pass uses four stable bucket ballots and a shared-memory reorder; the final index order sorts all key bits."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.radix_partition",
+      "sm80.cuda.synchronization.syncwarp"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      312,
+      317
+    ],
+    "path": "sm80/combination/sorting/radix_sort.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.merge_sort",
+    "title": "Parallel bottom-up merge sort",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each level merges disjoint sorted runs in shared memory; equal keys preserve original index order."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.merge_corank",
+      "sm80.cuda.synchronization.syncwarp"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      318,
+      321
+    ],
+    "path": "sm80/combination/sorting/merge_sort.cu"
+  },
+  {
+    "id": "sm80.combination.sparse.spmv_coo",
+    "title": "COO sparse matrix-vector multiply",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sparse",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each nonzero produces a contribution; atomic addition combines nonzeros targeting the same row."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      324,
+      328
+    ],
+    "path": "sm80/combination/sparse/spmv_coo.cu"
+  },
+  {
+    "id": "sm80.combination.sparse.spmv_csr",
+    "title": "CSR sparse matrix-vector multiply",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sparse",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "CSR row offsets delimit contiguous nonzeros, so one lane accumulates one row and empty rows produce zero."
+    ],
+    "prerequisites": [
+      "sm80.combination.sparse.spmv_coo",
+      "sm80.cuda.memory.thread_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      329,
+      331
+    ],
+    "path": "sm80/combination/sparse/spmv_csr.cu"
+  },
+  {
+    "id": "sm80.combination.sparse.spmv_ell",
+    "title": "ELL sparse matrix-vector multiply",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sparse",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Column-major slot storage lets adjacent rows load adjacent entries; zero padding contributes nothing."
+    ],
+    "prerequisites": [
+      "sm80.combination.sparse.spmv_csr",
+      "sm80.combination.memory.transpose_tiled"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      332,
+      335
+    ],
+    "path": "sm80/combination/sparse/spmv_ell.cu"
+  },
+  {
+    "id": "sm80.combination.sparse.spmv_hybrid",
+    "title": "Hybrid ELL-COO sparse multiply",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sparse",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A fixed ELL width handles common nonzeros; overflow COO entries accumulate separately after the first kernel."
+    ],
+    "prerequisites": [
+      "sm80.combination.sparse.spmv_coo",
+      "sm80.combination.sparse.spmv_ell"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      336,
+      337
+    ],
+    "path": "sm80/combination/sparse/spmv_hybrid.cu"
+  },
+  {
+    "id": "sm80.combination.sparse.spmv_jds",
+    "title": "Jagged diagonal sparse multiply",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sparse",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Rows are sorted by nonzero count and packed by diagonal; the permutation restores the original output order."
+    ],
+    "prerequisites": [
+      "sm80.combination.sparse.spmv_ell",
+      "sm80.combination.sorting.radix_sort"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      337,
+      339
+    ],
+    "path": "sm80/combination/sparse/spmv_jds.cu"
+  },
+  {
+    "id": "sm80.combination.graph.bfs_vertex_push",
+    "title": "BFS vertex push",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "graph",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A level-synchronous traversal assigns minimal hop distance; repeated edges do not rediscover vertices. Distinct threads process vertex push."
+    ],
+    "prerequisites": [
+      "sm80.combination.sparse.spmv_csr",
+      "sm80.cuda.memory.atomic_cas",
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.memory.atomic_exch"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      349,
+      353
+    ],
+    "path": "sm80/combination/graph/bfs_vertex_push.cu"
+  },
+  {
+    "id": "sm80.combination.graph.bfs_vertex_pull",
+    "title": "BFS vertex pull",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "graph",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A level-synchronous traversal assigns minimal hop distance; repeated edges do not rediscover vertices. Each destination lane inspects its incoming adjacency list (CSC) for a predecessor at the previous depth."
+    ],
+    "prerequisites": [
+      "sm80.combination.sparse.spmv_csr",
+      "sm80.cuda.memory.atomic_cas",
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.memory.atomic_exch"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      349,
+      353
+    ],
+    "path": "sm80/combination/graph/bfs_vertex_pull.cu"
+  },
+  {
+    "id": "sm80.combination.graph.bfs_edge",
+    "title": "BFS edge",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "graph",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A level-synchronous traversal assigns minimal hop distance; repeated edges do not rediscover vertices. Distinct threads process edge."
+    ],
+    "prerequisites": [
+      "sm80.combination.sparse.spmv_csr",
+      "sm80.cuda.memory.atomic_cas",
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.memory.atomic_exch"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      354,
+      355
+    ],
+    "path": "sm80/combination/graph/bfs_edge.cu"
+  },
+  {
+    "id": "sm80.combination.graph.bfs_frontier",
+    "title": "BFS frontier compaction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "graph",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "New vertices reserve queue slots atomically; the next grid processes only the current frontier."
+    ],
+    "prerequisites": [
+      "sm80.combination.graph.bfs_vertex_push",
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      356,
+      358
+    ],
+    "path": "sm80/combination/graph/bfs_frontier.cu"
+  },
+  {
+    "id": "sm80.combination.graph.bfs_private_frontier",
+    "title": "BFS shared frontier privatization",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "graph",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "New vertices reserve queue slots atomically; the next grid processes only the current frontier. Shared privatization reserves a contiguous global range per block."
+    ],
+    "prerequisites": [
+      "sm80.combination.graph.bfs_frontier",
+      "sm80.combination.histogram.histogram_private"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      359,
+      362
+    ],
+    "path": "sm80/combination/graph/bfs_private_frontier.cu"
+  },
+  {
+    "id": "sm80.combination.image.cnn_forward",
+    "title": "Batched multichannel convolution",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Grid coordinates cover output pixels, channels and batches; each thread accumulates over input channels and filter positions."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.convolution_direct",
+      "sm80.cuda.execution.dim3"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      386,
+      389
+    ],
+    "path": "sm80/combination/image/cnn_forward.cu"
+  },
+  {
+    "id": "sm80.combination.matrix.im2col_gemm",
+    "title": "Convolution lowering to GEMM",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Input patches are expanded into columns indexed by channel and filter coordinates; matrix multiplication reproduces direct convolution."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.cnn_forward",
+      "sm80.combination.matrix.matmul_naive"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      390,
+      395
+    ],
+    "path": "sm80/combination/matrix/im2col_gemm.cu"
+  },
+  {
+    "id": "sm80.combination.image.pooling_activation",
+    "title": "Pooling and activation",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Nonoverlapping 2x2 average pooling followed by a pointwise ReLU maps each region to a single output."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.image_blur"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      377,
+      385
+    ],
+    "path": "sm80/combination/image/pooling_activation.cu"
+  },
+  {
+    "id": "sm80.combination.image.convolution_gradients",
+    "title": "Convolution input and filter gradients",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "image",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Each output derivative scatters contributions to both input and filter gradients; atomics accumulate overlapping windows."
+    ],
+    "prerequisites": [
+      "sm80.combination.image.convolution_direct",
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      383,
+      385
+    ],
+    "path": "sm80/combination/image/convolution_gradients.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.loop_fission",
+    "title": "Hoist reusable work across kernels",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Precompute a term independent of the output index in a first kernel, then reuse it from many outputs in a second kernel."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.cosf",
+      "sm80.cuda.memory.thread_private",
+      "sm80.cuda.runtime.device_synchronize"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/",
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      406,
+      414
+    ],
+    "path": "sm80/combination/algorithms/loop_fission.cu"
+  },
+  {
+    "id": "sm80.combination.memory.constant_chunking",
+    "title": "Chunked constant-memory staging",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "The host repeatedly loads a bounded constant tile; each subsequent kernel adds its contribution to persistent output."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.constant_memory",
+      "sm80.combination.algorithms.loop_fission"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      415,
+      418
+    ],
+    "path": "sm80/combination/memory/constant_chunking.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.float2_vector",
+    "title": "Two-component CUDA vector",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "float2",
+      "make_float2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "make_float2 constructs a vector with independently accessible x and y components."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.vector_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      501,
+      502,
+      417,
+      418
+    ],
+    "path": "sm80/cuda/numeric/float2_vector.cu"
+  },
+  {
+    "id": "sm80.combination.memory.aos_soa",
+    "title": "Array of structures and structure of arrays",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Separate field arrays permit contiguous loads of one field; conversion to SoA preserves every field value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.float2_vector",
+      "sm80.combination.memory.transpose_tiled"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      417,
+      418,
+      501,
+      502
+    ],
+    "path": "sm80/combination/memory/aos_soa.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.scatter_gather",
+    "title": "Scatter versus gather",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Input-centric scatter uses atomics for overlapping outputs; output-centric gather accumulates privately. Both compute the same weighted neighborhood."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.combination.image.convolution_direct"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      408,
+      414,
+      427,
+      431,
+      449,
+      450
+    ],
+    "path": "sm80/combination/algorithms/scatter_gather.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.cutoff_binning",
+    "title": "Cutoff neighborhood binning",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Sorted spatial bins make only nearby candidate points available to a gather; an explicit cutoff matches brute-force output."
+    ],
+    "prerequisites": [
+      "sm80.combination.algorithms.scatter_gather",
+      "sm80.combination.sparse.spmv_csr"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      435,
+      439
+    ],
+    "path": "sm80/combination/algorithms/cutoff_binning.cu"
+  },
+  {
+    "id": "sm80.combination.async.stream_pipeline",
+    "title": "Double-buffered CUDA streams",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Two pinned host buffers and two device buffers allow independent transfer/compute chains. Each stream is synchronized before reusing its slot."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.pinned_host_alloc",
+      "sm80.cuda.runtime.stream_flags",
+      "sm80.cuda.runtime.stream_wait_event"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      469,
+      476
+    ],
+    "path": "sm80/combination/async/stream_pipeline.cu"
+  },
+  {
+    "id": "sm80.combination.execution.recursive_device_launch",
+    "title": "Recursive device work decomposition",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A device kernel recursively divides an uneven interval until each child can fill its small disjoint output range."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.device_launch",
+      "sm80.cuda.runtime.pending_launch_limit"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/13.2.2/cuda-programming-guide/04-special-topics/dynamic-parallelism.html"
+    ],
+    "pmpp_pdf_pages": [
+      487,
+      495
+    ],
+    "rdc": true,
+    "path": "sm80/combination/execution/recursive_device_launch.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_fire_forget",
+    "title": "Independent device child streams",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaStreamFireAndForget"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "CDP2 fire-and-forget child launches do not impose ordering on other work; distinct children therefore write disjoint ranges."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.device_launch"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/13.2.2/cuda-programming-guide/04-special-topics/dynamic-parallelism.html"
+    ],
+    "pmpp_pdf_pages": [
+      484,
+      486,
+      498
+    ],
+    "rdc": true,
+    "path": "sm80/cuda/execution/device_fire_forget.cu"
+  },
+  {
+    "id": "sm80.combination.warp.warp_compaction",
+    "title": "Warp predicate compaction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Ballot plus population count produces a unique compacted index for every selected lane, a building block for partitioning points."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.ballot_sync",
+      "sm80.cuda.numeric.popc",
+      "sm80.combination.sorting.radix_partition"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      492,
+      495
+    ],
+    "path": "sm80/combination/warp/warp_compaction.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.vmm_reserve",
+    "title": "Reserve GPU virtual address space",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cuMemAddressReserve",
+      "cuMemAddressFree"
+    ],
+    "variants": [
+      "cuMemGetAllocationGranularity"
+    ],
+    "knowledge_points": [
+      "Virtual address reservation alone creates an address range, without attaching a physical allocation. Release the range with cuMemAddressFree."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.unified_addressing"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__VA.html"
+    ],
+    "pmpp_pdf_pages": [
+      510
+    ],
+    "driver_api": true,
+    "path": "sm80/cuda/memory/vmm_reserve.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.vmm_physical",
+    "title": "Create physical allocation handle",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cuMemCreate",
+      "cuMemRelease"
+    ],
+    "variants": [
+      "cuMemGetAllocationPropertiesFromHandle"
+    ],
+    "knowledge_points": [
+      "cuMemCreate reserves physical device memory as a shareable handle. cuMemRelease frees the handle reference."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.vmm_reserve"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__VA.html"
+    ],
+    "pmpp_pdf_pages": [
+      510
+    ],
+    "driver_api": true,
+    "path": "sm80/cuda/memory/vmm_physical.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.vmm_mapping",
+    "title": "Map physical memory into a virtual range",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cuMemMap",
+      "cuMemSetAccess",
+      "cuMemUnmap"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Map a physical handle into reserved virtual memory, grant read-write access, use it in a kernel, then unmap and release all resources."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.vmm_reserve",
+      "sm80.cuda.memory.vmm_physical"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-driver-api/group__CUDA__VA.html"
+    ],
+    "pmpp_pdf_pages": [
+      510
+    ],
+    "driver_api": true,
+    "path": "sm80/cuda/memory/vmm_mapping.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_recursion",
+    "title": "Recursive device function",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__noinline__",
+      "device recursion"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A bounded recursive device call computes a triangular number for each lane."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.function_qualifiers"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      511
+    ],
+    "path": "sm80/cuda/execution/device_recursion.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.device_malloc",
+    "title": "Device heap allocation",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "device malloc",
+      "device free"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Device malloc/free allocate and release per-thread storage; each lane preserves its own initialized values."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.thread_private",
+      "sm80.cuda.execution.function_qualifiers"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      511
+    ],
+    "path": "sm80/cuda/memory/device_malloc.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_printf",
+    "title": "Device printf",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "device printf"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A device thread emits a diagnostic; device synchronization flushes output and the return value counts processed arguments."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.device_synchronize"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      511
+    ],
+    "path": "sm80/cuda/execution/device_printf.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.extended_lambda",
+    "title": "CUDA extended lambda",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "extended device lambda"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A host-created device lambda captures an integer by value and is passed as a callable to a kernel template."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.function_qualifiers"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      511
+    ],
+    "extended_lambda": true,
+    "path": "sm80/cuda/execution/extended_lambda.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.double_precision",
+    "title": "Double precision and FP32 spacing",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__dadd_rn"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "1+2^-30 is indistinguishable from 1 in FP32 and exactly representable in FP64."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.rounding_modes"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      514,
+      523,
+      531
+    ],
+    "path": "sm80/cuda/numeric/double_precision.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.atomic_add_double",
+    "title": "Double precision atomic sum",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atomicAdd(double*)"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "SM80 supports atomic addition for double; exact small integer increments have deterministic final sum."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.numeric.double_precision"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      214,
+      514
+    ],
+    "path": "sm80/cuda/memory/atomic_add_double.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.fma_rounding",
+    "title": "Fused versus separately rounded operations",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "For inputs near one, FMA retains a product residual that a separately rounded multiply discards."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.rounding_modes",
+      "sm80.cuda.numeric.fmaf_rn"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      531,
+      532
+    ],
+    "path": "sm80/combination/numeric/fma_rounding.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.fp_order",
+    "title": "Floating-point addition order",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Changing association alters the rounding error; pairwise summation can preserve terms that sequential accumulation loses."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.rounding_modes",
+      "sm80.combination.reduction.block_reduction"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "pmpp_pdf_pages": [
+      533,
+      534
+    ],
+    "path": "sm80/combination/numeric/fp_order.cu"
+  },
+  {
+    "id": "sm80.combination.scan.scan_adjacent",
+    "title": "Adjacent-block single-pass scan",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "scan",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A logical block index is assigned through an atomic counter. Release/acquire publication transfers one prefix between neighboring resident blocks."
+    ],
+    "prerequisites": [
+      "sm80.combination.scan.scan_cooperative",
+      "sm80.cuda.synchronization.threadfence",
+      "sm80.cuda.memory.atomic_add"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      272,
+      275
+    ],
+    "warp_reason": "Four cooperative resident blocks publish adjacent prefix totals.",
+    "path": "sm80/combination/scan/scan_adjacent.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.merge_ring_refill",
+    "title": "Circular merge with retained inputs",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Two bounded shared ring buffers retain unconsumed input records across chunks; only the newly opened tail slots are refilled."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.merge_ring_buffer"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      297,
+      303
+    ],
+    "path": "sm80/combination/sorting/merge_ring_refill.cu"
+  },
+  {
+    "id": "sm80.combination.sorting.radix_coarsened",
+    "title": "Two records per lane in radix sort",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "sorting",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Warp prefix scans count two local records per lane for every digit, keeping the sort stable while each lane processes multiple keys."
+    ],
+    "prerequisites": [
+      "sm80.combination.sorting.radix_sort",
+      "sm80.combination.scan.scan_coarsened"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      314,
+      318
+    ],
+    "path": "sm80/combination/sorting/radix_coarsened.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_named_stream",
+    "title": "Device-created named stream",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "device cudaStreamCreateWithFlags",
+      "device cudaStreamDestroy"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A parent creates a nonblocking device stream and submits two ordered children to it; host synchronization observes their composed result."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.device_launch",
+      "sm80.cuda.runtime.stream_flags"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/13.2.2/cuda-programming-guide/04-special-topics/dynamic-parallelism.html"
+    ],
+    "pmpp_pdf_pages": [
+      485,
+      498
+    ],
+    "rdc": true,
+    "path": "sm80/cuda/execution/device_named_stream.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.generic_pointer",
+    "title": "Generic device address space",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__isShared",
+      "__isGlobal"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "The same device function consumes either global or shared pointers; address-space predicates identify the originating memory."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.shared_memory",
+      "sm80.cuda.execution.device_recursion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      515,
+      516
+    ],
+    "path": "sm80/cuda/memory/generic_pointer.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_new_delete",
+    "title": "Device C++ allocation and lifetime",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "device new",
+      "device delete"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Device new constructs an object and device delete invokes its destructor and releases its allocation."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.device_malloc",
+      "sm80.cuda.execution.function_qualifiers"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      516
+    ],
+    "path": "sm80/cuda/execution/device_new_delete.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.device_virtual",
+    "title": "Device virtual dispatch",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "device virtual function"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Virtual dispatch is performed on objects constructed on device; one call site selects different derived implementations."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.device_recursion",
+      "sm80.cuda.execution.device_new_delete"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      511,
+      516
+    ],
+    "path": "sm80/cuda/execution/device_virtual.cu"
+  },
+  {
+    "id": "sm80.combination.numeric.gaussian_pivot",
+    "title": "Shared Gaussian elimination with partial pivoting",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A lane selects and swaps the largest-magnitude pivot row; remaining lanes eliminate their rows between block-wide barriers."
+    ],
+    "prerequisites": [
+      "sm80.combination.reduction.block_reduction",
+      "sm80.cuda.numeric.double_precision"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      535,
+      538
+    ],
+    "path": "sm80/combination/numeric/gaussian_pivot.cu"
+  },
+  {
+    "id": "sm80.combination.algorithms.quadrant_partition",
+    "title": "Four-way spatial partition",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "algorithms",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "A block counts points in four quadrants, scans counts into offsets, then atomically scatters points into disjoint contiguous child ranges."
+    ],
+    "prerequisites": [
+      "sm80.combination.histogram.histogram_private",
+      "sm80.combination.scan.scan_exclusive",
+      "sm80.cuda.numeric.float2_vector",
+      "sm80.combination.algorithms.scatter_gather"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      491,
+      495,
+      501,
+      502
+    ],
+    "path": "sm80/combination/algorithms/quadrant_partition.cu"
+  },
+  {
+    "id": "sm80.combination.execution.adaptive_child_grid",
+    "title": "Adaptive child grid sizes",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "Parent threads select different sample counts from device data and launch independent child grids for disjoint output segments."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.device_fire_forget",
+      "sm80.combination.execution.predicated_tail"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/13.2.2/cuda-programming-guide/04-special-topics/dynamic-parallelism.html"
+    ],
+    "pmpp_pdf_pages": [
+      481,
+      489
+    ],
+    "rdc": true,
+    "path": "sm80/combination/execution/adaptive_child_grid.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.occupancy_shared",
+    "title": "Shared-memory occupancy limits",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "dynamic shared memory occupancy"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Querying occupancy with different dynamic shared-memory requirements shows that allocating more shared memory cannot increase the residency bound for the same kernel and block size."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.occupancy",
+      "sm80.cuda.memory.dynamic_shared",
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "pmpp_pdf_pages": [
+      138,
+      140,
+      164,
+      165
+    ],
+    "path": "sm80/cuda/runtime/occupancy_shared.cu"
+  },
+  {
     "id": "sm90.ptx.synchronization.mbarrier_parity",
     "title": "mbarrier phase parity",
     "stage": "sm90",

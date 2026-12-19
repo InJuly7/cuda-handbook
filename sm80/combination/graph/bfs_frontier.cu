@@ -1,0 +1,91 @@
+/* demo-meta
+{
+  "id": "sm80.combination.graph.bfs_frontier",
+  "title": "BFS frontier compaction",
+  "stage": "sm80",
+  "kind": "combination",
+  "topic": "graph",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [],
+  "variants": [],
+  "knowledge_points": [
+    "New vertices reserve queue slots atomically; the next grid processes only the current frontier."
+  ],
+  "prerequisites": [
+    "sm80.combination.graph.bfs_vertex_push",
+    "sm80.cuda.memory.atomic_add"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+  ],
+  "pmpp_pdf_pages": [
+    356,
+    358
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+
+void check(cudaError_t status) {
+    if (status != cudaSuccess) {
+        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+__global__ void expand(const int* offsets, const int* edges, int* levels, const int* frontier, int count, int* next,
+                       int* next_count, int depth) {
+    int i = blockIdx.x * 32 + threadIdx.x;
+    if (i >= count)
+        return;
+    int u = frontier[i];
+    for (int e = offsets[u]; e < offsets[u + 1]; ++e) {
+        int v = edges[e];
+        if (atomicCAS(levels + v, -1, depth + 1) == -1)
+            next[atomicAdd(next_count, 1)] = v;
+    }
+}
+
+int main() {
+    const int offsets[9] = {0, 3, 5, 7, 8, 9, 10, 10, 10};
+    const int edges[10] = {1, 2, 1, 3, 4, 3, 5, 6, 6, 6};
+    int host[8] = {0, -1, -1, -1, -1, -1, -1, -1}, *off = nullptr, *edge = nullptr, *levels = nullptr;
+    int *frontier = nullptr, *next = nullptr, *counter = nullptr, root = 0, count = 1;
+    check(cudaMalloc(&off, sizeof(offsets)));
+    check(cudaMalloc(&edge, sizeof(edges)));
+    check(cudaMalloc(&levels, sizeof(host)));
+    check(cudaMalloc(&frontier, sizeof(host)));
+    check(cudaMalloc(&next, sizeof(host)));
+    check(cudaMalloc(&counter, sizeof(int)));
+    check(cudaMemcpy(off, offsets, sizeof(offsets), cudaMemcpyHostToDevice));
+    check(cudaMemcpy(edge, edges, sizeof(edges), cudaMemcpyHostToDevice));
+    check(cudaMemcpy(levels, host, sizeof(host), cudaMemcpyHostToDevice));
+    check(cudaMemcpy(frontier, &root, sizeof(root), cudaMemcpyHostToDevice));
+    for (int depth = 0; count > 0; ++depth) {
+        check(cudaMemset(counter, 0, sizeof(int)));
+        expand<<<1, 32>>>(off, edge, levels, frontier, count, next, counter, depth);
+        check(cudaGetLastError());
+        check(cudaDeviceSynchronize());
+        check(cudaMemcpy(&count, counter, sizeof(count), cudaMemcpyDeviceToHost));
+        assert(count <= 8);
+        int* swap = frontier;
+        frontier = next;
+        next = swap;
+    }
+    check(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
+    const int expected[8] = {0, 1, 1, 2, 2, 2, 3, -1};
+    for (int i = 0; i < 8; ++i)
+        assert(host[i] == expected[i]);
+    check(cudaFree(off));
+    check(cudaFree(edge));
+    check(cudaFree(levels));
+    check(cudaFree(frontier));
+    check(cudaFree(next));
+    check(cudaFree(counter));
+}

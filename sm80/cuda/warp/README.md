@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / warp
 
-已学习 0 / 9
+已学习 0 / 10
 
 - [ ] [Active warp lanes](active_mask.cu) · `sm_80`  <!-- lesson: sm80.cuda.warp.active_mask -->
   - All lanes in a converged full warp are active.
@@ -29,3 +29,6 @@
 - [ ] [reduce add sync](reduce_add_sync.cu) · `sm_80`  <!-- lesson: sm80.cuda.warp.reduce_add_sync -->
   - SM80 warp integer reduction adds values from all participating lanes.
   - 先修 [active_mask](active_mask.cu)
+- [ ] [Cooperative tile partition](tiled_partition.cu) · `sm_80`  <!-- lesson: sm80.cuda.warp.tiled_partition -->
+  - tiled_partition<8> maps successive groups of eight threads to independent tiles; shuffle broadcasts within a tile.
+  - 先修 [cooperative_block](../synchronization/cooperative_block.cu), [shfl_sync](shfl_sync.cu)
