@@ -4,8 +4,9 @@
 
 - 以 SM80, SM90, Blackwell 为三阶段课程. 基础知识按首次进入本课程的阶段分类; 指令的精确编译目标见 demo-meta.
 - 每个独立 .cu 文件包含元数据, 空行和代码在内最多 200 行. 不写中文代码注释. 一个实验只引入一个明确原语或一个不可分割的同步协议. 组合实验也受 200 行限制.
-- 原语来自 LeetCUDA, PMPP 第四版及其必要先修, 通过 NVIDIA 官方文档确认. 学习内容使用独立 CUDA C++ 和 inline PTX, 只依赖 CUDA Toolkit, 标准库和共享验证头文件 include/verify.hpp.
+- 原语来自 LeetCUDA, PMPP 第四版, Tencent/hpc-ops 及其必要先修, 通过 NVIDIA 官方文档确认. 学习内容使用独立 CUDA C++ 和 inline PTX, 依赖 CUDA Toolkit, 标准库和共享验证头文件 include/verify.hpp. POSIX VMM 共享句柄实验使用 Linux 文件描述符.
 - Host 结果使用 include/verify.hpp 的 verify::all_equal, equal, generated, check_indices 等接口验证; 设备端断言保留 assert. CUDA/Driver API 使用本文件的 CUDA_CHECK/CUDA_DRIVER_CHECK 宏检查, 每次调用只执行一次并在失败时报告文件和行号. Inline PTX 使用 LeetCUDA 风格的指令命名宏, 如 CP_ASYNC_CA 和 LDMATRIX_X4. 每个 demo 独立重复定义所需宏, 即使其他 demo 已经定义过. 优先使用一 warp, 协议需要更多线程时在元数据说明.
 - 维护稳定 ID, 先修, 官方链接和学习进度. 验证证据和本地上游分析放在 codex-output/.
 - PMPP 使用 PDF 物理页码记录出处. 逐页提取正文及图中代码, 用 pmpp_curriculum.json 维护覆盖范围, 新实验 demo-meta 的 pmpp_pdf_pages 记录代表页码. 原书和提取结果仅保留在 codex-output/. SM80 阶段只加入 SM80 与当前 CUDA 工具链兼容的能力; 已废弃或不兼容的接口记录排除原因与现代替代方式.
+- HPC-Ops 固定上游 commit, 扫描全部第一方 CUDA/C++ 源码并按函数和数据流阶段拆分长 kernel. hpc_ops_curriculum.json 维护源码行号, 知识点, 实验 ID 和实际调用的 CUTLASS 能力, 用 tools/hpc_ops.py check 校验. 内嵌 CUTLASS 的未调用实现保留在依赖扫描记录中.
 - Kernel 使用与知识点对应的具体名称, 多个 kernel 用职责区分. 全项目符号使用半角; C++/CUDA 正文使用 cpp-handbook 的 .clang-format, JSON 元信息保持有效. 执行 python3 tools/style.py check 检查格式和符号.

@@ -1,6 +1,6 @@
 # Hopper / SM90 / cuda / numeric
 
-已学习 0 / 3
+已学习 0 / 4
 
 - [ ] [FP8 conversion](fp8_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8_conversion -->
   - Finite exactly representable numbers survive E4M3 and E5M2 conversions.
@@ -11,3 +11,6 @@
 - [ ] [Packed FP8 conversion](fp8x2_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8x2_conversion -->
   - Two E4M3 values are packed into a 16-bit result.
   - 先修 [fp8_raw_conversion](fp8_raw_conversion.cu)
+- [ ] [Packed FP8 x4 conversion](fp8x4_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8x4_conversion -->
+  - A packed E4M3 vector round trips four exactly representable float and BF16 inputs.
+  - 先修 [fp8x2_conversion](fp8x2_conversion.cu)

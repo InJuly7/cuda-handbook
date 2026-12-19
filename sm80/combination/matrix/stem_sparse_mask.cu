@@ -1,0 +1,57 @@
+/* demo-meta
+{
+  "id": "sm80.combination.matrix.stem_sparse_mask",
+  "title": "Sparse mask with sink, window and diagonal",
+  "stage": "sm80",
+  "kind": "combination",
+  "topic": "matrix",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [],
+  "variants": [],
+  "knowledge_points": [
+    "A top-K threshold combines with fixed initial and recent-window positions and the absolute query diagonal."
+  ],
+  "prerequisites": [
+    "sm80.combination.sorting.stem_radix_budget"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include "verify.hpp"
+#include <cstdio>
+#include <cstdlib>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+__global__ void stem_sparse_mask_kernel(int* out) {
+    int col = threadIdx.x, diag = 18;
+    bool selected = (col % 7 == 0);
+    selected |= col < 2;
+    selected |= col <= diag && col > diag - 4;
+    selected |= col == diag;
+    out[col] = selected;
+}
+int main() {
+    int host[32]{}, *device = nullptr;
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+
+    stem_sparse_mask_kernel<<<1, 32>>>(device);
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::generated(host, [](int i) { return int(i % 7 == 0 || i < 2 || (i >= 15 && i <= 18)); });
+
+    CUDA_CHECK(cudaFree(device));
+}

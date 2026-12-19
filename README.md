@@ -1,6 +1,6 @@
 # CUDA Handbook
 
-通过独立 CUDA C++ 和 inline PTX 小实验, 学习 LeetCUDA 和 PMPP 第四版中的 GPU 原语, 并行模式和必要先修.
+通过独立 CUDA C++ 和 inline PTX 小实验, 学习 LeetCUDA, PMPP 第四版及 Tencent/hpc-ops 中的 GPU 原语, 并行模式和必要先修.
 
 ## 学习目录
 
@@ -8,9 +8,10 @@
 - [Hopper / SM90](sm90/README.md) - Cluster, TMA, mbarrier, WGMMA.
 - [Blackwell](blackwell/README.md) - SM100a Tensor Memory 和 SM120a block-scaled MMA.
 
-当前共 210 个实验(SM80 187, SM90 16, Blackwell 7), 包含 CUDA C++, inline PTX 和组合实验.
+当前共 346 个实验(SM80 285, SM90 42, Blackwell 19), 包含 CUDA C++, inline PTX 和组合实验.
 
 - [PMPP 第四版学习目录](PMPP.md) 按完整 555 页的章节与页段链接到对应实验.
+- [HPC-Ops 源码学习目录](HPC_OPS.md) 按算子和源码片段映射实验, 包含实际调用的 CUTLASS/PTX 能力.
 
 从 [完整学习顺序](LEARNING_ORDER.md) 开始, 用 [学习进度](LEARNING.md) 记录已学. 每个 demo 只依赖 CUDA Toolkit, 标准库和共享验证头文件, 最多 200 行. 顶部元信息包含知识点, 先修 ID, 精确编译目标和官方文档.
 
@@ -21,6 +22,7 @@
 ```sh
 python3 tools/scan.py /home/song/program/LeetCUDA
 python3 tools/pmpp.py
+python3 tools/hpc_ops.py check
 python3 tools/learning.py find cp.async
 python3 tools/learning.py index
 python3 tools/learning.py check
@@ -29,6 +31,8 @@ python3 tools/h20.py --stage sm90
 ```
 
 也可通过 `python3 tools/h20.py --stage sm80` 使用 H20 容器验证基础实验.
+
+HPC-Ops 上游源码扫描与逐片段校验使用 `python3 tools/hpc_ops.py scan --source /path/to/hpc-ops` 和 `python3 tools/hpc_ops.py check --source /path/to/hpc-ops`. 上游版本固定在 hpc_ops_curriculum.json 中. CUB 和 cuRAND 实验使用 CUDA Toolkit 对应组件; POSIX VMM 共享句柄实验使用 Linux 文件描述符.
 
 单文件编译示例(target 见文件元信息):
 
@@ -52,6 +56,8 @@ nvcc -std=c++17 -gencode arch=compute_80,code=sm_80 -UNDEBUG -Iinclude sm80/cuda
 ## 验证
 
 编译和实跑分别记录. H20 的 SM90 运行结果不能证明真实 SM80 或 Blackwell 硬件行为. Blackwell 当前仅编译验证. 工具默认使用本地 CUDA Toolkit, 可通过 --nvcc 指定路径, 产物和结果位于 codex-output/. 架构专属目标使用显式 -gencode. 动态并行, extended lambda, Driver API 实验由工具按元数据添加 -rdc=true, --extended-lambda 与 -lcuda. 详见 [验证记录](VERIFICATION.md).
+
+需要特定硬件或系统能力的实验可在元数据中声明 may_skip. 如果所需能力缺失, demo 以状态码 77 和原因退出, 工具记录为 skipped. 例如 NVLink multicast allreduce 需要两块支持 multicast 的 GPU.
 
 ## 学习记录
 

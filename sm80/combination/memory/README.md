@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / memory
 
-已学习 0 / 4
+已学习 0 / 13
 
 - [ ] [Float maximum via CAS](atomic_max_float.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.atomic_max_float -->
   - CAS loop implements atomic maximum for finite floating-point values including negatives.
@@ -14,3 +14,30 @@
 - [ ] [Array of structures and structure of arrays](aos_soa.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.aos_soa -->
   - Separate field arrays permit contiguous loads of one field; conversion to SoA preserves every field value.
   - 先修 [float2_vector](../../cuda/numeric/float2_vector.cu), [transpose_tiled](transpose_tiled.cu)
+- [ ] [Paged KV-cache indexing](paged_kv_cache.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.paged_kv_cache -->
+  - Logical tokens in a sequence map through a page table to scattered physical cache slots.
+  - 先修 [scatter_gather](../algorithms/scatter_gather.cu)
+- [ ] [Clear unused cache rows](kv_cache_clear_tail.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.kv_cache_clear_tail -->
+  - A warp clears only the unused tail of an allocated cache page, preserving all live rows.
+  - 先修 [paged_kv_cache](paged_kv_cache.cu)
+- [ ] [Packed repetition-mask update](sampling_penalty_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.sampling_penalty_mask -->
+  - Concurrent lanes atomically set selected token bits while unrelated bits remain clear.
+  - 先修 [atomic_or](../../cuda/memory/atomic_or.cu)
+- [ ] [Shared candidate buffer with global overflow](candidate_spill.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.candidate_spill -->
+  - The first bounded set of candidates remains shared; extra candidates spill to a global slice without loss.
+  - 先修 [bfs_private_frontier](../graph/bfs_private_frontier.cu), [topk_equal_ties](../sorting/topk_equal_ties.cu)
+- [ ] [Byte interleave using permutation](byte_interleave_0189.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.byte_interleave_0189 -->
+  - Two source words are permuted into alternating low/high halves, the basic register operation for FP8 V transposes.
+  - 先修 [byte_perm](../../cuda/numeric/byte_perm.cu)
+- [ ] [XOR swizzle for shared-memory tiles](xor_shared_swizzle.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.xor_shared_swizzle -->
+  - A row-dependent XOR permutes each tile row bijectively and the inverse restores logical element order.
+  - 先修 [transpose_tiled](transpose_tiled.cu)
+- [ ] [Group-padded scale layout transpose](transpose_scale_layout.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.transpose_scale_layout -->
+  - Row-major blockwise scales are transposed into tile-major stride with padding left untouched.
+  - 先修 [transpose_tiled](transpose_tiled.cu), [expert_prefix_offsets](../scan/expert_prefix_offsets.cu)
+- [ ] [Lamport three-buffer rotation](lamport_triple_buffer.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.lamport_triple_buffer -->
+  - Current and dirty buffer slots rotate modulo three, clearing only the retired slot while preserving in-flight values.
+  - 先修 [lamport_sentinel](../synchronization/lamport_sentinel.cu)
+- [ ] [Pack-transpose FP8 V registers](fp8_v_transpose_pack.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.fp8_v_transpose_pack -->
+  - Two four-byte registers are interleaved into even and odd rows for the next matrix operand layout.
+  - 先修 [byte_interleave_0189](byte_interleave_0189.cu)

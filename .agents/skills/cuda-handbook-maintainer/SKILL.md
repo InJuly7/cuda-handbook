@@ -1,10 +1,11 @@
 ---
 name: cuda-handbook-maintainer
-description: 从 LeetCUDA 的真实调用和 PMPP 的知识点提炼 CUDA C++ 和 PTX 原语, 维护 Ampere, Hopper, Blackwell 独立实验与学习进度.
+description: 从 LeetCUDA, PMPP 和 HPC-Ops 提炼 CUDA C++ 和 PTX 原语, 组合实验, 维护 Ampere, Hopper, Blackwell 独立实验与学习进度.
 ---
 
 1. 读取 AGENTS.md, curriculum.json 和相关 demo. 用 `python3 tools/scan.py /home/song/program/LeetCUDA` 提取本地调用线索, 人工核实调用及先修, 对照 NVIDIA CUDA 和 PTX 文档. 同一原语的类型, 形状, 缓存等变体记录在 variants; 语义不同可独立成课.
    PMPP 先逐页提取正文与 OCR 图中代码, 对照 pmpp_curriculum.json 和已有原语, 记录 PDF 物理页码. 用 tools/pmpp_scan.py 生成本地页级覆盖记录 (需要重新 OCR 时使用 --render-ocr). SM80 仅加入仍兼容 SM80 和当前工具链的能力, 排除废弃接口. 独立编写示例, 原书及摘录仅放 codex-output/.
+   HPC-Ops 用 tools/hpc_ops.py scan --source PATH 扫描固定版本, 将第一方 CUDA/C++ 源码的长 kernel 按数据移动, 同步, 计算, 调度和写回等阶段拆分, 在 hpc_ops_curriculum.json 记录行号与实验 ID. 内嵌 CUTLASS 提炼实际调用的能力. 用 tools/hpc_ops.py check --source PATH 核对覆盖和源码哈希.
 2. 目录按 sm80, sm90, blackwell 分阶段, 阶段内按 cuda/ptx 和主题组织. 旧架构已有且 SM80 支持的基础接口放 sm80. sm90a, sm100a, sm120a 等精确目标写在 target 字段, 不假定架构专属指令前向兼容.
 3. 每个 .cu 独立编译运行, 全文件最多 200 行, 无中文代码注释. demo-meta 记录稳定 ID, 原语, 含义, 断言验证的知识点, 先修, 目标, 官方来源. 组合实验链接已学原语; 不可分割的异步协议在同一文件演示. 只依赖 CUDA Toolkit, 标准库和 include/verify.hpp. Host 结果使用 verify 接口, 编译加 -Iinclude. 在每个 demo 中独立重复定义 CUDA_CHECK/CUDA_DRIVER_CHECK 和 LeetCUDA 风格的指令宏(如 CP_ASYNC_CA, HMMA16816), 保留 PTX 操作数约束和 memory clobber. Kernel 名称与知识点对应. 全项目使用半角符号, 正文按 cpp-handbook 的 .clang-format 格式化, 保持元信息 JSON 有效.
 4. 新实验 learned=false, 增加已有实验代码后运行 `python3 tools/learning.py reset ID`. 用 index 生成主题 README, index.json, LEARNING_ORDER.md 和 LEARNING.md; progress 合并三处学习标记并记录完成时间. 查找原语用 find.
