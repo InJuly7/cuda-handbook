@@ -33,12 +33,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 template <class F>
 __global__ void extended_lambda_kernel(int* out, F f) {
@@ -46,12 +48,12 @@ __global__ void extended_lambda_kernel(int* out, F f) {
 }
 int main() {
     int bias = 7, host[32]{}, *p = nullptr;
-    check(cudaMalloc(&p, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     auto fn = [bias] __device__(int value) { return 2 * value + bias; };
     extended_lambda_kernel<<<1, 32>>>(p, fn);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return 2 * i + 7; });
-    check(cudaFree(p));
+    CUDA_CHECK(cudaFree(p));
 }

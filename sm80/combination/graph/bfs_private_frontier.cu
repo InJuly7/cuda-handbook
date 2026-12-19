@@ -32,12 +32,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void bfs_private_frontier_kernel(const int* offsets,
                                             const int* edges,
@@ -70,34 +72,34 @@ int main() {
     const int edges[10] = {1, 2, 1, 3, 4, 3, 5, 6, 6, 6};
     int host[8] = {0, -1, -1, -1, -1, -1, -1, -1}, *off = nullptr, *edge = nullptr, *levels = nullptr;
     int *frontier = nullptr, *next = nullptr, *counter = nullptr, root = 0, count = 1;
-    check(cudaMalloc(&off, sizeof(offsets)));
-    check(cudaMalloc(&edge, sizeof(edges)));
-    check(cudaMalloc(&levels, sizeof(host)));
-    check(cudaMalloc(&frontier, sizeof(host)));
-    check(cudaMalloc(&next, sizeof(host)));
-    check(cudaMalloc(&counter, sizeof(int)));
-    check(cudaMemcpy(off, offsets, sizeof(offsets), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(edge, edges, sizeof(edges), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(levels, host, sizeof(host), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(frontier, &root, sizeof(root), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&off, sizeof(offsets)));
+    CUDA_CHECK(cudaMalloc(&edge, sizeof(edges)));
+    CUDA_CHECK(cudaMalloc(&levels, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&frontier, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&next, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&counter, sizeof(int)));
+    CUDA_CHECK(cudaMemcpy(off, offsets, sizeof(offsets), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(edge, edges, sizeof(edges), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(levels, host, sizeof(host), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(frontier, &root, sizeof(root), cudaMemcpyHostToDevice));
     for (int depth = 0; count > 0; ++depth) {
-        check(cudaMemset(counter, 0, sizeof(int)));
+        CUDA_CHECK(cudaMemset(counter, 0, sizeof(int)));
         bfs_private_frontier_kernel<<<1, 32>>>(off, edge, levels, frontier, count, next, counter, depth);
-        check(cudaGetLastError());
-        check(cudaDeviceSynchronize());
-        check(cudaMemcpy(&count, counter, sizeof(count), cudaMemcpyDeviceToHost));
+        CUDA_CHECK(cudaGetLastError());
+        CUDA_CHECK(cudaDeviceSynchronize());
+        CUDA_CHECK(cudaMemcpy(&count, counter, sizeof(count), cudaMemcpyDeviceToHost));
         verify::require(count <= 8);
         int* swap = frontier;
         frontier = next;
         next = swap;
     }
-    check(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
     const int expected[8] = {0, 1, 1, 2, 2, 2, 3, -1};
     verify::equal(host, expected);
-    check(cudaFree(off));
-    check(cudaFree(edge));
-    check(cudaFree(levels));
-    check(cudaFree(frontier));
-    check(cudaFree(next));
-    check(cudaFree(counter));
+    CUDA_CHECK(cudaFree(off));
+    CUDA_CHECK(cudaFree(edge));
+    CUDA_CHECK(cudaFree(levels));
+    CUDA_CHECK(cudaFree(frontier));
+    CUDA_CHECK(cudaFree(next));
+    CUDA_CHECK(cudaFree(counter));
 }

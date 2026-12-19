@@ -34,12 +34,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void grayscale_kernel(const int* in, int* out) {
     int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
@@ -52,15 +54,15 @@ int main() {
     int source[105]{}, result[35]{};
     int *input = nullptr, *output = nullptr;
     for (int i = 0; i < 105; ++i) source[i] = i % 23;
-    check(cudaMalloc(&input, sizeof(source)));
-    check(cudaMalloc(&output, sizeof(result)));
-    check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
-    check(cudaMemset(output, 0, sizeof(result)));
+    CUDA_CHECK(cudaMalloc(&input, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&output, sizeof(result)));
+    CUDA_CHECK(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemset(output, 0, sizeof(result)));
     grayscale_kernel<<<dim3(2, 1), dim3(4, 8)>>>(input, output);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     verify::generated(result, [&](int i) { return (source[3 * i] + 2 * source[3 * i + 1] + source[3 * i + 2]) / 4; });
-    check(cudaFree(input));
-    check(cudaFree(output));
+    CUDA_CHECK(cudaFree(input));
+    CUDA_CHECK(cudaFree(output));
 }

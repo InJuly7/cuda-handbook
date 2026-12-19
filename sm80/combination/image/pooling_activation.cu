@@ -31,12 +31,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void pooling_activation_kernel(const int* in, int* out) {
     int t = threadIdx.x;
@@ -51,19 +53,19 @@ int main() {
     int source[24]{}, result[6]{};
     int *input = nullptr, *output = nullptr;
     for (int i = 0; i < 24; ++i) source[i] = i - 11;
-    check(cudaMalloc(&input, sizeof(source)));
-    check(cudaMalloc(&output, sizeof(result)));
-    check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
-    check(cudaMemset(output, 0, sizeof(result)));
+    CUDA_CHECK(cudaMalloc(&input, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&output, sizeof(result)));
+    CUDA_CHECK(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemset(output, 0, sizeof(result)));
     pooling_activation_kernel<<<1, 32>>>(input, output);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     verify::generated(result, [&](int i) {
         int p = (i / 3) * 12 + 2 * (i % 3);
         int ref = (source[p] + source[p + 1] + source[p + 6] + source[p + 7]) / 4;
         return (ref > 0 ? ref : 0);
     });
-    check(cudaFree(input));
-    check(cudaFree(output));
+    CUDA_CHECK(cudaFree(input));
+    CUDA_CHECK(cudaFree(output));
 }

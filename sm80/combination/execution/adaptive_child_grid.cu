@@ -33,12 +33,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void adaptive_child_grid_sample_kernel(float* out, int slot, int count) {
     int t = blockIdx.x * blockDim.x + threadIdx.x;
@@ -57,20 +59,20 @@ int main() {
     int counts[3] = {5, 13, 43}, *n = nullptr;
     float host[192], *p = nullptr;
     for (float& x : host) x = -99;
-    check(cudaMalloc(&n, sizeof(counts)));
-    check(cudaMalloc(&p, sizeof(host)));
-    check(cudaMemcpy(n, counts, sizeof(counts), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(p, host, sizeof(host), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&n, sizeof(counts)));
+    CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
+    CUDA_CHECK(cudaMemcpy(n, counts, sizeof(counts), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(p, host, sizeof(host), cudaMemcpyHostToDevice));
     adaptive_child_grid_parent_kernel<<<1, 32>>>(n, p);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(3, 64, [&](int s, int i) {
         if (i >= counts[s]) return host[s * 64 + i] == -99;
         float x = float(i) / (counts[s] - 1);
         float ref = (1 - x) * (1 - x) + 2 * (1 - x) * x * s + x * x * 4;
         return fabsf(host[s * 64 + i] - ref) < 1e-5f;
     });
-    check(cudaFree(n));
-    check(cudaFree(p));
+    CUDA_CHECK(cudaFree(n));
+    CUDA_CHECK(cudaFree(p));
 }

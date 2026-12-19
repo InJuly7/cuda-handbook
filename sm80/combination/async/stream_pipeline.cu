@@ -33,12 +33,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void stream_pipeline_kernel(int* p, int offset) {
     int t = threadIdx.x;
@@ -48,25 +50,25 @@ int main() {
     int *host[2]{}, *device[2]{};
     cudaStream_t streams[2]{};
     for (int slot = 0; slot < 2; ++slot) {
-        check(cudaHostAlloc(&host[slot], 32 * sizeof(int), cudaHostAllocDefault));
-        check(cudaMalloc(&device[slot], 32 * sizeof(int)));
-        check(cudaStreamCreateWithFlags(&streams[slot], cudaStreamNonBlocking));
+        CUDA_CHECK(cudaHostAlloc(&host[slot], 32 * sizeof(int), cudaHostAllocDefault));
+        CUDA_CHECK(cudaMalloc(&device[slot], 32 * sizeof(int)));
+        CUDA_CHECK(cudaStreamCreateWithFlags(&streams[slot], cudaStreamNonBlocking));
     }
     for (int round = 0; round < 4; ++round) {
         int slot = round % 2;
-        check(cudaStreamSynchronize(streams[slot]));
+        CUDA_CHECK(cudaStreamSynchronize(streams[slot]));
         if (round >= 2) verify::generated(host[slot], 32, [&](int i) { return 2 * i + 3 * (round - 2); });
         for (int i = 0; i < 32; ++i) host[slot][i] = i + round;
-        check(cudaMemcpyAsync(device[slot], host[slot], 32 * sizeof(int), cudaMemcpyHostToDevice, streams[slot]));
+        CUDA_CHECK(cudaMemcpyAsync(device[slot], host[slot], 32 * sizeof(int), cudaMemcpyHostToDevice, streams[slot]));
         stream_pipeline_kernel<<<1, 32, 0, streams[slot]>>>(device[slot], round);
-        check(cudaGetLastError());
-        check(cudaMemcpyAsync(host[slot], device[slot], 32 * sizeof(int), cudaMemcpyDeviceToHost, streams[slot]));
+        CUDA_CHECK(cudaGetLastError());
+        CUDA_CHECK(cudaMemcpyAsync(host[slot], device[slot], 32 * sizeof(int), cudaMemcpyDeviceToHost, streams[slot]));
     }
     for (int slot = 0; slot < 2; ++slot) {
-        check(cudaStreamSynchronize(streams[slot]));
+        CUDA_CHECK(cudaStreamSynchronize(streams[slot]));
         verify::generated(host[slot], 32, [&](int i) { return 2 * i + 3 * (slot + 2); });
-        check(cudaStreamDestroy(streams[slot]));
-        check(cudaFree(device[slot]));
-        check(cudaFreeHost(host[slot]));
+        CUDA_CHECK(cudaStreamDestroy(streams[slot]));
+        CUDA_CHECK(cudaFree(device[slot]));
+        CUDA_CHECK(cudaFreeHost(host[slot]));
     }
 }

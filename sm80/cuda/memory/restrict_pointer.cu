@@ -29,12 +29,15 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
 __global__ void restrict_pointer_kernel(const int* __restrict__ input, int* __restrict__ output) {
     int i = threadIdx.x;
     output[i] = input[i] + 1;
@@ -42,14 +45,14 @@ __global__ void restrict_pointer_kernel(const int* __restrict__ input, int* __re
 int main() {
     int src[32], dst[32]{}, *a = nullptr, *b = nullptr;
     for (int i = 0; i < 32; ++i) src[i] = i;
-    check(cudaMalloc(&a, sizeof(src)));
-    check(cudaMalloc(&b, sizeof(dst)));
-    check(cudaMemcpy(a, src, sizeof(src), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&a, sizeof(src)));
+    CUDA_CHECK(cudaMalloc(&b, sizeof(dst)));
+    CUDA_CHECK(cudaMemcpy(a, src, sizeof(src), cudaMemcpyHostToDevice));
     restrict_pointer_kernel<<<1, 32>>>(a, b);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(dst, b, sizeof(dst), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(dst, b, sizeof(dst), cudaMemcpyDeviceToHost));
     verify::generated(dst, [&](int i) { return src[i] + 1; });
-    check(cudaFree(a));
-    check(cudaFree(b));
+    CUDA_CHECK(cudaFree(a));
+    CUDA_CHECK(cudaFree(b));
 }

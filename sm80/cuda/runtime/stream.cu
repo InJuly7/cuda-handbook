@@ -35,26 +35,28 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 int main() {
     int* device = nullptr;
     int* host = nullptr;
     cudaStream_t stream{};
-    check(cudaMalloc(&device, sizeof(int)));
-    check(cudaMallocHost(&host, sizeof(int)));
-    check(cudaStreamCreate(&stream));
+    CUDA_CHECK(cudaMalloc(&device, sizeof(int)));
+    CUDA_CHECK(cudaMallocHost(&host, sizeof(int)));
+    CUDA_CHECK(cudaStreamCreate(&stream));
     *host = -1;
-    check(cudaMemsetAsync(device, 0, sizeof(int), stream));
-    check(cudaMemcpyAsync(host, device, sizeof(int), cudaMemcpyDeviceToHost, stream));
-    check(cudaStreamSynchronize(stream));
+    CUDA_CHECK(cudaMemsetAsync(device, 0, sizeof(int), stream));
+    CUDA_CHECK(cudaMemcpyAsync(host, device, sizeof(int), cudaMemcpyDeviceToHost, stream));
+    CUDA_CHECK(cudaStreamSynchronize(stream));
     verify::require(*host == 0);
-    check(cudaStreamDestroy(stream));
-    check(cudaFreeHost(host));
-    check(cudaFree(device));
+    CUDA_CHECK(cudaStreamDestroy(stream));
+    CUDA_CHECK(cudaFreeHost(host));
+    CUDA_CHECK(cudaFree(device));
 }

@@ -36,12 +36,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __device__ int quadrant(float2 p) { return (p.x >= 0 ? 1 : 0) + (p.y >= 0 ? 2 : 0); }
 __global__ void quadrant_partition_kernel(const float2* in, float2* out, int* boundaries) {
@@ -67,15 +69,15 @@ int main() {
     float2 input[19], host[19], *a = nullptr, *b = nullptr;
     int offsets[5], *bounds = nullptr;
     for (int i = 0; i < 19; ++i) input[i] = make_float2(float(i - 9), float((i * 7) % 19 - 9));
-    check(cudaMalloc(&a, sizeof(input)));
-    check(cudaMalloc(&b, sizeof(host)));
-    check(cudaMalloc(&bounds, sizeof(offsets)));
-    check(cudaMemcpy(a, input, sizeof(input), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&a, sizeof(input)));
+    CUDA_CHECK(cudaMalloc(&b, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&bounds, sizeof(offsets)));
+    CUDA_CHECK(cudaMemcpy(a, input, sizeof(input), cudaMemcpyHostToDevice));
     quadrant_partition_kernel<<<1, 32>>>(a, b, bounds);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, b, sizeof(host), cudaMemcpyDeviceToHost));
-    check(cudaMemcpy(offsets, bounds, sizeof(offsets), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, b, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(offsets, bounds, sizeof(offsets), cudaMemcpyDeviceToHost));
     verify::require(offsets[0] == 0 && offsets[4] == 19);
     verify::check_indices(4, [&](int q) { return offsets[q] <= offsets[q + 1]; });
     bool seen[19]{};
@@ -88,7 +90,7 @@ int main() {
         return host[j].y == input[id].y && (host[j].x >= 0 ? 1 : 0) + (host[j].y >= 0 ? 2 : 0) == q;
     });
     verify::all_equal(seen, true);
-    check(cudaFree(a));
-    check(cudaFree(b));
-    check(cudaFree(bounds));
+    CUDA_CHECK(cudaFree(a));
+    CUDA_CHECK(cudaFree(b));
+    CUDA_CHECK(cudaFree(bounds));
 }

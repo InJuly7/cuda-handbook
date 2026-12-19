@@ -32,19 +32,24 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define CP_ASYNC_CG(dst, src, bytes) asm volatile("cp.async.cg.shared.global.L2::128B [%0], [%1], %2;" ::"r"(dst), "l"(src), "n"(bytes) : "memory")
+#define CP_ASYNC_WAIT_ALL() asm volatile("cp.async.wait_all;" ::: "memory")
 
 __global__ void cp_async_cg_kernel(const int* input, int* output) {
     __shared__ __align__(16) int tile[128];
     unsigned offset = threadIdx.x * 4;
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(tile + offset));
-    asm volatile("cp.async.cg.shared.global.L2::128B [%0], [%1], 16;" ::"r"(address), "l"(input + offset) : "memory");
-    asm volatile("cp.async.wait_all;" ::: "memory");
+    CP_ASYNC_CG(address, input + offset, 16);
+    CP_ASYNC_WAIT_ALL();
     __syncwarp();
     for (int j = 0; j < 4; ++j) output[offset + j] = tile[offset + j];
 }
@@ -52,14 +57,14 @@ int main() {
     int host[128], result[128]{};
     for (int i = 0; i < 128; ++i) host[i] = 2 * i + 1;
     int *input = nullptr, *output = nullptr;
-    check(cudaMalloc(&input, sizeof(host)));
-    check(cudaMalloc(&output, sizeof(result)));
-    check(cudaMemcpy(input, host, sizeof(host), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&input, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&output, sizeof(result)));
+    CUDA_CHECK(cudaMemcpy(input, host, sizeof(host), cudaMemcpyHostToDevice));
     cp_async_cg_kernel<<<1, 32>>>(input, output);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     verify::equal(result, host);
-    check(cudaFree(input));
-    check(cudaFree(output));
+    CUDA_CHECK(cudaFree(input));
+    CUDA_CHECK(cudaFree(output));
 }

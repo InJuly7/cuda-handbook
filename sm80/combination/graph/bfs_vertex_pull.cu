@@ -34,12 +34,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void bfs_vertex_pull_kernel(const int* offsets, const int* edges, int* levels, int depth) {
     int v = threadIdx.x;
@@ -55,21 +57,21 @@ int main() {
     const int offsets[9] = {0, 0, 2, 3, 5, 6, 7, 10, 10};
     const int edges[10] = {0, 0, 0, 1, 2, 1, 2, 3, 4, 5};
     int host[8] = {0, -1, -1, -1, -1, -1, -1, -1}, *off = nullptr, *edge = nullptr, *levels = nullptr;
-    check(cudaMalloc(&off, sizeof(offsets)));
-    check(cudaMalloc(&edge, sizeof(edges)));
-    check(cudaMalloc(&levels, sizeof(host)));
-    check(cudaMemcpy(off, offsets, sizeof(offsets), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(edge, edges, sizeof(edges), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(levels, host, sizeof(host), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&off, sizeof(offsets)));
+    CUDA_CHECK(cudaMalloc(&edge, sizeof(edges)));
+    CUDA_CHECK(cudaMalloc(&levels, sizeof(host)));
+    CUDA_CHECK(cudaMemcpy(off, offsets, sizeof(offsets), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(edge, edges, sizeof(edges), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(levels, host, sizeof(host), cudaMemcpyHostToDevice));
     for (int depth = 0; depth < 4; ++depth) {
         bfs_vertex_pull_kernel<<<1, 32>>>(off, edge, levels, depth);
-        check(cudaGetLastError());
+        CUDA_CHECK(cudaGetLastError());
     }
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
     const int expected[8] = {0, 1, 1, 2, 2, 2, 3, -1};
     verify::equal(host, expected);
-    check(cudaFree(off));
-    check(cudaFree(edge));
-    check(cudaFree(levels));
+    CUDA_CHECK(cudaFree(off));
+    CUDA_CHECK(cudaFree(edge));
+    CUDA_CHECK(cudaFree(levels));
 }

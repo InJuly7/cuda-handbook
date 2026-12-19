@@ -33,23 +33,25 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 int main() {
     int count = 0, original = 0;
-    check(cudaGetDeviceCount(&count));
-    check(cudaGetDevice(&original));
+    CUDA_CHECK(cudaGetDeviceCount(&count));
+    CUDA_CHECK(cudaGetDevice(&original));
     verify::require(count > 0 && original >= 0 && original < count);
     for (int i = 0; i < count; ++i) {
         for (int j = 0; j < count; ++j) {
             if (i == j) continue;
             int supported = -1;
-            check(cudaDeviceCanAccessPeer(&supported, i, j));
+            CUDA_CHECK(cudaDeviceCanAccessPeer(&supported, i, j));
             verify::require(supported == 0 || supported == 1);
         }
     }

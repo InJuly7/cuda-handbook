@@ -32,36 +32,41 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define MMA_M16N8K64_BLOCK_SCALED(RD0, RD1, RD2, RD3, RA, RB, RC, scale, id)                                  \
+    asm volatile(                                                                                             \
+        "mma.sync.aligned.kind::mxf4nvf4.block_scale.scale_vec::4X.m16n8k64.row.col.f32.e2m1.e2m1.f32.ue4m3 " \
+        "{%0,%1,%2,%3}, {%4,%4,%4,%4}, {%5,%5}, {%6,%6,%6,%6},"                                               \
+        " {%7}, {%8,%8}, {%7}, {%8,%8};"                                                                      \
+        : "=f"(RD0), "=f"(RD1), "=f"(RD2), "=f"(RD3)                                                          \
+        : "r"(RA), "r"(RB), "f"(RC), "r"(scale), "h"(id))
 
 __global__ void mma_block_scaled_kernel(int* out) {
     unsigned a = 0x22222222u, b = 0x22222222u, s = 0x38383838u;
     unsigned short id = 0;
     float c = 0, d0, d1, d2, d3;
-    asm volatile(
-        "mma.sync.aligned.kind::mxf4nvf4.block_scale.scale_vec::4X.m16n8k64.row.col.f32.e2m1.e2m1.f32.ue4m3 "
-        "{%0,%1,%2,%3}, {%4,%4,%4,%4}, {%5,%5}, {%6,%6,%6,%6},"
-        " {%7}, {%8,%8}, {%7}, {%8,%8};"
-        : "=f"(d0), "=f"(d1), "=f"(d2), "=f"(d3)
-        : "r"(a), "r"(b), "f"(c), "r"(s), "h"(id));
+    MMA_M16N8K64_BLOCK_SCALED(d0, d1, d2, d3, a, b, c, s, id);
     out[threadIdx.x] = d0 == 64 && d1 == 64 && d2 == 64 && d3 == 64;
 }
 
 int main() {
     int* device = nullptr;
     int host[32]{};
-    check(cudaMalloc(&device, sizeof(host)));
-    check(cudaMemset(device, 0, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
     mma_block_scaled_kernel<<<1, 32>>>(device);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 1);
-    check(cudaFree(device));
+    CUDA_CHECK(cudaFree(device));
 }

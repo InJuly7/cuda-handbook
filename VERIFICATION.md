@@ -79,3 +79,16 @@ python3 tools/h20.py --stage sm90
 - compile-all/results.json
 - h20-sm80/results.json
 - h20-sm90/results.json
+
+## LeetCUDA 风格的独立宏 (2026-12-20)
+
+- 全部 210 个 demo 独立定义 CUDA_CHECK, 6 个 Driver API demo 独立定义 CUDA_DRIVER_CHECK. 33 个含 inline PTX 的 demo 使用指令命名宏, 宏均在各自 .cu 文件中定义.
+- CUDA 检查宏成功路径, 单次求值, 失败退出和文件行号诊断通过本地 C++ 模拟测试. 最长 demo 为 135 行. 学习元信息保持原值.
+- 210/210 按精确目标编译通过. H20 上 187/187 个 SM80 兼容实验重编译为 sm_90 并运行通过, 16/16 个 Hopper 实验运行通过. Blackwell 7/7 仅编译验证.
+- 源码及验证头文件 SHA-256 与本地最终报告逐项匹配. 格式, 课程目录, PMPP 覆盖和 8 项单元测试全部通过.
+
+本地最终报告位于 codex-output/macros/:
+
+- compile-all/results.json
+- h20-sm80/results.json
+- h20-sm90/results.json

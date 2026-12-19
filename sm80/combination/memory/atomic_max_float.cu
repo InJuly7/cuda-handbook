@@ -30,12 +30,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __device__ void atomicMaxFloat(int* address, float value) {
     int old = atomicCAS(address, 0, 0);
@@ -49,12 +51,12 @@ __global__ void atomic_max_float_kernel(int* out) { atomicMaxFloat(out, float(in
 int main() {
     int* p = nullptr;
     float input = -100, output = 0;
-    check(cudaMalloc(&p, sizeof(int)));
-    check(cudaMemcpy(p, &input, sizeof(input), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&p, sizeof(int)));
+    CUDA_CHECK(cudaMemcpy(p, &input, sizeof(input), cudaMemcpyHostToDevice));
     atomic_max_float_kernel<<<1, 32>>>(p);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(&output, p, sizeof(output), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(&output, p, sizeof(output), cudaMemcpyDeviceToHost));
     verify::require(output == 15);
-    check(cudaFree(p));
+    CUDA_CHECK(cudaFree(p));
 }

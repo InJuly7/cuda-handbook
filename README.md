@@ -47,6 +47,8 @@ nvcc -std=c++17 -gencode arch=compute_80,code=sm_80 -UNDEBUG -Iinclude sm80/cuda
 
 编译时只需增加 `-Iinclude`. C++/CUDA 代码使用 cpp-handbook 同款 .clang-format, JSON 元信息独立维护. 执行 `python3 tools/style.py format` 或 `python3 tools/style.py check`, 可通过 `--clang-format` 指定格式化程序路径.
 
+每个 demo 在自己的 .cu 文件中重复定义 `CUDA_CHECK(call)`, Driver API 实验也定义 `CUDA_DRIVER_CHECK(call)`. 调用只执行一次, 失败时报告文件, 行号和错误信息. Inline PTX 采用 LeetCUDA 风格的指令宏, 如 `CP_ASYNC_CA(dst, src, bytes)`, `LDMATRIX_X4` 和 `HMMA16816`. 各 demo 独立定义自己使用的宏.
+
 ## 验证
 
 编译和实跑分别记录. H20 的 SM90 运行结果不能证明真实 SM80 或 Blackwell 硬件行为. Blackwell 当前仅编译验证. 工具默认使用本地 CUDA Toolkit, 可通过 --nvcc 指定路径, 产物和结果位于 codex-output/. 架构专属目标使用显式 -gencode. 动态并行, extended lambda, Driver API 实验由工具按元数据添加 -rdc=true, --extended-lambda 与 -lcuda. 详见 [验证记录](VERIFICATION.md).

@@ -37,15 +37,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
-
 #include <cooperative_groups.h>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
 namespace cg = cooperative_groups;
 __global__ void cooperative_grid_kernel(int* out) {
     auto grid = cg::this_grid();
@@ -56,18 +58,18 @@ __global__ void cooperative_grid_kernel(int* out) {
 }
 int main() {
     int supported = 0, dev = 0, max_blocks = 0;
-    check(cudaGetDevice(&dev));
-    check(cudaDeviceGetAttribute(&supported, cudaDevAttrCooperativeLaunch, dev));
+    CUDA_CHECK(cudaGetDevice(&dev));
+    CUDA_CHECK(cudaDeviceGetAttribute(&supported, cudaDevAttrCooperativeLaunch, dev));
     verify::require(supported);
-    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&max_blocks, cooperative_grid_kernel, 32, 0));
+    CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&max_blocks, cooperative_grid_kernel, 32, 0));
     verify::require(max_blocks >= 2);
     int host[128]{}, *p = nullptr;
-    check(cudaMalloc(&p, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     void* args[] = {&p};
-    check(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(cooperative_grid_kernel), dim3(2), dim3(32), args, 0, nullptr));
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(cooperative_grid_kernel), dim3(2), dim3(32), args, 0, nullptr));
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, 64, [](int i) { return i + 1; });
     verify::generated(host + 64, 64, [](int i) { return (i + 32) % 64 + 1; });
-    check(cudaFree(p));
+    CUDA_CHECK(cudaFree(p));
 }

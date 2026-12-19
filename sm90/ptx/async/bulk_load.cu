@@ -34,28 +34,39 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
+#define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
+#define MBARRIER_TRY_WAIT_PARITY(done, addr)                              \
+    asm volatile(                                                         \
+        "{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p, [%1], 0;" \
+        " selp.u32 %0, 1, 0, p; }"                                        \
+        : "=r"(done)                                                      \
+        : "r"(addr)                                                       \
+        : "memory")
+#define MBARRIER_ARRIVE_EXPECT_TX(bar, bytes) asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(bar), "n"(bytes) : "memory")
+#define CP_ASYNC_BULK_G2S(dst, src, bar, bytes)                                                                                                   \
+    asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], %3, [%2];" ::"r"(dst), "l"(src), "r"(bar), "n"(bytes) \
+                 : "memory")
 
 __device__ unsigned init_barrier(unsigned long long* barrier) {
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(barrier));
-    asm volatile("mbarrier.init.shared.b64 [%0], 1;" ::"r"(address) : "memory");
-    asm volatile("fence.proxy.async.shared::cta;" ::: "memory");
+    MBARRIER_INIT(address, 1);
+    FENCE_PROXY_ASYNC_SHARED();
     return address;
 }
 __device__ void wait_barrier(unsigned address) {
     unsigned done;
     do {
-        asm volatile(
-            "{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p, [%1], 0;"
-            " selp.u32 %0, 1, 0, p; }"
-            : "=r"(done)
-            : "r"(address)
-            : "memory");
+        MBARRIER_TRY_WAIT_PARITY(done, address);
     } while (!done);
 }
 
@@ -65,9 +76,8 @@ __global__ void bulk_load_kernel(const int* input, int* output) {
     if (threadIdx.x == 0) {
         unsigned addr = init_barrier(&barrier);
         unsigned dest = static_cast<unsigned>(__cvta_generic_to_shared(s));
-        asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], 128;" ::"r"(addr) : "memory");
-        asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0], [%1], 128, [%2];" ::"r"(dest), "l"(input), "r"(addr)
-                     : "memory");
+        MBARRIER_ARRIVE_EXPECT_TX(addr, 128);
+        CP_ASYNC_BULK_G2S(dest, input, addr, 128);
         wait_barrier(addr);
     }
     __syncthreads();
@@ -78,15 +88,15 @@ int main() {
     int source[32], result[32]{};
     for (int i = 0; i < 32; ++i) source[i] = i * 3 + 1;
     int *input = nullptr, *output = nullptr;
-    check(cudaMalloc(&input, sizeof(source)));
-    check(cudaMalloc(&output, sizeof(result)));
-    check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&input, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&output, sizeof(result)));
+    CUDA_CHECK(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
 
     bulk_load_kernel<<<1, 32>>>(input, output);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     verify::equal(result, source);
-    check(cudaFree(input));
-    check(cudaFree(output));
+    CUDA_CHECK(cudaFree(input));
+    CUDA_CHECK(cudaFree(output));
 }

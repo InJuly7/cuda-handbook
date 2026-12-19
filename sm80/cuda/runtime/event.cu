@@ -33,23 +33,25 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 int main() {
     cudaEvent_t start{}, end{};
-    check(cudaEventCreate(&start));
-    check(cudaEventCreate(&end));
-    check(cudaEventRecord(start));
-    check(cudaEventRecord(end));
-    check(cudaEventSynchronize(end));
+    CUDA_CHECK(cudaEventCreate(&start));
+    CUDA_CHECK(cudaEventCreate(&end));
+    CUDA_CHECK(cudaEventRecord(start));
+    CUDA_CHECK(cudaEventRecord(end));
+    CUDA_CHECK(cudaEventSynchronize(end));
     float ms = -1;
-    check(cudaEventElapsedTime(&ms, start, end));
+    CUDA_CHECK(cudaEventElapsedTime(&ms, start, end));
     verify::require(ms >= 0);
-    check(cudaEventDestroy(start));
-    check(cudaEventDestroy(end));
+    CUDA_CHECK(cudaEventDestroy(start));
+    CUDA_CHECK(cudaEventDestroy(end));
 }

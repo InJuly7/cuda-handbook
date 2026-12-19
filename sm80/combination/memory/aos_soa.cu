@@ -34,12 +34,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void aos_soa_kernel(const float2* in, float* x, float* y) {
     int i = threadIdx.x;
@@ -50,17 +52,17 @@ int main() {
     float2 source[32], *in = nullptr;
     float x[32], y[32], *dx = nullptr, *dy = nullptr;
     for (int i = 0; i < 32; ++i) source[i] = make_float2(float(i), float(100 - i));
-    check(cudaMalloc(&in, sizeof(source)));
-    check(cudaMalloc(&dx, sizeof(x)));
-    check(cudaMalloc(&dy, sizeof(y)));
-    check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&in, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&dx, sizeof(x)));
+    CUDA_CHECK(cudaMalloc(&dy, sizeof(y)));
+    CUDA_CHECK(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
     aos_soa_kernel<<<1, 32>>>(in, dx, dy);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(x, dx, sizeof(x), cudaMemcpyDeviceToHost));
-    check(cudaMemcpy(y, dy, sizeof(y), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(x, dx, sizeof(x), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(y, dy, sizeof(y), cudaMemcpyDeviceToHost));
     verify::check_indices(32, [&](int i) { return x[i] == source[i].x && y[i] == source[i].y; });
-    check(cudaFree(in));
-    check(cudaFree(dx));
-    check(cudaFree(dy));
+    CUDA_CHECK(cudaFree(in));
+    CUDA_CHECK(cudaFree(dx));
+    CUDA_CHECK(cudaFree(dy));
 }

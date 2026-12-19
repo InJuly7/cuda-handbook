@@ -41,26 +41,28 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __constant__ int weights[4];
 __global__ void constant_memory_kernel(int* out) { out[threadIdx.x] = weights[0] + weights[threadIdx.x % 4]; }
 int main() {
     int values[4] = {3, 7, 11, 19}, host[32]{}, *p = nullptr;
-    check(cudaMemcpyToSymbol(weights, values, sizeof(values)));
+    CUDA_CHECK(cudaMemcpyToSymbol(weights, values, sizeof(values)));
     size_t bytes = 0;
-    check(cudaGetSymbolSize(&bytes, weights));
+    CUDA_CHECK(cudaGetSymbolSize(&bytes, weights));
     verify::require(bytes == sizeof(values));
-    check(cudaMalloc(&p, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     constant_memory_kernel<<<1, 32>>>(p);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return values[0] + values[i % 4]; });
-    check(cudaFree(p));
+    CUDA_CHECK(cudaFree(p));
 }
