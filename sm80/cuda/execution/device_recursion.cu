@@ -33,24 +33,26 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __device__ __noinline__ int sum_to(int n) { return n == 0 ? 0 : n + sum_to(n - 1); }
 
 __global__ void device_recursion_kernel(int* out) { out[threadIdx.x] = sum_to(int(threadIdx.x)); }
 int main() {
     int host[32]{}, *device = nullptr;
-    check(cudaMalloc(&device, sizeof(host)));
-    check(cudaMemset(device, 0, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
     device_recursion_kernel<<<1, 32>>>(device);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return i * (i + 1) / 2; });
-    check(cudaFree(device));
+    CUDA_CHECK(cudaFree(device));
 }

@@ -29,30 +29,37 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
+#define MBARRIER_ARRIVE_NO_STATE(addr) asm volatile("mbarrier.arrive.shared.b64 _, [%0];" ::"r"(addr) : "memory")
+#define MBARRIER_TRY_WAIT_PARITY(done, addr, phase)                        \
+    asm volatile(                                                          \
+        "{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p, [%1], %2;" \
+        " selp.u32 %0, 1, 0, p; }"                                         \
+        : "=r"(done)                                                       \
+        : "r"(addr), "r"(phase)                                            \
+        : "memory")
 
 __global__ void mbarrier_parity_kernel(int* out) {
     __shared__ __align__(8) unsigned long long barrier;
     __shared__ int shared[32];
     unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(&barrier));
-    if (threadIdx.x == 0) asm volatile("mbarrier.init.shared.b64 [%0], 32;" ::"r"(addr) : "memory");
+    if (threadIdx.x == 0) MBARRIER_INIT(addr, 32);
     __syncwarp();
     for (int phase = 0; phase < 2; ++phase) {
         shared[threadIdx.x] = 100 * phase + threadIdx.x;
-        asm volatile("mbarrier.arrive.shared.b64 _, [%0];" ::"r"(addr) : "memory");
+        MBARRIER_ARRIVE_NO_STATE(addr);
         unsigned done;
         do {
-            asm volatile(
-                "{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p, [%1], %2;"
-                " selp.u32 %0, 1, 0, p; }"
-                : "=r"(done)
-                : "r"(addr), "r"(phase)
-                : "memory");
+            MBARRIER_TRY_WAIT_PARITY(done, addr, phase);
         } while (!done);
         out[phase * 32 + threadIdx.x] = shared[threadIdx.x ^ 1];
         __syncwarp();
@@ -62,13 +69,13 @@ __global__ void mbarrier_parity_kernel(int* out) {
 int main() {
     int* device = nullptr;
     int host[64]{};
-    check(cudaMalloc(&device, sizeof(host)));
-    check(cudaMemset(device, 0, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
     mbarrier_parity_kernel<<<1, 32>>>(device);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i / 32) * 100 + ((i % 32) ^ 1); });
-    check(cudaFree(device));
+    CUDA_CHECK(cudaFree(device));
 }

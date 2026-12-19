@@ -37,22 +37,24 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void mapped_host_memory_kernel(int* p) { p[threadIdx.x] += 1; }
 int main() {
     int *host = nullptr, *device = nullptr;
-    check(cudaHostAlloc(&host, 32 * sizeof(int), cudaHostAllocMapped));
-    check(cudaHostGetDevicePointer(&device, host, 0));
+    CUDA_CHECK(cudaHostAlloc(&host, 32 * sizeof(int), cudaHostAllocMapped));
+    CUDA_CHECK(cudaHostGetDevicePointer(&device, host, 0));
     for (int i = 0; i < 32; ++i) host[i] = i;
     mapped_host_memory_kernel<<<1, 32>>>(device);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
     verify::generated(host, 32, [&](int i) { return i + 1; });
-    check(cudaFreeHost(host));
+    CUDA_CHECK(cudaFreeHost(host));
 }

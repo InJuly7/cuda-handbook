@@ -32,15 +32,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
-
 #include <cooperative_groups.h>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
 namespace cg = cooperative_groups;
 __global__ void scan_cooperative_kernel(const int* in, int* out, int* totals) {
     auto grid = cg::this_grid();
@@ -57,17 +59,17 @@ __global__ void scan_cooperative_kernel(const int* in, int* out, int* totals) {
 int main() {
     int source[101], result[101], *in = nullptr, *out = nullptr, *totals = nullptr;
     for (int i = 0; i < 101; ++i) source[i] = (i * 3) % 8 - 2;
-    check(cudaMalloc(&in, sizeof(source)));
-    check(cudaMalloc(&out, sizeof(result)));
-    check(cudaMalloc(&totals, 4 * sizeof(int)));
-    check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&in, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&out, sizeof(result)));
+    CUDA_CHECK(cudaMalloc(&totals, 4 * sizeof(int)));
+    CUDA_CHECK(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
     void* args[] = {&in, &out, &totals};
-    check(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(scan_cooperative_kernel), dim3(4), dim3(32), args, 0, nullptr));
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, out, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(scan_cooperative_kernel), dim3(4), dim3(32), args, 0, nullptr));
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, out, sizeof(result), cudaMemcpyDeviceToHost));
     int sum = 0;
     verify::generated(result, [&](int i) { return sum += source[i]; });
-    check(cudaFree(in));
-    check(cudaFree(out));
-    check(cudaFree(totals));
+    CUDA_CHECK(cudaFree(in));
+    CUDA_CHECK(cudaFree(out));
+    CUDA_CHECK(cudaFree(totals));
 }

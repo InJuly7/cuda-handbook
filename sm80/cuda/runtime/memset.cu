@@ -29,19 +29,21 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 int main() {
     unsigned* p = nullptr;
     unsigned value = 0;
-    check(cudaMalloc(&p, sizeof(value)));
-    check(cudaMemset(p, 0x12, sizeof(value)));
-    check(cudaMemcpy(&value, p, sizeof(value), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMalloc(&p, sizeof(value)));
+    CUDA_CHECK(cudaMemset(p, 0x12, sizeof(value)));
+    CUDA_CHECK(cudaMemcpy(&value, p, sizeof(value), cudaMemcpyDeviceToHost));
     verify::require(value == 0x12121212u);
-    check(cudaFree(p));
+    CUDA_CHECK(cudaFree(p));
 }

@@ -29,19 +29,32 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
-
 #include <cuda.h>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define CUDA_DRIVER_CHECK(call)                                                                                    \
+    do {                                                                                                           \
+        CUresult err = (call);                                                                                     \
+        if (err != CUDA_SUCCESS) {                                                                                 \
+            const char* name = nullptr;                                                                            \
+            cuGetErrorName(err, &name);                                                                            \
+            std::fprintf(stderr, "CUDA driver error at %s:%d: %s\n", __FILE__, __LINE__, name ? name : "unknown"); \
+            std::exit(EXIT_FAILURE);                                                                               \
+        }                                                                                                          \
+    } while (0)
+
 void make_map(CUtensorMap* map, int* base) {
     uint64_t dims[2] = {16, 4}, stride[1] = {64};
     uint32_t box[2] = {16, 4}, steps[2] = {1, 1};
-    CUresult status = cuTensorMapEncodeTiled(map,
+    CUDA_DRIVER_CHECK(cuTensorMapEncodeTiled(map,
                                              CU_TENSOR_MAP_DATA_TYPE_INT32,
                                              2,
                                              base,
@@ -52,15 +65,14 @@ void make_map(CUtensorMap* map, int* base) {
                                              CU_TENSOR_MAP_INTERLEAVE_NONE,
                                              CU_TENSOR_MAP_SWIZZLE_NONE,
                                              CU_TENSOR_MAP_L2_PROMOTION_NONE,
-                                             CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE);
-    verify::require(status == CUDA_SUCCESS);
+                                             CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE));
 }
 
 int main() {
     int* input = nullptr;
-    check(cudaMalloc(&input, 64 * sizeof(int)));
+    CUDA_CHECK(cudaMalloc(&input, 64 * sizeof(int)));
     alignas(64) CUtensorMap map{};
     make_map(&map, input);
     static_assert(sizeof(CUtensorMap) == 128);
-    check(cudaFree(input));
+    CUDA_CHECK(cudaFree(input));
 }

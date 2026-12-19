@@ -32,12 +32,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void im2col_gemm_lower_kernel(const int* input, int* columns) {
     int i = blockIdx.x * 32 + threadIdx.x;
@@ -57,16 +59,16 @@ int main() {
     int source[104], result[36], *input = nullptr, *columns = nullptr, *out = nullptr;
     for (int i = 0; i < 80; ++i) source[i] = i % 9 - 4;
     for (int i = 80; i < 104; ++i) source[i] = i % 5 - 2;
-    check(cudaMalloc(&input, sizeof(source)));
-    check(cudaMalloc(&columns, 216 * sizeof(int)));
-    check(cudaMalloc(&out, sizeof(result)));
-    check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&input, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&columns, 216 * sizeof(int)));
+    CUDA_CHECK(cudaMalloc(&out, sizeof(result)));
+    CUDA_CHECK(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     im2col_gemm_lower_kernel<<<7, 32>>>(input, columns);
-    check(cudaGetLastError());
+    CUDA_CHECK(cudaGetLastError());
     im2col_gemm_gemm_kernel<<<2, 32>>>(input, columns, out);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, out, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, out, sizeof(result), cudaMemcpyDeviceToHost));
     verify::generated(result, [&](int i) {
         int n = i / 18, m = (i / 9) % 2, y = (i / 3) % 3, x = i % 3;
         int ref = 0;
@@ -76,7 +78,7 @@ int main() {
                     ref += source[((n * 2 + c) * 4 + y + ky) * 5 + x + kx] * source[80 + (((m * 2 + c) * 2 + ky) * 3 + kx)];
         return ref;
     });
-    check(cudaFree(input));
-    check(cudaFree(columns));
-    check(cudaFree(out));
+    CUDA_CHECK(cudaFree(input));
+    CUDA_CHECK(cudaFree(columns));
+    CUDA_CHECK(cudaFree(out));
 }

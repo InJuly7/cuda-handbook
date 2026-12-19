@@ -36,12 +36,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void scatter_gather_scatter_kernel(const int* in, int* out) {
     int i = threadIdx.x;
@@ -58,23 +60,23 @@ __global__ void scatter_gather_gather_kernel(const int* in, int* out) {
 int main() {
     int source[16], a[16], b[16], *in = nullptr, *scatter_out = nullptr, *gather_out = nullptr;
     for (int i = 0; i < 16; ++i) source[i] = i % 7 - 3;
-    check(cudaMalloc(&in, sizeof(source)));
-    check(cudaMalloc(&scatter_out, sizeof(a)));
-    check(cudaMalloc(&gather_out, sizeof(b)));
-    check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
-    check(cudaMemset(scatter_out, 0, sizeof(a)));
+    CUDA_CHECK(cudaMalloc(&in, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&scatter_out, sizeof(a)));
+    CUDA_CHECK(cudaMalloc(&gather_out, sizeof(b)));
+    CUDA_CHECK(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemset(scatter_out, 0, sizeof(a)));
     scatter_gather_scatter_kernel<<<1, 32>>>(in, scatter_out);
-    check(cudaGetLastError());
+    CUDA_CHECK(cudaGetLastError());
     scatter_gather_gather_kernel<<<1, 32>>>(in, gather_out);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(a, scatter_out, sizeof(a), cudaMemcpyDeviceToHost));
-    check(cudaMemcpy(b, gather_out, sizeof(b), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(a, scatter_out, sizeof(a), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(b, gather_out, sizeof(b), cudaMemcpyDeviceToHost));
     verify::check_indices(16, [&](int i) {
         int ref = 2 * source[i] + (i > 0 ? source[i - 1] : 0) + (i < 15 ? source[i + 1] : 0);
         return a[i] == ref && b[i] == ref;
     });
-    check(cudaFree(in));
-    check(cudaFree(scatter_out));
-    check(cudaFree(gather_out));
+    CUDA_CHECK(cudaFree(in));
+    CUDA_CHECK(cudaFree(scatter_out));
+    CUDA_CHECK(cudaFree(gather_out));
 }

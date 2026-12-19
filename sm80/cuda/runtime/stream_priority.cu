@@ -34,20 +34,22 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 int main() {
     int least = 0, greatest = 0, priority = 0;
-    check(cudaDeviceGetStreamPriorityRange(&least, &greatest));
+    CUDA_CHECK(cudaDeviceGetStreamPriorityRange(&least, &greatest));
     verify::require(greatest <= least);
     cudaStream_t stream{};
-    check(cudaStreamCreateWithPriority(&stream, cudaStreamNonBlocking, greatest));
-    check(cudaStreamGetPriority(stream, &priority));
+    CUDA_CHECK(cudaStreamCreateWithPriority(&stream, cudaStreamNonBlocking, greatest));
+    CUDA_CHECK(cudaStreamGetPriority(stream, &priority));
     verify::require(priority == greatest);
-    check(cudaStreamDestroy(stream));
+    CUDA_CHECK(cudaStreamDestroy(stream));
 }

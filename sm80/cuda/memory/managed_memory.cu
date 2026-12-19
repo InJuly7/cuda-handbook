@@ -35,21 +35,23 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void managed_memory_kernel(int* values) { values[threadIdx.x] *= 2; }
 int main() {
     int* values = nullptr;
-    check(cudaMallocManaged(&values, 32 * sizeof(int)));
+    CUDA_CHECK(cudaMallocManaged(&values, 32 * sizeof(int)));
     for (int i = 0; i < 32; ++i) values[i] = i;
     managed_memory_kernel<<<1, 32>>>(values);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
     verify::generated(values, 32, [&](int i) { return 2 * i; });
-    check(cudaFree(values));
+    CUDA_CHECK(cudaFree(values));
 }

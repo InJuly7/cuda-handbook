@@ -37,18 +37,20 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 int main() {
     cudaStream_t stream{};
-    check(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
+    CUDA_CHECK(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
     unsigned flags = 0;
-    check(cudaStreamGetFlags(stream, &flags));
+    CUDA_CHECK(cudaStreamGetFlags(stream, &flags));
     verify::require(flags == cudaStreamNonBlocking);
-    check(cudaStreamDestroy(stream));
+    CUDA_CHECK(cudaStreamDestroy(stream));
 }

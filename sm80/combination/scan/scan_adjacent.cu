@@ -33,15 +33,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
-
 #include <cuda/atomic>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
 __global__ void scan_adjacent_kernel(const int* in, int* out, int* counter, int* prefix, int* flags) {
     int t = threadIdx.x;
     int tile = t == 0 ? atomicAdd(counter, 1) : 0;
@@ -68,27 +70,27 @@ int main() {
     int source[101], host[101], initial_flags[5] = {1, 0, 0, 0, 0};
     int *in = nullptr, *out = nullptr, *counter = nullptr, *prefix = nullptr, *flags = nullptr;
     for (int i = 0; i < 101; ++i) source[i] = i % 7 - 2;
-    check(cudaMalloc(&in, sizeof(source)));
-    check(cudaMalloc(&out, sizeof(host)));
-    check(cudaMalloc(&counter, sizeof(int)));
-    check(cudaMalloc(&prefix, 5 * sizeof(int)));
-    check(cudaMalloc(&flags, sizeof(initial_flags)));
-    check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(flags, initial_flags, sizeof(initial_flags), cudaMemcpyHostToDevice));
-    check(cudaMemset(counter, 0, sizeof(int)));
-    check(cudaMemset(prefix, 0, 5 * sizeof(int)));
+    CUDA_CHECK(cudaMalloc(&in, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&out, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&counter, sizeof(int)));
+    CUDA_CHECK(cudaMalloc(&prefix, 5 * sizeof(int)));
+    CUDA_CHECK(cudaMalloc(&flags, sizeof(initial_flags)));
+    CUDA_CHECK(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(flags, initial_flags, sizeof(initial_flags), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemset(counter, 0, sizeof(int)));
+    CUDA_CHECK(cudaMemset(prefix, 0, 5 * sizeof(int)));
     void* args[] = {&in, &out, &counter, &prefix, &flags};
-    check(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(scan_adjacent_kernel), dim3(4), dim3(32), args, 0, nullptr));
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(scan_adjacent_kernel), dim3(4), dim3(32), args, 0, nullptr));
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
     int sum = 0;
     verify::generated(host, [&](int i) { return sum += source[i]; });
     int final_count = 0;
-    check(cudaMemcpy(&final_count, counter, sizeof(int), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(&final_count, counter, sizeof(int), cudaMemcpyDeviceToHost));
     verify::require(final_count == 4);
-    check(cudaFree(in));
-    check(cudaFree(out));
-    check(cudaFree(counter));
-    check(cudaFree(prefix));
-    check(cudaFree(flags));
+    CUDA_CHECK(cudaFree(in));
+    CUDA_CHECK(cudaFree(out));
+    CUDA_CHECK(cudaFree(counter));
+    CUDA_CHECK(cudaFree(prefix));
+    CUDA_CHECK(cudaFree(flags));
 }

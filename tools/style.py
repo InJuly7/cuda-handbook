@@ -38,6 +38,22 @@ def formatted(path, clang_format):
     return prefix + code
 
 
+def macro_problems(source):
+    problems = []
+    definitions = re.findall(r"^\s*#\s*define\s+(\w+)\([^\n]*", source, re.MULTILINE)
+    if "CUDA_CHECK" not in definitions:
+        problems.append("missing local CUDA_CHECK macro")
+    if re.search(r"\bCUDA_DRIVER_CHECK\s*\(", source) and "CUDA_DRIVER_CHECK" not in definitions:
+        problems.append("missing local CUDA_DRIVER_CHECK macro")
+    # Remove macro definitions including their continuation lines.
+    body = re.sub(r"^\s*#\s*define\s+(?:[^\n]*\\\n)*[^\n]*", "", source, flags=re.MULTILINE)
+    if re.search(r"\b(?:asm|__asm__)\s+(?:volatile\s*)?\(", body):
+        problems.append("inline assembly outside a local macro")
+    if re.search(r"\bvoid\s+(?:check|driver_check)\s*\(", body):
+        problems.append("use the local CUDA API check macro")
+    return problems
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["check", "format"])
@@ -52,6 +68,8 @@ def main():
     problems = []
     for path in sources:
         text = path.read_text()
+        if path.suffix == ".cu":
+            problems.extend(f"{path.relative_to(ROOT)}: {problem}" for problem in macro_problems(text))
         expected = formatted(path, clang_format)
         if expected != text:
             if args.command == "format":

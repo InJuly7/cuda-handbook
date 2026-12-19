@@ -33,12 +33,23 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define LDMATRIX_X1_T(R, addr) asm volatile("ldmatrix.sync.aligned.x1.trans.m8n8.shared.b16 {%0}, [%1];" : "=r"(R) : "r"(addr) : "memory")
+#define LDMATRIX_X2_T(R0, R1, addr) \
+    asm volatile("ldmatrix.sync.aligned.x2.trans.m8n8.shared.b16 {%0,%1}, [%2];" : "=r"(R0), "=r"(R1) : "r"(addr) : "memory")
+#define LDMATRIX_X4_T(R0, R1, R2, R3, addr)                                            \
+    asm volatile("ldmatrix.sync.aligned.x4.trans.m8n8.shared.b16 {%0,%1,%2,%3}, [%4];" \
+                 : "=r"(R0), "=r"(R1), "=r"(R2), "=r"(R3)                              \
+                 : "r"(addr)                                                           \
+                 : "memory")
 
 __device__ unsigned packed(int matrix, int row, int col) { return unsigned(matrix * 1000 + row * 16 + col); }
 __global__ void ldmatrix_trans_kernel(unsigned* out) {
@@ -48,15 +59,12 @@ __global__ void ldmatrix_trans_kernel(unsigned* out) {
     __syncwarp();
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(&tile[lane / 8][lane % 8][0]));
     unsigned a, b, c, d;
-    asm volatile("ldmatrix.sync.aligned.x1.trans.m8n8.shared.b16 {%0}, [%1];" : "=r"(a) : "r"(address) : "memory");
+    LDMATRIX_X1_T(a, address);
     out[lane] = a;
-    asm volatile("ldmatrix.sync.aligned.x2.trans.m8n8.shared.b16 {%0,%1}, [%2];" : "=r"(a), "=r"(b) : "r"(address) : "memory");
+    LDMATRIX_X2_T(a, b, address);
     out[32 + lane] = a;
     out[64 + lane] = b;
-    asm volatile("ldmatrix.sync.aligned.x4.trans.m8n8.shared.b16 {%0,%1,%2,%3}, [%4];"
-                 : "=r"(a), "=r"(b), "=r"(c), "=r"(d)
-                 : "r"(address)
-                 : "memory");
+    LDMATRIX_X4_T(a, b, c, d, address);
     out[96 + lane] = a;
     out[128 + lane] = b;
     out[160 + lane] = c;
@@ -65,11 +73,11 @@ __global__ void ldmatrix_trans_kernel(unsigned* out) {
 int main() {
     unsigned* d = nullptr;
     unsigned result[7][32]{};
-    check(cudaMalloc(&d, sizeof(result)));
+    CUDA_CHECK(cudaMalloc(&d, sizeof(result)));
     ldmatrix_trans_kernel<<<1, 32>>>(d);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, d, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, d, sizeof(result), cudaMemcpyDeviceToHost));
     int matrices[] = {0, 0, 1, 0, 1, 2, 3};
     verify::check_indices(7, 32, [&](int reg, int lane) {
         int group = lane / 4, pair = (lane % 4) * 2;
@@ -77,5 +85,5 @@ int main() {
         unsigned high = matrices[reg] * 1000 + (pair + 1) * 16 + group;
         return result[reg][lane] == (low | (high << 16));
     });
-    check(cudaFree(d));
+    CUDA_CHECK(cudaFree(d));
 }

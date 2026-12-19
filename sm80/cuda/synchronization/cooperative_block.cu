@@ -32,15 +32,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
-
 #include <cooperative_groups.h>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
 namespace cg = cooperative_groups;
 __global__ void cooperative_block_kernel(int* out) {
     __shared__ int tile[32];
@@ -52,11 +54,11 @@ __global__ void cooperative_block_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *p = nullptr;
-    check(cudaMalloc(&p, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     cooperative_block_kernel<<<1, 32>>>(p);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i + 1) % 32 + 1; });
-    check(cudaFree(p));
+    CUDA_CHECK(cudaFree(p));
 }

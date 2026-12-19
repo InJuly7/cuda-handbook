@@ -31,12 +31,14 @@
 #include <cstdio>
 #include <cstdlib>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void vector_add_kernel(const int* a, const int* b, int* result, int n) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -50,17 +52,17 @@ int main() {
         a[i] = i % 13 - 5;
         b[i] = 2 * i;
     }
-    check(cudaMalloc(&da, sizeof(a)));
-    check(cudaMalloc(&db, sizeof(b)));
-    check(cudaMalloc(&out, sizeof(host)));
-    check(cudaMemcpy(da, a, sizeof(a), cudaMemcpyHostToDevice));
-    check(cudaMemcpy(db, b, sizeof(b), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&da, sizeof(a)));
+    CUDA_CHECK(cudaMalloc(&db, sizeof(b)));
+    CUDA_CHECK(cudaMalloc(&out, sizeof(host)));
+    CUDA_CHECK(cudaMemcpy(da, a, sizeof(a), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(db, b, sizeof(b), cudaMemcpyHostToDevice));
     vector_add_kernel<<<(n + 31) / 32, 32>>>(da, db, out, n);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return a[i] + b[i]; });
-    check(cudaFree(da));
-    check(cudaFree(db));
-    check(cudaFree(out));
+    CUDA_CHECK(cudaFree(da));
+    CUDA_CHECK(cudaFree(db));
+    CUDA_CHECK(cudaFree(out));
 }

@@ -35,36 +35,40 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
-
 #include <cuda.h>
-void driver_check(CUresult status) {
-    if (status != CUDA_SUCCESS) {
-        const char* name = nullptr;
-        cuGetErrorName(status, &name);
-        std::fprintf(stderr, "%s\n", name ? name : "CUDA driver error");
-        std::exit(EXIT_FAILURE);
-    }
-}
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define CUDA_DRIVER_CHECK(call)                                                                                    \
+    do {                                                                                                           \
+        CUresult err = (call);                                                                                     \
+        if (err != CUDA_SUCCESS) {                                                                                 \
+            const char* name = nullptr;                                                                            \
+            cuGetErrorName(err, &name);                                                                            \
+            std::fprintf(stderr, "CUDA driver error at %s:%d: %s\n", __FILE__, __LINE__, name ? name : "unknown"); \
+            std::exit(EXIT_FAILURE);                                                                               \
+        }                                                                                                          \
+    } while (0)
 
 int main() {
-    driver_check(cuInit(0));
-    check(cudaSetDevice(0));
+    CUDA_DRIVER_CHECK(cuInit(0));
+    CUDA_CHECK(cudaSetDevice(0));
     CUmemAllocationProp prop{};
     prop.type = CU_MEM_ALLOCATION_TYPE_PINNED;
     prop.location.type = CU_MEM_LOCATION_TYPE_DEVICE;
     prop.location.id = 0;
     size_t granularity = 0;
-    driver_check(cuMemGetAllocationGranularity(&granularity, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
+    CUDA_DRIVER_CHECK(cuMemGetAllocationGranularity(&granularity, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
     verify::require(granularity > 0);
     CUdeviceptr address = 0;
-    driver_check(cuMemAddressReserve(&address, granularity, granularity, 0, 0));
+    CUDA_DRIVER_CHECK(cuMemAddressReserve(&address, granularity, granularity, 0, 0));
     verify::require(address != 0 && address % granularity == 0);
-    driver_check(cuMemAddressFree(address, granularity));
+    CUDA_DRIVER_CHECK(cuMemAddressFree(address, granularity));
 }

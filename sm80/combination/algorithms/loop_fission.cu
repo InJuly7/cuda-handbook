@@ -35,12 +35,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void loop_fission_prepare_kernel(const float* source, float* weights) {
     int k = threadIdx.x;
@@ -56,22 +58,22 @@ __global__ void loop_fission_accumulate_kernel(const float* source, const float*
 int main() {
     float source[32], host[12], *in = nullptr, *weights = nullptr, *out = nullptr;
     for (int k = 0; k < 32; ++k) source[k] = float(k - 16) / 8;
-    check(cudaMalloc(&in, sizeof(source)));
-    check(cudaMalloc(&weights, sizeof(source)));
-    check(cudaMalloc(&out, sizeof(host)));
-    check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&in, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&weights, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&out, sizeof(host)));
+    CUDA_CHECK(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
     loop_fission_prepare_kernel<<<1, 32>>>(in, weights);
-    check(cudaGetLastError());
+    CUDA_CHECK(cudaGetLastError());
     loop_fission_accumulate_kernel<<<1, 32>>>(in, weights, out);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(12, [&](int i) {
         double ref = 0;
         for (float a : source) ref += (a * a + 1) * std::cos((i + 1) * a * 0.01);
         return std::abs(host[i] - ref) < 0.0001;
     });
-    check(cudaFree(in));
-    check(cudaFree(weights));
-    check(cudaFree(out));
+    CUDA_CHECK(cudaFree(in));
+    CUDA_CHECK(cudaFree(weights));
+    CUDA_CHECK(cudaFree(out));
 }

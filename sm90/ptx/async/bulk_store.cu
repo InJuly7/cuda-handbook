@@ -33,23 +33,31 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
+#define CP_ASYNC_BULK_S2G(dst, src, bytes) \
+    asm volatile("cp.async.bulk.global.shared::cta.bulk_group [%0], [%1], %2;" ::"l"(dst), "r"(src), "n"(bytes) : "memory")
+#define CP_ASYNC_BULK_COMMIT_GROUP() asm volatile("cp.async.bulk.commit_group;" ::: "memory")
+#define CP_ASYNC_BULK_WAIT_GROUP(n) asm volatile("cp.async.bulk.wait_group %0;" ::"n"(n) : "memory")
 
 __global__ void bulk_store_kernel(const int* input, int* output) {
     __shared__ __align__(16) int s[32];
     s[threadIdx.x] = input[threadIdx.x];
-    asm volatile("fence.proxy.async.shared::cta;" ::: "memory");
+    FENCE_PROXY_ASYNC_SHARED();
     __syncthreads();
     if (threadIdx.x == 0) {
         unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(s));
-        asm volatile("cp.async.bulk.global.shared::cta.bulk_group [%0], [%1], 128;" ::"l"(output), "r"(addr) : "memory");
-        asm volatile("cp.async.bulk.commit_group;" ::: "memory");
-        asm volatile("cp.async.bulk.wait_group 0;" ::: "memory");
+        CP_ASYNC_BULK_S2G(output, addr, 128);
+        CP_ASYNC_BULK_COMMIT_GROUP();
+        CP_ASYNC_BULK_WAIT_GROUP(0);
     }
 }
 
@@ -57,15 +65,15 @@ int main() {
     int source[32], result[32]{};
     for (int i = 0; i < 32; ++i) source[i] = i * 3 + 1;
     int *input = nullptr, *output = nullptr;
-    check(cudaMalloc(&input, sizeof(source)));
-    check(cudaMalloc(&output, sizeof(result)));
-    check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&input, sizeof(source)));
+    CUDA_CHECK(cudaMalloc(&output, sizeof(result)));
+    CUDA_CHECK(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
 
     bulk_store_kernel<<<1, 32>>>(input, output);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     verify::equal(result, source);
-    check(cudaFree(input));
-    check(cudaFree(output));
+    CUDA_CHECK(cudaFree(input));
+    CUDA_CHECK(cudaFree(output));
 }

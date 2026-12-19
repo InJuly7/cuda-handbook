@@ -31,30 +31,34 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define LD_GLOBAL_U32(value, addr) asm volatile("ld.global.u32 %0, [%1];" : "=r"(value) : "l"(addr) : "memory")
 
 __global__ void ld_global_kernel(unsigned* out) {
     unsigned value;
-    asm volatile("ld.global.u32 %0, [%1];" : "=r"(value) : "l"(out) : "memory");
+    LD_GLOBAL_U32(value, out);
     out[threadIdx.x + 1] = value;
 }
 
 int main() {
     unsigned* device = nullptr;
     unsigned host[33]{};
-    check(cudaMalloc(&device, sizeof(host)));
-    check(cudaMemset(device, 0, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
     unsigned input = 7;
-    check(cudaMemcpy(device, &input, sizeof(input), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(device, &input, sizeof(input), cudaMemcpyHostToDevice));
     ld_global_kernel<<<1, 32>>>(device);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 7u);
-    check(cudaFree(device));
+    CUDA_CHECK(cudaFree(device));
 }

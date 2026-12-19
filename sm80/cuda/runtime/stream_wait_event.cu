@@ -39,33 +39,35 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void stream_wait_event_kernel(int* p) { p[threadIdx.x] = threadIdx.x + 4; }
 int main() {
     int *p = nullptr, *host = nullptr;
     cudaStream_t producer{}, consumer{};
     cudaEvent_t ready{};
-    check(cudaMalloc(&p, 32 * sizeof(int)));
-    check(cudaMallocHost(&host, 32 * sizeof(int)));
-    check(cudaStreamCreateWithFlags(&producer, cudaStreamNonBlocking));
-    check(cudaStreamCreateWithFlags(&consumer, cudaStreamNonBlocking));
-    check(cudaEventCreateWithFlags(&ready, cudaEventDisableTiming));
+    CUDA_CHECK(cudaMalloc(&p, 32 * sizeof(int)));
+    CUDA_CHECK(cudaMallocHost(&host, 32 * sizeof(int)));
+    CUDA_CHECK(cudaStreamCreateWithFlags(&producer, cudaStreamNonBlocking));
+    CUDA_CHECK(cudaStreamCreateWithFlags(&consumer, cudaStreamNonBlocking));
+    CUDA_CHECK(cudaEventCreateWithFlags(&ready, cudaEventDisableTiming));
     stream_wait_event_kernel<<<1, 32, 0, producer>>>(p);
-    check(cudaGetLastError());
-    check(cudaEventRecord(ready, producer));
-    check(cudaStreamWaitEvent(consumer, ready, 0));
-    check(cudaMemcpyAsync(host, p, 32 * sizeof(int), cudaMemcpyDeviceToHost, consumer));
-    check(cudaStreamSynchronize(consumer));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaEventRecord(ready, producer));
+    CUDA_CHECK(cudaStreamWaitEvent(consumer, ready, 0));
+    CUDA_CHECK(cudaMemcpyAsync(host, p, 32 * sizeof(int), cudaMemcpyDeviceToHost, consumer));
+    CUDA_CHECK(cudaStreamSynchronize(consumer));
     verify::generated(host, 32, [&](int i) { return i + 4; });
-    check(cudaEventDestroy(ready));
-    check(cudaStreamDestroy(producer));
-    check(cudaStreamDestroy(consumer));
-    check(cudaFreeHost(host));
-    check(cudaFree(p));
+    CUDA_CHECK(cudaEventDestroy(ready));
+    CUDA_CHECK(cudaStreamDestroy(producer));
+    CUDA_CHECK(cudaStreamDestroy(consumer));
+    CUDA_CHECK(cudaFreeHost(host));
+    CUDA_CHECK(cudaFree(p));
 }

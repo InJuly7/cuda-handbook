@@ -32,34 +32,39 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define HMMA16816(RD0, RD1, RA0, RA1, RA2, RA3, RB0, RB1, RC0, RC1) \
+    asm volatile(                                                   \
+        "mma.sync.aligned.m16n8k16.row.col.f16.f16.f16.f16 "        \
+        "{%0,%1}, {%2,%3,%4,%5}, {%6,%7}, {%8,%9};"                 \
+        : "=r"(RD0), "=r"(RD1)                                      \
+        : "r"(RA0), "r"(RA1), "r"(RA2), "r"(RA3), "r"(RB0), "r"(RB1), "r"(RC0), "r"(RC1))
 
 __global__ void mma_sync_f16_kernel(int* out) {
     unsigned a = 0x3c003c00u, b = 0x40004000u, c = 0x3c003c00u;
     unsigned d0, d1;
-    asm volatile(
-        "mma.sync.aligned.m16n8k16.row.col.f16.f16.f16.f16 "
-        "{%0,%1}, {%2,%2,%2,%2}, {%3,%3}, {%4,%4};"
-        : "=r"(d0), "=r"(d1)
-        : "r"(a), "r"(b), "r"(c));
+    HMMA16816(d0, d1, a, a, a, a, b, b, c, c);
     out[threadIdx.x] = d0 == 0x50205020u && d1 == 0x50205020u;
 }
 
 int main() {
     int* device = nullptr;
     int host[32]{};
-    check(cudaMalloc(&device, sizeof(host)));
-    check(cudaMemset(device, 0, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
     mma_sync_f16_kernel<<<1, 32>>>(device);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 1);
-    check(cudaFree(device));
+    CUDA_CHECK(cudaFree(device));
 }

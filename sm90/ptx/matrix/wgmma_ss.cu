@@ -41,15 +41,31 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
-
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
-
 #include <cuda_fp16.h>
+
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
+
+#define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
+#define WGMMA_FENCE_ACCUMULATORS(C0, C1, C2, C3) asm volatile("" : "+f"(C0), "+f"(C1), "+f"(C2), "+f"(C3))
+#define WGMMA_FENCE() asm volatile("wgmma.fence.sync.aligned;" ::: "memory")
+#define WGMMA_M64N8K16_F32_SS(C0, C1, C2, C3, desc_a, desc_b) \
+    asm volatile(                                             \
+        "{ .reg .pred p; setp.ne.u32 p, 1, 0;"                \
+        " wgmma.mma_async.sync.aligned.m64n8k16.f32.f16.f16"  \
+        " {%0,%1,%2,%3}, %4, %5, p, 1, 1, 0, 0; }"            \
+        : "+f"(C0), "+f"(C1), "+f"(C2), "+f"(C3)              \
+        : "l"(desc_a), "l"(desc_b)                            \
+        : "memory")
+#define WGMMA_COMMIT_GROUP() asm volatile("wgmma.commit_group.sync.aligned;" ::: "memory")
+#define WGMMA_WAIT_GROUP(n) asm volatile("wgmma.wait_group.sync.aligned %0;" ::"n"(n) : "memory")
+
 __device__ unsigned long long descriptor(const void* p) {
     unsigned long long address = __cvta_generic_to_shared(p);
     return (address >> 4) | (8ull << 16) | (16ull << 32);
@@ -58,34 +74,28 @@ __global__ void wgmma_ss_kernel(int* out) {
     __shared__ __align__(128) __half sa[64 * 16], sb[8 * 16];
     for (int i = threadIdx.x; i < 64 * 16; i += 128) sa[i] = __float2half(1);
     for (int i = threadIdx.x; i < 8 * 16; i += 128) sb[i] = __float2half(2);
-    asm volatile("fence.proxy.async.shared::cta;" ::: "memory");
+    FENCE_PROXY_ASYNC_SHARED();
     __syncthreads();
     float c0 = 1, c1 = 1, c2 = 1, c3 = 1;
     unsigned long long db = descriptor(sb);
-    asm volatile("" : "+f"(c0), "+f"(c1), "+f"(c2), "+f"(c3));
-    asm volatile("wgmma.fence.sync.aligned;" ::: "memory");
+    WGMMA_FENCE_ACCUMULATORS(c0, c1, c2, c3);
+    WGMMA_FENCE();
 
     unsigned long long da = descriptor(sa);
-    asm volatile(
-        "{ .reg .pred p; setp.ne.u32 p, 1, 0;"
-        " wgmma.mma_async.sync.aligned.m64n8k16.f32.f16.f16"
-        " {%0,%1,%2,%3}, %4, %5, p, 1, 1, 0, 0; }"
-        : "+f"(c0), "+f"(c1), "+f"(c2), "+f"(c3)
-        : "l"(da), "l"(db)
-        : "memory");
+    WGMMA_M64N8K16_F32_SS(c0, c1, c2, c3, da, db);
 
-    asm volatile("wgmma.commit_group.sync.aligned;" ::: "memory");
-    asm volatile("wgmma.wait_group.sync.aligned 0;" ::: "memory");
-    asm volatile("" : "+f"(c0), "+f"(c1), "+f"(c2), "+f"(c3));
+    WGMMA_COMMIT_GROUP();
+    WGMMA_WAIT_GROUP(0);
+    WGMMA_FENCE_ACCUMULATORS(c0, c1, c2, c3);
     out[threadIdx.x] = c0 == 33 && c1 == 33 && c2 == 33 && c3 == 33;
 }
 int main() {
     int *device = nullptr, host[128]{};
-    check(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     wgmma_ss_kernel<<<1, 128>>>(device);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 1);
-    check(cudaFree(device));
+    CUDA_CHECK(cudaFree(device));
 }

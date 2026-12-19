@@ -32,12 +32,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __constant__ float tile[8];
 __global__ void constant_chunking_kernel(float* out, int count) {
@@ -49,18 +51,18 @@ __global__ void constant_chunking_kernel(float* out, int count) {
 int main() {
     float source[19], result[32], *out = nullptr;
     for (int i = 0; i < 19; ++i) source[i] = float(i % 5 - 2);
-    check(cudaMalloc(&out, sizeof(result)));
-    check(cudaMemset(out, 0, sizeof(result)));
+    CUDA_CHECK(cudaMalloc(&out, sizeof(result)));
+    CUDA_CHECK(cudaMemset(out, 0, sizeof(result)));
     for (int base = 0; base < 19; base += 8) {
         int count = (19 - base < 8) ? 19 - base : 8;
-        check(cudaMemcpyToSymbol(tile, source + base, count * sizeof(float)));
+        CUDA_CHECK(cudaMemcpyToSymbol(tile, source + base, count * sizeof(float)));
         constant_chunking_kernel<<<1, 32>>>(out, count);
-        check(cudaGetLastError());
-        check(cudaDeviceSynchronize());
+        CUDA_CHECK(cudaGetLastError());
+        CUDA_CHECK(cudaDeviceSynchronize());
     }
-    check(cudaMemcpy(result, out, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaMemcpy(result, out, sizeof(result), cudaMemcpyDeviceToHost));
     float sum = 0;
     for (float x : source) sum += x;
     verify::generated(result, [&](int i) { return sum * (i + 1); });
-    check(cudaFree(out));
+    CUDA_CHECK(cudaFree(out));
 }

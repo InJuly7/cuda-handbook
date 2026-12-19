@@ -31,12 +31,14 @@
 #include <cstdlib>
 #include <cstdint>
 
-void check(cudaError_t status) {
-    if (status != cudaSuccess) {
-        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
-        std::exit(EXIT_FAILURE);
-    }
-}
+#define CUDA_CHECK(call)                                                                                    \
+    do {                                                                                                    \
+        cudaError_t err = (call);                                                                           \
+        if (err != cudaSuccess) {                                                                           \
+            std::fprintf(stderr, "CUDA error at %s:%d: %s\n", __FILE__, __LINE__, cudaGetErrorString(err)); \
+            std::exit(EXIT_FAILURE);                                                                        \
+        }                                                                                                   \
+    } while (0)
 
 __global__ void vector_load_kernel(const float4* input, float4* output) {
     int i = threadIdx.x;
@@ -46,14 +48,14 @@ __global__ void vector_load_kernel(const float4* input, float4* output) {
 int main() {
     float4 host[32], result[32], *a = nullptr, *b = nullptr;
     for (int i = 0; i < 32; ++i) host[i] = make_float4(i, i + 1, i + 2, i + 3);
-    check(cudaMalloc(&a, sizeof(host)));
-    check(cudaMalloc(&b, sizeof(host)));
-    check(cudaMemcpy(a, host, sizeof(host), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMalloc(&a, sizeof(host)));
+    CUDA_CHECK(cudaMalloc(&b, sizeof(host)));
+    CUDA_CHECK(cudaMemcpy(a, host, sizeof(host), cudaMemcpyHostToDevice));
     vector_load_kernel<<<1, 32>>>(a, b);
-    check(cudaGetLastError());
-    check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result, b, sizeof(result), cudaMemcpyDeviceToHost));
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaDeviceSynchronize());
+    CUDA_CHECK(cudaMemcpy(result, b, sizeof(result), cudaMemcpyDeviceToHost));
     verify::check_indices(32, [&](int i) { return result[i].x == i + 1 && result[i].y == i + 2 && result[i].z == i + 3 && result[i].w == i + 4; });
-    check(cudaFree(a));
-    check(cudaFree(b));
+    CUDA_CHECK(cudaFree(a));
+    CUDA_CHECK(cudaFree(b));
 }
