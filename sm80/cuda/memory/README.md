@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / memory
 
-已学习 0 / 11
+已学习 0 / 23
 
 - [ ] [Shared memory](shared_memory.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.shared_memory -->
   - Each block has its own shared array; each lane reads its initialized element.
@@ -35,3 +35,39 @@
 - [ ] [Restrict-qualified pointers](restrict_pointer.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.restrict_pointer -->
   - Independent input and output allocations meet the no-alias contract; kernel results agree with an ordinary reference.
   - 先修 [memcpy](../runtime/memcpy.cu)
+- [ ] [Automatic thread-private variables](thread_private.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.thread_private -->
+  - Local scalar and array values are private to each thread; the experiment does not require a specific physical placement.
+  - 先修 [thread_index](../execution/thread_index.cu)
+- [ ] [Device global symbol](device_symbol.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.device_symbol -->
+  - A device-scope symbol is shared across kernel launches and can be updated and read through the symbol copy APIs.
+  - 先修 [atomic_add](atomic_add.cu), [memcpy](../runtime/memcpy.cu)
+- [ ] [Constant memory](constant_memory.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.constant_memory -->
+  - A host symbol copy initializes a read-only device constant array; lanes may read the same or different positions.
+  - 先修 [device_symbol](device_symbol.cu)
+- [ ] [Mapped host memory](mapped_host_memory.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.mapped_host_memory -->
+  - A mapped pinned allocation is accessible through a device pointer; host reads after synchronization.
+  - 先修 [pinned_host_alloc](../runtime/pinned_host_alloc.cu), [device_synchronize](../runtime/device_synchronize.cu)
+- [ ] [Managed memory](managed_memory.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.managed_memory -->
+  - CPU and GPU access the same allocation with one pointer; device synchronization is required before CPU consumes the output.
+  - 先修 [unified_addressing](../runtime/unified_addressing.cu), [device_synchronize](../runtime/device_synchronize.cu)
+- [ ] [Managed global symbol](managed_symbol.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.managed_symbol -->
+  - A __managed__ variable can be named on host and device, with synchronization before the host reads device writes.
+  - 先修 [managed_memory](managed_memory.cu), [device_symbol](device_symbol.cu)
+- [ ] [Reserve GPU virtual address space](vmm_reserve.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_reserve -->
+  - Virtual address reservation alone creates an address range, without attaching a physical allocation. Release the range with cuMemAddressFree.
+  - 先修 [unified_addressing](../runtime/unified_addressing.cu)
+- [ ] [Create physical allocation handle](vmm_physical.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_physical -->
+  - cuMemCreate reserves physical device memory as a shareable handle. cuMemRelease frees the handle reference.
+  - 先修 [vmm_reserve](vmm_reserve.cu)
+- [ ] [Map physical memory into a virtual range](vmm_mapping.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_mapping -->
+  - Map a physical handle into reserved virtual memory, grant read-write access, use it in a kernel, then unmap and release all resources.
+  - 先修 [vmm_reserve](vmm_reserve.cu), [vmm_physical](vmm_physical.cu)
+- [ ] [Device heap allocation](device_malloc.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.device_malloc -->
+  - Device malloc/free allocate and release per-thread storage; each lane preserves its own initialized values.
+  - 先修 [thread_private](thread_private.cu), [function_qualifiers](../execution/function_qualifiers.cu)
+- [ ] [Double precision atomic sum](atomic_add_double.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_add_double -->
+  - SM80 supports atomic addition for double; exact small integer increments have deterministic final sum.
+  - 先修 [atomic_add](atomic_add.cu), [double_precision](../numeric/double_precision.cu)
+- [ ] [Generic device address space](generic_pointer.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.generic_pointer -->
+  - The same device function consumes either global or shared pointers; address-space predicates identify the originating memory.
+  - 先修 [shared_memory](shared_memory.cu), [device_recursion](../execution/device_recursion.cu)

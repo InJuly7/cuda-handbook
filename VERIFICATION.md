@@ -42,3 +42,25 @@ python3 tools/run.py --stage blackwell --nvcc /path/to/nvcc
 python3 tools/h20.py --stage sm80
 python3 tools/h20.py --stage sm90
 ```
+
+## PMPP 第四版扩展 (2026-12-20)
+
+提供的完整 PDF 共 555 个物理页，已逐页提取文字及渲染 OCR。封面是唯一两种文本提取均为空的页，已视觉核实。101 个连续页段完整覆盖全部页码，映射 133 个 SM80 实验。101 个字面 API/符号候选中 70 个关联课程，31 个为外部接口、排除项或 OCR 噪声，未留未映射候选。
+
+新增 108 个独立 SM80 实验（43 个 CUDA 原语/接口实验、65 个组合实验）。最长 107 行，首次学习状态均为未学习。
+
+| 阶段 | 当前总数 | 精确目标编译 | GPU 实跑 |
+| --- | ---: | ---: | --- |
+| Ampere | 187 | 187/187 | H20 重编译 sm_90 后 187/187 |
+| Hopper | 16 | 16/16 | H20 16/16 |
+| Blackwell | 7 | 7/7 | 待对应 GPU |
+
+新增 108 个 demo 均经 NVCC 13.0.88 以 sm_80 编译，并经 song-ncu 容器的 NVCC 12.8.93 在 H20（sm_90）实跑通过。逐项核对验证报告中的源码 SHA-256。P2P 查询在单卡 H20 上运行，实际跨 GPU 传输没有验证。MPI/cuDNN 依赖和已移除接口没有作为本次新增课程。
+
+本地证据：
+
+- codex-output/pmpp/page_coverage.json - 555 个逐页记录、字面候选和覆盖关系。
+- codex-output/pmpp/compile-verified.json - 新增实验精确目标编译证据。
+- codex-output/pmpp/h20-verified.json - 新增实验 H20 实跑证据。
+
+使用 tools/pmpp.py 验证 PMPP 页码映射，tools/learning.py index 自动生成 PMPP.md。原始 PDF 与 OCR 仅保存于本地。

@@ -1,0 +1,54 @@
+/* demo-meta
+{
+  "id": "sm80.cuda.memory.managed_symbol",
+  "title": "Managed global symbol",
+  "stage": "sm80",
+  "kind": "cuda",
+  "topic": "memory",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [
+    "__managed__"
+  ],
+  "variants": [],
+  "knowledge_points": [
+    "A __managed__ variable can be named on host and device, with synchronization before the host reads device writes."
+  ],
+  "prerequisites": [
+    "sm80.cuda.memory.managed_memory",
+    "sm80.cuda.memory.device_symbol"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+  ],
+  "pmpp_pdf_pages": [
+    508,
+    509
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+
+void check(cudaError_t status) {
+    if (status != cudaSuccess) {
+        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+__managed__ int value;
+__global__ void demo() {
+    atomicAdd(&value, 1);
+}
+int main() {
+    value = 3;
+    demo<<<1, 32>>>();
+    check(cudaGetLastError());
+    check(cudaDeviceSynchronize());
+    assert(value == 35);
+}

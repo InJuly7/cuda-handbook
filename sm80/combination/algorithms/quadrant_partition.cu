@@ -1,0 +1,101 @@
+/* demo-meta
+{
+  "id": "sm80.combination.algorithms.quadrant_partition",
+  "title": "Four-way spatial partition",
+  "stage": "sm80",
+  "kind": "combination",
+  "topic": "algorithms",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [],
+  "variants": [],
+  "knowledge_points": [
+    "A block counts points in four quadrants, scans counts into offsets, then atomically scatters points into disjoint contiguous child ranges."
+  ],
+  "prerequisites": [
+    "sm80.combination.histogram.histogram_private",
+    "sm80.combination.scan.scan_exclusive",
+    "sm80.cuda.numeric.float2_vector",
+    "sm80.combination.algorithms.scatter_gather"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+  ],
+  "pmpp_pdf_pages": [
+    491,
+    495,
+    501,
+    502
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+
+void check(cudaError_t status) {
+    if (status != cudaSuccess) {
+        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+__device__ int quadrant(float2 p) {
+    return (p.x >= 0 ? 1 : 0) + (p.y >= 0 ? 2 : 0);
+}
+__global__ void demo(const float2* in, float2* out, int* boundaries) {
+    __shared__ int count[4], cursor[4];
+    int t = threadIdx.x;
+    if (t < 4)
+        count[t] = 0;
+    __syncthreads();
+    if (t < 19)
+        atomicAdd(count + quadrant(in[t]), 1);
+    __syncthreads();
+    if (t == 0) {
+        int sum = 0;
+        for (int q = 0; q < 4; ++q) {
+            boundaries[q] = sum;
+            cursor[q] = sum;
+            sum += count[q];
+        }
+        boundaries[4] = sum;
+    }
+    __syncthreads();
+    if (t < 19)
+        out[atomicAdd(cursor + quadrant(in[t]), 1)] = in[t];
+}
+int main() {
+    float2 input[19], host[19], *a = nullptr, *b = nullptr;
+    int offsets[5], *bounds = nullptr;
+    for (int i = 0; i < 19; ++i)
+        input[i] = make_float2(float(i - 9), float((i * 7) % 19 - 9));
+    check(cudaMalloc(&a, sizeof(input)));
+    check(cudaMalloc(&b, sizeof(host)));
+    check(cudaMalloc(&bounds, sizeof(offsets)));
+    check(cudaMemcpy(a, input, sizeof(input), cudaMemcpyHostToDevice));
+    demo<<<1, 32>>>(a, b, bounds);
+    check(cudaGetLastError());
+    check(cudaDeviceSynchronize());
+    check(cudaMemcpy(host, b, sizeof(host), cudaMemcpyDeviceToHost));
+    check(cudaMemcpy(offsets, bounds, sizeof(offsets), cudaMemcpyDeviceToHost));
+    assert(offsets[0] == 0 && offsets[4] == 19);
+    bool seen[19]{};
+    for (int q = 0; q < 4; ++q) {
+        for (int j = offsets[q]; j < offsets[q + 1]; ++j) {
+            int id = int(host[j].x) + 9;
+            assert(id >= 0 && id < 19 && !seen[id]);
+            seen[id] = true;
+            assert(host[j].y == input[id].y);
+            assert((host[j].x >= 0 ? 1 : 0) + (host[j].y >= 0 ? 2 : 0) == q);
+        }
+    }
+    for (bool value : seen)
+        assert(value);
+    check(cudaFree(a));
+    check(cudaFree(b));
+    check(cudaFree(bounds));
+}

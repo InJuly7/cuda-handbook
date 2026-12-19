@@ -1,6 +1,6 @@
 # CUDA Handbook
 
-通过独立 CUDA C++ 和 inline PTX 小实验，学习 LeetCUDA 中使用的 GPU 原语和必要先修。
+通过独立 CUDA C++ 和 inline PTX 小实验，学习 LeetCUDA 和 PMPP 第四版中的 GPU 原语、并行模式和必要先修。
 
 ## 学习目录
 
@@ -8,16 +8,19 @@
 - [Hopper / SM90](sm90/README.md) - Cluster、TMA、mbarrier、WGMMA.
 - [Blackwell](blackwell/README.md) - SM100a Tensor Memory 和 SM120a block-scaled MMA.
 
-当前共 102 个实验（SM80 79、SM90 16、Blackwell 7），包含 CUDA C++、inline PTX 和少量组合实验。
+当前共 210 个实验（SM80 187、SM90 16、Blackwell 7），包含 CUDA C++、inline PTX 和组合实验。
+
+- [PMPP 第四版学习目录](PMPP.md) 按完整 555 页的章节与页段链接到对应实验。
 
 从 [完整学习顺序](LEARNING_ORDER.md) 开始，用 [学习进度](LEARNING.md) 记录已学。每个 demo 只依赖 CUDA Toolkit 和标准库，最多 200 行。顶部元信息包含知识点、先修 ID、精确编译目标和官方文档。
 
-学习顺序按先修展开，架构分组表示进入课程的阶段。SM80 基础也包括早期架构已有的能力。SM90a、SM100a、SM120a 为不同的架构专属目标。
+学习顺序按先修展开，架构分组表示进入课程的阶段。SM80 基础包括早期引入、并仍受 SM80 与当前工具链支持的能力。SM90a、SM100a、SM120a 为不同的架构专属目标。
 
 ## 使用
 
 ```sh
 python3 tools/scan.py /home/song/program/LeetCUDA
+python3 tools/pmpp.py
 python3 tools/learning.py find cp.async
 python3 tools/learning.py index
 python3 tools/learning.py check
@@ -36,7 +39,7 @@ nvcc -std=c++17 -gencode arch=compute_80,code=sm_80 -UNDEBUG sm80/cuda/execution
 
 ## 验证
 
-编译和实跑分别记录。H20 的 SM90 运行结果不能证明真实 SM80 或 Blackwell 硬件行为。Blackwell 当前仅编译验证。工具默认使用本地 CUDA Toolkit，可通过 --nvcc 指定路径，产物和结果位于 codex-output/。架构专属目标使用显式 -gencode。详见 [验证记录](VERIFICATION.md)。
+编译和实跑分别记录。H20 的 SM90 运行结果不能证明真实 SM80 或 Blackwell 硬件行为。Blackwell 当前仅编译验证。工具默认使用本地 CUDA Toolkit，可通过 --nvcc 指定路径，产物和结果位于 codex-output/。架构专属目标使用显式 -gencode。动态并行、extended lambda、Driver API 实验由工具按元数据添加 -rdc=true、--extended-lambda 与 -lcuda。详见 [验证记录](VERIFICATION.md)。
 
 ## 学习记录
 
@@ -45,6 +48,8 @@ nvcc -std=c++17 -gencode arch=compute_80,code=sm_80 -UNDEBUG sm80/cuda/execution
 ## 知识来源
 
 `tools/scan.py` 扫描 LeetCUDA 的 Git 跟踪源码，生成 CUDA 接口、PTX 指令和课程 ID 的对应记录。结果是源码候选清单，宏、模板与库封装还需人工核实。Hopper 专题与 Blackwell FP4 案例补充了间接调用的原语。
+
+PMPP 逐页文字扫描和整页 OCR 后生成本地覆盖记录，原书和 OCR 文本仅保存在忽略的 codex-output/。公开的 pmpp_curriculum.json 记录 PDF 物理页段与独立实验的关系。已有 OCR 文本时，可用 tools/pmpp_scan.py 生成页级记录；如需要重新 OCR，使用 --render-ocr（依赖 Poppler 与 Tesseract）。第三方通信库和已废弃接口不进入 SM80 原语课程。
 
 ## 参考
 

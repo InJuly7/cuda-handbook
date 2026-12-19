@@ -1,0 +1,66 @@
+/* demo-meta
+{
+  "id": "sm80.cuda.memory.generic_pointer",
+  "title": "Generic device address space",
+  "stage": "sm80",
+  "kind": "cuda",
+  "topic": "memory",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [
+    "__isShared",
+    "__isGlobal"
+  ],
+  "variants": [],
+  "knowledge_points": [
+    "The same device function consumes either global or shared pointers; address-space predicates identify the originating memory."
+  ],
+  "prerequisites": [
+    "sm80.cuda.memory.shared_memory",
+    "sm80.cuda.execution.device_recursion"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+  ],
+  "pmpp_pdf_pages": [
+    515,
+    516
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+
+void check(cudaError_t status) {
+    if (status != cudaSuccess) {
+        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+__device__ __noinline__ int read_value(const int* p) {
+    return *p;
+}
+__global__ void demo(int* out) {
+    __shared__ int tile[32];
+    int t = threadIdx.x;
+    tile[t] = t + 1;
+    out[t] = t + 2;
+    int a = read_value(tile + t), b = read_value(out + t);
+    out[t] = __isShared(tile + t) && __isGlobal(out + t) && a == t + 1 && b == t + 2;
+}
+int main() {
+    int host[32]{}, *p = nullptr;
+    check(cudaMalloc(&p, sizeof(host)));
+    demo<<<1, 32>>>(p);
+    check(cudaGetLastError());
+    check(cudaDeviceSynchronize());
+    check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
+    for (int x : host)
+        assert(x == 1);
+    check(cudaFree(p));
+}

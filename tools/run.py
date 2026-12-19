@@ -34,6 +34,10 @@ def compile_lesson(item, args, nvcc):
         nvcc, "-std=c++17", f"-gencode=arch=compute_{target[3:]},code={target}", "-UNDEBUG", "-O2",
         str(ROOT / item["path"]), "-o", str(binary),
     ]
+    if item.get("rdc"):
+        compile_args.append("-rdc=true")
+    if item.get("extended_lambda"):
+        compile_args.append("--extended-lambda")
     if item.get("driver_api"):
         compile_args.append("-lcuda")
     record = {"id": key, "target": target, "source_sha256": hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest(),

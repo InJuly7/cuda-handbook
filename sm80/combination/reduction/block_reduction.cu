@@ -1,0 +1,74 @@
+/* demo-meta
+{
+  "id": "sm80.combination.reduction.block_reduction",
+  "title": "Shared-memory reduction tree",
+  "stage": "sm80",
+  "kind": "combination",
+  "topic": "reduction",
+  "target": "sm_80",
+  "learned": false,
+  "primitives": [],
+  "variants": [],
+  "knowledge_points": [
+    "A balanced tree reduces 64 inputs with adjacent-lane active groups and shared synchronization between levels."
+  ],
+  "prerequisites": [
+    "sm80.cuda.synchronization.syncthreads",
+    "sm80.cuda.memory.thread_private"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+  ],
+  "pmpp_pdf_pages": [
+    230,
+    243
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+
+void check(cudaError_t status) {
+    if (status != cudaSuccess) {
+        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+__global__ void demo(const int* in, int* out) {
+    __shared__ int s[32];
+    int t = threadIdx.x;
+    s[t] = in[t] + in[t + 32];
+    __syncthreads();
+    for (int stride = 16; stride > 0; stride /= 2) {
+        if (t < stride)
+            s[t] += s[t + stride];
+        __syncthreads();
+    }
+    if (t == 0)
+        out[0] = s[0];
+}
+int main() {
+    int source[64]{}, result[1]{};
+    int *input = nullptr, *output = nullptr;
+    for (int i = 0; i < 64; ++i)
+        source[i] = i % 9 - 4;
+    check(cudaMalloc(&input, sizeof(source)));
+    check(cudaMalloc(&output, sizeof(result)));
+    check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
+    check(cudaMemset(output, 0, sizeof(result)));
+    demo<<<1, 32>>>(input, output);
+    check(cudaGetLastError());
+    check(cudaDeviceSynchronize());
+    check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
+    int ref = 0;
+    for (int x : source)
+        ref += x;
+    assert(result[0] == ref);
+    check(cudaFree(input));
+    check(cudaFree(output));
+}

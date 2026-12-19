@@ -81,6 +81,114 @@
 - [ ] [Host/device/kernel function qualifiers](sm80/cuda/execution/function_qualifiers.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.function_qualifiers -->
 - [ ] [Restrict-qualified pointers](sm80/cuda/memory/restrict_pointer.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.restrict_pointer -->
 - [ ] [Split CTA named barrier](sm80/ptx/synchronization/bar_arrive.cu) · `sm_80`  <!-- lesson: sm80.ptx.synchronization.bar_arrive -->
+- [ ] [Multidimensional launches](sm80/cuda/execution/dim3.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.dim3 -->
+- [ ] [Bounds checked launch](sm80/combination/execution/predicated_tail.cu) · `sm_80`  <!-- lesson: sm80.combination.execution.predicated_tail -->
+- [ ] [Vector addition over a partial final block](sm80/combination/execution/vector_add.cu) · `sm_80`  <!-- lesson: sm80.combination.execution.vector_add -->
+- [ ] [Automatic thread-private variables](sm80/cuda/memory/thread_private.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.thread_private -->
+- [ ] [Device global symbol](sm80/cuda/memory/device_symbol.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.device_symbol -->
+- [ ] [Constant memory](sm80/cuda/memory/constant_memory.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.constant_memory -->
+- [ ] [Page-locked host allocation](sm80/cuda/runtime/pinned_host_alloc.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.pinned_host_alloc -->
+- [ ] [Mapped host memory](sm80/cuda/memory/mapped_host_memory.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.mapped_host_memory -->
+- [ ] [Unified virtual addresses](sm80/cuda/runtime/unified_addressing.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.unified_addressing -->
+- [ ] [Managed memory](sm80/cuda/memory/managed_memory.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.managed_memory -->
+- [ ] [Managed global symbol](sm80/cuda/memory/managed_symbol.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.managed_symbol -->
+- [ ] [Peer-access capability](sm80/cuda/runtime/peer_access_query.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.peer_access_query -->
+- [ ] [Non-blocking stream](sm80/cuda/runtime/stream_flags.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_flags -->
+- [ ] [Cross-stream event dependency](sm80/cuda/runtime/stream_wait_event.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
+- [ ] [Stream priorities](sm80/cuda/runtime/stream_priority.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_priority -->
+- [ ] [Cooperative thread block](sm80/cuda/synchronization/cooperative_block.cu) · `sm_80`  <!-- lesson: sm80.cuda.synchronization.cooperative_block -->
+- [ ] [Cooperative tile partition](sm80/cuda/warp/tiled_partition.cu) · `sm_80`  <!-- lesson: sm80.cuda.warp.tiled_partition -->
+- [ ] [Cooperative grid synchronization](sm80/cuda/synchronization/cooperative_grid.cu) · `sm_80`  <!-- lesson: sm80.cuda.synchronization.cooperative_grid -->
+- [ ] [Device-side kernel launch](sm80/cuda/execution/device_launch.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_launch -->
+- [ ] [CDP2 tail launch](sm80/cuda/execution/device_tail_launch.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_tail_launch -->
+- [ ] [Device launch pool limit](sm80/cuda/runtime/pending_launch_limit.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
+- [ ] [__sinf](sm80/cuda/numeric/sinf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.sinf -->
+- [ ] [__cosf](sm80/cuda/numeric/cosf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.cosf -->
+- [ ] [rsqrtf](sm80/cuda/numeric/rsqrtf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.rsqrtf -->
+- [ ] [sqrtf](sm80/cuda/numeric/sqrtf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.sqrtf -->
+- [ ] [Explicit addition rounding](sm80/cuda/numeric/rounding_modes.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.rounding_modes -->
+- [ ] [Floating-point special values](sm80/cuda/numeric/ieee_special.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.ieee_special -->
+- [ ] [Population count](sm80/cuda/numeric/popc.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.popc -->
+- [ ] [Count leading zero bits](sm80/cuda/numeric/clz.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.clz -->
+- [ ] [Grid-stride loop](sm80/combination/execution/grid_stride.cu) · `sm_80`  <!-- lesson: sm80.combination.execution.grid_stride -->
+- [ ] [Independent pixel conversion](sm80/combination/image/grayscale.cu) · `sm_80`  <!-- lesson: sm80.combination.image.grayscale -->
+- [ ] [Neighborhood average with boundary checks](sm80/combination/image/image_blur.cu) · `sm_80`  <!-- lesson: sm80.combination.image.image_blur -->
+- [ ] [One thread per matrix output](sm80/combination/matrix/matmul_naive.cu) · `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_naive -->
+- [ ] [Shared-memory tiled matrix multiplication](sm80/combination/matrix/matmul_tiled.cu) · `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_tiled -->
+- [ ] [Thread-coarsened matrix multiplication](sm80/combination/matrix/matmul_coarsened.cu) · `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_coarsened -->
+- [ ] [Coalesced tiled transpose](sm80/combination/memory/transpose_tiled.cu) · `sm_80`  <!-- lesson: sm80.combination.memory.transpose_tiled -->
+- [ ] [Linearization of multidimensional lanes](sm80/combination/execution/warp_linearization.cu) · `sm_80`  <!-- lesson: sm80.combination.execution.warp_linearization -->
+- [ ] [Divergent and converged warp branches](sm80/combination/warp/warp_divergence.cu) · `sm_80`  <!-- lesson: sm80.combination.warp.warp_divergence -->
+- [ ] [Direct convolution with zero padding](sm80/combination/image/convolution_direct.cu) · `sm_80`  <!-- lesson: sm80.combination.image.convolution_direct -->
+- [ ] [convolution constant](sm80/combination/image/convolution_constant.cu) · `sm_80`  <!-- lesson: sm80.combination.image.convolution_constant -->
+- [ ] [convolution halo](sm80/combination/image/convolution_halo.cu) · `sm_80`  <!-- lesson: sm80.combination.image.convolution_halo -->
+- [ ] [convolution cached halo](sm80/combination/image/convolution_cached_halo.cu) · `sm_80`  <!-- lesson: sm80.combination.image.convolution_cached_halo -->
+- [ ] [Seven-point 3D stencil](sm80/combination/stencil/stencil_3d.cu) · `sm_80`  <!-- lesson: sm80.combination.stencil.stencil_3d -->
+- [ ] [Shared-memory stencil plane](sm80/combination/stencil/stencil_shared_plane.cu) · `sm_80`  <!-- lesson: sm80.combination.stencil.stencil_shared_plane -->
+- [ ] [Rolling stencil register tile](sm80/combination/stencil/stencil_register_rolling.cu) · `sm_80`  <!-- lesson: sm80.combination.stencil.stencil_register_rolling -->
+- [ ] [histogram global](sm80/combination/histogram/histogram_global.cu) · `sm_80`  <!-- lesson: sm80.combination.histogram.histogram_global -->
+- [ ] [histogram private](sm80/combination/histogram/histogram_private.cu) · `sm_80`  <!-- lesson: sm80.combination.histogram.histogram_private -->
+- [ ] [histogram aggregate](sm80/combination/histogram/histogram_aggregate.cu) · `sm_80`  <!-- lesson: sm80.combination.histogram.histogram_aggregate -->
+- [ ] [Shared-memory reduction tree](sm80/combination/reduction/block_reduction.cu) · `sm_80`  <!-- lesson: sm80.combination.reduction.block_reduction -->
+- [ ] [Hierarchical coarsened reduction](sm80/combination/reduction/coarsened_reduction.cu) · `sm_80`  <!-- lesson: sm80.combination.reduction.coarsened_reduction -->
+- [ ] [Kogge-Stone inclusive scan](sm80/combination/scan/kogge_stone.cu) · `sm_80`  <!-- lesson: sm80.combination.scan.kogge_stone -->
+- [ ] [Brent-Kung work-efficient inclusive scan](sm80/combination/scan/brent_kung.cu) · `sm_80`  <!-- lesson: sm80.combination.scan.brent_kung -->
+- [ ] [Inclusive to exclusive prefix scan](sm80/combination/scan/scan_exclusive.cu) · `sm_80`  <!-- lesson: sm80.combination.scan.scan_exclusive -->
+- [ ] [Three-phase coarsened scan](sm80/combination/scan/scan_coarsened.cu) · `sm_80`  <!-- lesson: sm80.combination.scan.scan_coarsened -->
+- [ ] [Multi-block hierarchical prefix scan](sm80/combination/scan/scan_hierarchical.cu) · `sm_80`  <!-- lesson: sm80.combination.scan.scan_hierarchical -->
+- [ ] [Single-launch cooperative scan](sm80/combination/scan/scan_cooperative.cu) · `sm_80`  <!-- lesson: sm80.combination.scan.scan_cooperative -->
+- [ ] [Stable parallel merge using co-rank](sm80/combination/sorting/merge_corank.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.merge_corank -->
+- [ ] [Tiled shared-memory merge](sm80/combination/sorting/merge_tiled.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.merge_tiled -->
+- [ ] [Circular shared-memory merge buffers](sm80/combination/sorting/merge_ring_buffer.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.merge_ring_buffer -->
+- [ ] [Stable radix bit partition](sm80/combination/sorting/radix_partition.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.radix_partition -->
+- [ ] [Stable two-bit radix sort](sm80/combination/sorting/radix_sort.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.radix_sort -->
+- [ ] [Parallel bottom-up merge sort](sm80/combination/sorting/merge_sort.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.merge_sort -->
+- [ ] [COO sparse matrix-vector multiply](sm80/combination/sparse/spmv_coo.cu) · `sm_80`  <!-- lesson: sm80.combination.sparse.spmv_coo -->
+- [ ] [CSR sparse matrix-vector multiply](sm80/combination/sparse/spmv_csr.cu) · `sm_80`  <!-- lesson: sm80.combination.sparse.spmv_csr -->
+- [ ] [ELL sparse matrix-vector multiply](sm80/combination/sparse/spmv_ell.cu) · `sm_80`  <!-- lesson: sm80.combination.sparse.spmv_ell -->
+- [ ] [Hybrid ELL-COO sparse multiply](sm80/combination/sparse/spmv_hybrid.cu) · `sm_80`  <!-- lesson: sm80.combination.sparse.spmv_hybrid -->
+- [ ] [Jagged diagonal sparse multiply](sm80/combination/sparse/spmv_jds.cu) · `sm_80`  <!-- lesson: sm80.combination.sparse.spmv_jds -->
+- [ ] [BFS vertex push](sm80/combination/graph/bfs_vertex_push.cu) · `sm_80`  <!-- lesson: sm80.combination.graph.bfs_vertex_push -->
+- [ ] [BFS vertex pull](sm80/combination/graph/bfs_vertex_pull.cu) · `sm_80`  <!-- lesson: sm80.combination.graph.bfs_vertex_pull -->
+- [ ] [BFS edge](sm80/combination/graph/bfs_edge.cu) · `sm_80`  <!-- lesson: sm80.combination.graph.bfs_edge -->
+- [ ] [BFS frontier compaction](sm80/combination/graph/bfs_frontier.cu) · `sm_80`  <!-- lesson: sm80.combination.graph.bfs_frontier -->
+- [ ] [BFS shared frontier privatization](sm80/combination/graph/bfs_private_frontier.cu) · `sm_80`  <!-- lesson: sm80.combination.graph.bfs_private_frontier -->
+- [ ] [Batched multichannel convolution](sm80/combination/image/cnn_forward.cu) · `sm_80`  <!-- lesson: sm80.combination.image.cnn_forward -->
+- [ ] [Convolution lowering to GEMM](sm80/combination/matrix/im2col_gemm.cu) · `sm_80`  <!-- lesson: sm80.combination.matrix.im2col_gemm -->
+- [ ] [Pooling and activation](sm80/combination/image/pooling_activation.cu) · `sm_80`  <!-- lesson: sm80.combination.image.pooling_activation -->
+- [ ] [Convolution input and filter gradients](sm80/combination/image/convolution_gradients.cu) · `sm_80`  <!-- lesson: sm80.combination.image.convolution_gradients -->
+- [ ] [Hoist reusable work across kernels](sm80/combination/algorithms/loop_fission.cu) · `sm_80`  <!-- lesson: sm80.combination.algorithms.loop_fission -->
+- [ ] [Chunked constant-memory staging](sm80/combination/memory/constant_chunking.cu) · `sm_80`  <!-- lesson: sm80.combination.memory.constant_chunking -->
+- [ ] [Two-component CUDA vector](sm80/cuda/numeric/float2_vector.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.float2_vector -->
+- [ ] [Array of structures and structure of arrays](sm80/combination/memory/aos_soa.cu) · `sm_80`  <!-- lesson: sm80.combination.memory.aos_soa -->
+- [ ] [Scatter versus gather](sm80/combination/algorithms/scatter_gather.cu) · `sm_80`  <!-- lesson: sm80.combination.algorithms.scatter_gather -->
+- [ ] [Cutoff neighborhood binning](sm80/combination/algorithms/cutoff_binning.cu) · `sm_80`  <!-- lesson: sm80.combination.algorithms.cutoff_binning -->
+- [ ] [Double-buffered CUDA streams](sm80/combination/async/stream_pipeline.cu) · `sm_80`  <!-- lesson: sm80.combination.async.stream_pipeline -->
+- [ ] [Recursive device work decomposition](sm80/combination/execution/recursive_device_launch.cu) · `sm_80`  <!-- lesson: sm80.combination.execution.recursive_device_launch -->
+- [ ] [Independent device child streams](sm80/cuda/execution/device_fire_forget.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_fire_forget -->
+- [ ] [Warp predicate compaction](sm80/combination/warp/warp_compaction.cu) · `sm_80`  <!-- lesson: sm80.combination.warp.warp_compaction -->
+- [ ] [Reserve GPU virtual address space](sm80/cuda/memory/vmm_reserve.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_reserve -->
+- [ ] [Create physical allocation handle](sm80/cuda/memory/vmm_physical.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_physical -->
+- [ ] [Map physical memory into a virtual range](sm80/cuda/memory/vmm_mapping.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_mapping -->
+- [ ] [Recursive device function](sm80/cuda/execution/device_recursion.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_recursion -->
+- [ ] [Device heap allocation](sm80/cuda/memory/device_malloc.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.device_malloc -->
+- [ ] [Device printf](sm80/cuda/execution/device_printf.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_printf -->
+- [ ] [CUDA extended lambda](sm80/cuda/execution/extended_lambda.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.extended_lambda -->
+- [ ] [Double precision and FP32 spacing](sm80/cuda/numeric/double_precision.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.double_precision -->
+- [ ] [Double precision atomic sum](sm80/cuda/memory/atomic_add_double.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_add_double -->
+- [ ] [Fused versus separately rounded operations](sm80/combination/numeric/fma_rounding.cu) · `sm_80`  <!-- lesson: sm80.combination.numeric.fma_rounding -->
+- [ ] [Floating-point addition order](sm80/combination/numeric/fp_order.cu) · `sm_80`  <!-- lesson: sm80.combination.numeric.fp_order -->
+- [ ] [Adjacent-block single-pass scan](sm80/combination/scan/scan_adjacent.cu) · `sm_80`  <!-- lesson: sm80.combination.scan.scan_adjacent -->
+- [ ] [Circular merge with retained inputs](sm80/combination/sorting/merge_ring_refill.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.merge_ring_refill -->
+- [ ] [Two records per lane in radix sort](sm80/combination/sorting/radix_coarsened.cu) · `sm_80`  <!-- lesson: sm80.combination.sorting.radix_coarsened -->
+- [ ] [Device-created named stream](sm80/cuda/execution/device_named_stream.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_named_stream -->
+- [ ] [Generic device address space](sm80/cuda/memory/generic_pointer.cu) · `sm_80`  <!-- lesson: sm80.cuda.memory.generic_pointer -->
+- [ ] [Device C++ allocation and lifetime](sm80/cuda/execution/device_new_delete.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_new_delete -->
+- [ ] [Device virtual dispatch](sm80/cuda/execution/device_virtual.cu) · `sm_80`  <!-- lesson: sm80.cuda.execution.device_virtual -->
+- [ ] [Shared Gaussian elimination with partial pivoting](sm80/combination/numeric/gaussian_pivot.cu) · `sm_80`  <!-- lesson: sm80.combination.numeric.gaussian_pivot -->
+- [ ] [Four-way spatial partition](sm80/combination/algorithms/quadrant_partition.cu) · `sm_80`  <!-- lesson: sm80.combination.algorithms.quadrant_partition -->
+- [ ] [Adaptive child grid sizes](sm80/combination/execution/adaptive_child_grid.cu) · `sm_80`  <!-- lesson: sm80.combination.execution.adaptive_child_grid -->
+- [ ] [Shared-memory occupancy limits](sm80/cuda/runtime/occupancy_shared.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
 
 ## Hopper / SM90
 
