@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -43,18 +43,15 @@ void check(cudaError_t status) {
 }
 #include <cmath>
 
-__global__ void demo(float* out) {
-    out[threadIdx.x] = __cosf(0.5f);
-}
+__global__ void cosf_kernel(float* out) { out[threadIdx.x] = __cosf(0.5f); }
 int main() {
     float host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    cosf_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(std::abs(host[i] - std::cos(0.5f)) < 1e-6f);
+    verify::all_near(host, std::cos(0.5f), 1e-6f);
     check(cudaFree(device));
 }

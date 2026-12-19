@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -35,21 +35,21 @@ void check(cudaError_t status) {
         std::exit(EXIT_FAILURE);
     }
 }
-__global__ void demo(const int* __restrict__ input,int* __restrict__ output) {
-    int i=threadIdx.x;
-    output[i]=input[i]+1;
+__global__ void restrict_pointer_kernel(const int* __restrict__ input, int* __restrict__ output) {
+    int i = threadIdx.x;
+    output[i] = input[i] + 1;
 }
 int main() {
-    int src[32], dst[32]{}, *a=nullptr,*b=nullptr;
-    for(int i=0;i<32;++i) src[i]=i;
-    check(cudaMalloc(&a,sizeof(src)));
-    check(cudaMalloc(&b,sizeof(dst)));
-    check(cudaMemcpy(a,src,sizeof(src),cudaMemcpyHostToDevice));
-    demo<<<1,32>>>(a,b);
+    int src[32], dst[32]{}, *a = nullptr, *b = nullptr;
+    for (int i = 0; i < 32; ++i) src[i] = i;
+    check(cudaMalloc(&a, sizeof(src)));
+    check(cudaMalloc(&b, sizeof(dst)));
+    check(cudaMemcpy(a, src, sizeof(src), cudaMemcpyHostToDevice));
+    restrict_pointer_kernel<<<1, 32>>>(a, b);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(dst,b,sizeof(dst),cudaMemcpyDeviceToHost));
-    for(int i=0;i<32;++i) assert(dst[i]==src[i]+1);
+    check(cudaMemcpy(dst, b, sizeof(dst), cudaMemcpyDeviceToHost));
+    verify::generated(dst, [&](int i) { return src[i] + 1; });
     check(cudaFree(a));
     check(cudaFree(b));
 }

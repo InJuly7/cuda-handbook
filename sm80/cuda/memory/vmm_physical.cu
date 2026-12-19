@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -66,6 +66,6 @@ int main() {
     driver_check(cuMemCreate(&handle, granularity, &prop, 0));
     CUmemAllocationProp actual{};
     driver_check(cuMemGetAllocationPropertiesFromHandle(&actual, handle));
-    assert(actual.location.type == CU_MEM_LOCATION_TYPE_DEVICE && actual.location.id == 0);
+    verify::require(actual.location.type == CU_MEM_LOCATION_TYPE_DEVICE && actual.location.id == 0);
     driver_check(cuMemRelease(handle));
 }

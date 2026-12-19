@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,13 +39,12 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void stencil_register_rolling_kernel(const int* in, int* out) {
     __shared__ int plane[30];
     int t = threadIdx.x, x = t % 6, y = t / 6;
     int previous = 0, current = (t < 30) ? in[t] : 0, next = (t < 30) ? in[t + 30] : 0;
     for (int z = 0; z < 5; ++z) {
-        if (t < 30)
-            plane[t] = current;
+        if (t < 30) plane[t] = current;
         __syncthreads();
         if (t < 30) {
             int value = current;
@@ -62,26 +61,22 @@ __global__ void demo(const int* in, int* out) {
 int main() {
     int source[150]{}, result[150]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 150; ++i)
-        source[i] = (i * 7) % 19;
+    for (int i = 0; i < 150; ++i) source[i] = (i * 7) % 19;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    stencil_register_rolling_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    for (int z = 0; z < 5; ++z)
-        for (int y = 0; y < 5; ++y)
-            for (int x = 0; x < 6; ++x) {
-                int i = z * 30 + y * 6 + x;
-                int ref = source[i];
-                if (x > 0 && x < 5 && y > 0 && y < 4 && z > 0 && z < 4)
-                    ref = 2 * source[i] + source[i - 1] + source[i + 1] + source[i - 6] + source[i + 6] +
-                          source[i - 30] + source[i + 30];
-                assert(result[i] == ref);
-            }
+    verify::generated(result, [&](int i) {
+        int x = i % 6, y = (i / 6) % 5, z = i / 30;
+        int ref = source[i];
+        if (x > 0 && x < 5 && y > 0 && y < 4 && z > 0 && z < 4)
+            ref = 2 * source[i] + source[i - 1] + source[i + 1] + source[i - 6] + source[i + 6] + source[i - 30] + source[i + 30];
+        return ref;
+    });
     check(cudaFree(input));
     check(cudaFree(output));
 }

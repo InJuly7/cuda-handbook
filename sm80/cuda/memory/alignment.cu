@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -36,10 +36,12 @@ void check(cudaError_t status) {
     }
 }
 
-struct __align__(16) Vec { float x,y,z,w; };
-static_assert(sizeof(Vec)==16);
-static_assert(alignof(Vec)==16);
+struct __align__(16) Vec {
+    float x, y, z, w;
+};
+static_assert(sizeof(Vec) == 16);
+static_assert(alignof(Vec) == 16);
 int main() {
-    Vec v{1,2,3,4};
-    assert(v.x+v.y+v.z+v.w==10);
+    Vec v{1, 2, 3, 4};
+    verify::require(v.x + v.y + v.z + v.w == 10);
 }

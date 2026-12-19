@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,16 +39,14 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void expand(const int* offsets, const int* edges, int* levels, const int* frontier, int count, int* next,
-                       int* next_count, int depth) {
+__global__ void
+bfs_frontier_kernel(const int* offsets, const int* edges, int* levels, const int* frontier, int count, int* next, int* next_count, int depth) {
     int i = blockIdx.x * 32 + threadIdx.x;
-    if (i >= count)
-        return;
+    if (i >= count) return;
     int u = frontier[i];
     for (int e = offsets[u]; e < offsets[u + 1]; ++e) {
         int v = edges[e];
-        if (atomicCAS(levels + v, -1, depth + 1) == -1)
-            next[atomicAdd(next_count, 1)] = v;
+        if (atomicCAS(levels + v, -1, depth + 1) == -1) next[atomicAdd(next_count, 1)] = v;
     }
 }
 
@@ -69,19 +67,18 @@ int main() {
     check(cudaMemcpy(frontier, &root, sizeof(root), cudaMemcpyHostToDevice));
     for (int depth = 0; count > 0; ++depth) {
         check(cudaMemset(counter, 0, sizeof(int)));
-        expand<<<1, 32>>>(off, edge, levels, frontier, count, next, counter, depth);
+        bfs_frontier_kernel<<<1, 32>>>(off, edge, levels, frontier, count, next, counter, depth);
         check(cudaGetLastError());
         check(cudaDeviceSynchronize());
         check(cudaMemcpy(&count, counter, sizeof(count), cudaMemcpyDeviceToHost));
-        assert(count <= 8);
+        verify::require(count <= 8);
         int* swap = frontier;
         frontier = next;
         next = swap;
     }
     check(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
     const int expected[8] = {0, 1, 1, 2, 2, 2, 3, -1};
-    for (int i = 0; i < 8; ++i)
-        assert(host[i] == expected[i]);
+    verify::equal(host, expected);
     check(cudaFree(off));
     check(cudaFree(edge));
     check(cudaFree(levels));

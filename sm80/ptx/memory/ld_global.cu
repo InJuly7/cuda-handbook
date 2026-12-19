@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,8 +38,7 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(unsigned* out) {
+__global__ void ld_global_kernel(unsigned* out) {
     unsigned value;
     asm volatile("ld.global.u32 %0, [%1];" : "=r"(value) : "l"(out) : "memory");
     out[threadIdx.x + 1] = value;
@@ -52,12 +51,10 @@ int main() {
     check(cudaMemset(device, 0, sizeof(host)));
     unsigned input = 7;
     check(cudaMemcpy(device, &input, sizeof(input), cudaMemcpyHostToDevice));
-    demo<<<1, 32>>>(device);
+    ld_global_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 33; ++i) {
-        assert(host[i] == (i == 0 ? 7u : 7u));
-    }
+    verify::all_equal(host, 7u);
     check(cudaFree(device));
 }

@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -44,14 +44,13 @@ int main() {
     int count = 0, original = 0;
     check(cudaGetDeviceCount(&count));
     check(cudaGetDevice(&original));
-    assert(count > 0 && original >= 0 && original < count);
+    verify::require(count > 0 && original >= 0 && original < count);
     for (int i = 0; i < count; ++i) {
         for (int j = 0; j < count; ++j) {
-            if (i == j)
-                continue;
+            if (i == j) continue;
             int supported = -1;
             check(cudaDeviceCanAccessPeer(&supported, i, j));
-            assert(supported == 0 || supported == 1);
+            verify::require(supported == 0 || supported == 1);
         }
     }
 }

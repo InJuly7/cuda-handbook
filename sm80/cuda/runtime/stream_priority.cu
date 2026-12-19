@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -44,10 +44,10 @@ void check(cudaError_t status) {
 int main() {
     int least = 0, greatest = 0, priority = 0;
     check(cudaDeviceGetStreamPriorityRange(&least, &greatest));
-    assert(greatest <= least);
+    verify::require(greatest <= least);
     cudaStream_t stream{};
     check(cudaStreamCreateWithPriority(&stream, cudaStreamNonBlocking, greatest));
     check(cudaStreamGetPriority(stream, &priority));
-    assert(priority == greatest);
+    verify::require(priority == greatest);
     check(cudaStreamDestroy(stream));
 }

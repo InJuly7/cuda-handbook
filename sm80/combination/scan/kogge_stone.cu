@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,15 +38,14 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void kogge_stone_kernel(const int* in, int* out) {
     __shared__ int buffers[2][32];
     int t = threadIdx.x, current = 0;
     buffers[current][t] = in[t];
     __syncthreads();
     for (int stride = 1; stride < 32; stride *= 2) {
         int sum = buffers[current][t];
-        if (t >= stride)
-            sum += buffers[current][t - stride];
+        if (t >= stride) sum += buffers[current][t - stride];
         buffers[current ^ 1][t] = sum;
         __syncthreads();
         current ^= 1;
@@ -56,21 +55,17 @@ __global__ void demo(const int* in, int* out) {
 int main() {
     int source[32]{}, result[32]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 32; ++i)
-        source[i] = i % 7 - 2;
+    for (int i = 0; i < 32; ++i) source[i] = i % 7 - 2;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    kogge_stone_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     int ref = 0;
-    for (int i = 0; i < 32; ++i) {
-        ref += source[i];
-        assert(result[i] == ref);
-    }
+    verify::generated(result, [&](int i) { return ref += source[i]; });
     check(cudaFree(input));
     check(cudaFree(output));
 }

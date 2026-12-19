@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,18 +42,14 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* values) {
-    values[threadIdx.x] *= 2;
-}
+__global__ void managed_memory_kernel(int* values) { values[threadIdx.x] *= 2; }
 int main() {
     int* values = nullptr;
     check(cudaMallocManaged(&values, 32 * sizeof(int)));
-    for (int i = 0; i < 32; ++i)
-        values[i] = i;
-    demo<<<1, 32>>>(values);
+    for (int i = 0; i < 32; ++i) values[i] = i;
+    managed_memory_kernel<<<1, 32>>>(values);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    for (int i = 0; i < 32; ++i)
-        assert(values[i] == 2 * i);
+    verify::generated(values, 32, [&](int i) { return 2 * i; });
     check(cudaFree(values));
 }

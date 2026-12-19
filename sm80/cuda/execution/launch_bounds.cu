@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -36,9 +36,9 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ __launch_bounds__(32) void demo(int* out) { out[threadIdx.x]=threadIdx.x; }
+__global__ __launch_bounds__(32) void launch_bounds_kernel(int* out) { out[threadIdx.x] = threadIdx.x; }
 int main() {
     cudaFuncAttributes attr{};
-    check(cudaFuncGetAttributes(&attr,demo));
-    assert(attr.maxThreadsPerBlock==32);
+    check(cudaFuncGetAttributes(&attr, launch_bounds_kernel));
+    verify::require(attr.maxThreadsPerBlock == 32);
 }

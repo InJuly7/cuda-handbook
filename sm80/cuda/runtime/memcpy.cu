@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,11 +40,11 @@ void check(cudaError_t status) {
 }
 
 int main() {
-int source[4] = {3, 5, 7, 9}, result[4]{};
-int* p = nullptr;
-check(cudaMalloc(&p, sizeof(source)));
-check(cudaMemcpy(p, source, sizeof(source), cudaMemcpyHostToDevice));
-check(cudaMemcpy(result, p, sizeof(result), cudaMemcpyDeviceToHost));
-for (int i = 0; i < 4; ++i) assert(result[i] == source[i]);
-check(cudaFree(p));
+    int source[4] = {3, 5, 7, 9}, result[4]{};
+    int* p = nullptr;
+    check(cudaMalloc(&p, sizeof(source)));
+    check(cudaMemcpy(p, source, sizeof(source), cudaMemcpyHostToDevice));
+    check(cudaMemcpy(result, p, sizeof(result), cudaMemcpyDeviceToHost));
+    verify::equal(result, source);
+    check(cudaFree(p));
 }

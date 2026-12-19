@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,18 +40,15 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
-    out[threadIdx.x] = __clz(1u << threadIdx.x);
-}
+__global__ void clz_kernel(int* out) { out[threadIdx.x] = __clz(1u << threadIdx.x); }
 int main() {
     int host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    clz_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == 31 - i);
+    verify::generated(host, [&](int i) { return 31 - i; });
     check(cudaFree(device));
 }

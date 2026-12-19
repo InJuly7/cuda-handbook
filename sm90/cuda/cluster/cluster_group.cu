@@ -16,7 +16,7 @@
   ],
   "variants": [],
   "knowledge_points": [
-    "Cluster group reports rank and enables access to another block’s shared memory."
+    "Cluster group reports rank and enables access to another block's shared memory."
   ],
   "prerequisites": [
     "sm80.cuda.synchronization.syncthreads",
@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -43,7 +43,7 @@ void check(cudaError_t status) {
 
 #include <cooperative_groups.h>
 namespace cg = cooperative_groups;
-__global__ void __cluster_dims__(2,1,1) demo(int* out) {
+__global__ void __cluster_dims__(2, 1, 1) cluster_group_kernel(int* out) {
     __shared__ int shared[32];
     auto cluster = cg::this_cluster();
     unsigned rank = cluster.block_rank();
@@ -56,11 +56,11 @@ __global__ void __cluster_dims__(2,1,1) demo(int* out) {
 int main() {
     int* device = nullptr;
     int host[64]{};
-    check(cudaMalloc(&device,sizeof(host)));
-    demo<<<2,32>>>(device);
+    check(cudaMalloc(&device, sizeof(host)));
+    cluster_group_kernel<<<2, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host,device,sizeof(host),cudaMemcpyDeviceToHost));
-    for(int i=0;i<64;++i) assert(host[i]==((i/32)^1)*100+i%32);
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::generated(host, [&](int i) { return ((i / 32) ^ 1) * 100 + i % 32; });
     check(cudaFree(device));
 }

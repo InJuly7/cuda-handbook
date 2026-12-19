@@ -1,6 +1,6 @@
 # Hopper / SM90
 
-Cluster、异步事务、TMA、WGMMA 与 Hopper 专属能力。
+Cluster, 异步事务, TMA, WGMMA 与 Hopper 专属能力.
 
 已学习 0 / 16
 

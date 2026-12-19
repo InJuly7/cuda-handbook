@@ -3,7 +3,7 @@
     {
       "id": "sm80",
       "title": "Ampere / SM80",
-      "description": "SM80 支持的基础 CUDA C++ 与 PTX 原语，包括前代已引入的能力。",
+      "description": "SM80 支持的基础 CUDA C++ 与 PTX 原语, 包括前代已引入的能力.",
       "targets": [
         "sm_80"
       ]
@@ -11,7 +11,7 @@
     {
       "id": "sm90",
       "title": "Hopper / SM90",
-      "description": "Cluster、异步事务、TMA、WGMMA 与 Hopper 专属能力。",
+      "description": "Cluster, 异步事务, TMA, WGMMA 与 Hopper 专属能力.",
       "targets": [
         "sm_90",
         "sm_90a"
@@ -20,7 +20,7 @@
     {
       "id": "blackwell",
       "title": "Blackwell",
-      "description": "数据中心 SM100 与消费级 SM120 的新增指令，按精确目标区分。",
+      "description": "数据中心 SM100 与消费级 SM120 的新增指令, 按精确目标区分.",
       "targets": [
         "sm_100a",
         "sm_120a"

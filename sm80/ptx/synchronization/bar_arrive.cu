@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -36,23 +36,23 @@ void check(cudaError_t status) {
         std::exit(EXIT_FAILURE);
     }
 }
-__global__ void demo(int* out) {
+__global__ void bar_arrive_kernel(int* out) {
     __shared__ int s[32];
-    if(threadIdx.x<32) {
-        s[threadIdx.x]=threadIdx.x+1;
+    if (threadIdx.x < 32) {
+        s[threadIdx.x] = threadIdx.x + 1;
         asm volatile("bar.arrive 1, 64;" ::: "memory");
     } else {
         asm volatile("bar.sync 1, 64;" ::: "memory");
-        out[threadIdx.x-32]=s[threadIdx.x-32];
+        out[threadIdx.x - 32] = s[threadIdx.x - 32];
     }
 }
 int main() {
-    int host[32]{}, *device=nullptr;
-    check(cudaMalloc(&device,sizeof(host)));
-    demo<<<1,64>>>(device);
+    int host[32]{}, *device = nullptr;
+    check(cudaMalloc(&device, sizeof(host)));
+    bar_arrive_kernel<<<1, 64>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host,device,sizeof(host),cudaMemcpyDeviceToHost));
-    for(int i=0;i<32;++i) assert(host[i]==i+1);
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::generated(host, [&](int i) { return i + 1; });
     check(cudaFree(device));
 }

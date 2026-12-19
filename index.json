@@ -401,7 +401,7 @@
     ],
     "variants": [],
     "knowledge_points": [
-      "All block threads reach the barrier before reading other threads’ shared-memory writes."
+      "All block threads reach the barrier before reading other threads' shared-memory writes."
     ],
     "prerequisites": [
       "sm80.cuda.memory.shared_memory"
@@ -5039,7 +5039,7 @@
     ],
     "variants": [],
     "knowledge_points": [
-      "Cluster group reports rank and enables access to another block’s shared memory."
+      "Cluster group reports rank and enables access to another block's shared memory."
     ],
     "prerequisites": [
       "sm80.cuda.synchronization.syncthreads",

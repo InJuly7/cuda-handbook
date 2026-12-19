@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,7 +41,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
+__global__ void dim3_kernel(int* out) {
     unsigned local = threadIdx.x + blockDim.x * (threadIdx.y + blockDim.y * threadIdx.z);
     unsigned block = blockIdx.x + gridDim.x * (blockIdx.y + gridDim.y * blockIdx.z);
     out[block * 32 + local] = int(block * 32 + local + 1);
@@ -50,11 +50,10 @@ int main() {
     int host[256]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<dim3(2, 2, 2), dim3(4, 4, 2)>>>(device);
+    dim3_kernel<<<dim3(2, 2, 2), dim3(4, 4, 2)>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 256; ++i)
-        assert(host[i] == i + 1);
+    verify::generated(host, [&](int i) { return i + 1; });
     check(cudaFree(device));
 }

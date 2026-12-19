@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,13 +39,14 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(int* out) {
+__global__ void mma_sync_f16_kernel(int* out) {
     unsigned a = 0x3c003c00u, b = 0x40004000u, c = 0x3c003c00u;
     unsigned d0, d1;
-    asm volatile("mma.sync.aligned.m16n8k16.row.col.f16.f16.f16.f16 "
-                 "{%0,%1}, {%2,%2,%2,%2}, {%3,%3}, {%4,%4};"
-                 : "=r"(d0), "=r"(d1) : "r"(a), "r"(b), "r"(c));
+    asm volatile(
+        "mma.sync.aligned.m16n8k16.row.col.f16.f16.f16.f16 "
+        "{%0,%1}, {%2,%2,%2,%2}, {%3,%3}, {%4,%4};"
+        : "=r"(d0), "=r"(d1)
+        : "r"(a), "r"(b), "r"(c));
     out[threadIdx.x] = d0 == 0x50205020u && d1 == 0x50205020u;
 }
 
@@ -55,12 +56,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    mma_sync_f16_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == 1);
-    }
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

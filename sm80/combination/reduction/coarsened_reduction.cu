@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,38 +40,33 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void coarsened_reduction_kernel(const int* in, int* out) {
     __shared__ int s[32];
     int t = threadIdx.x, partial = 0;
-    for (int i = blockIdx.x * 32 + t; i < 257; i += gridDim.x * 32)
-        partial += in[i];
+    for (int i = blockIdx.x * 32 + t; i < 257; i += gridDim.x * 32) partial += in[i];
     s[t] = partial;
     __syncthreads();
     for (int stride = 16; stride > 0; stride /= 2) {
-        if (t < stride)
-            s[t] += s[t + stride];
+        if (t < stride) s[t] += s[t + stride];
         __syncthreads();
     }
-    if (t == 0)
-        atomicAdd(out, s[0]);
+    if (t == 0) atomicAdd(out, s[0]);
 }
 int main() {
     int source[257]{}, result[1]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 257; ++i)
-        source[i] = i % 17 - 3;
+    for (int i = 0; i < 257; ++i) source[i] = i % 17 - 3;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<3, 32>>>(input, output);
+    coarsened_reduction_kernel<<<3, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     int ref = 0;
-    for (int x : source)
-        ref += x;
-    assert(result[0] == ref);
+    for (int x : source) ref += x;
+    verify::require(result[0] == ref);
     check(cudaFree(input));
     check(cudaFree(output));
 }

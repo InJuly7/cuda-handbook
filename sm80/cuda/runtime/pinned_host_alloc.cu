@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -49,16 +49,13 @@ int main() {
     check(cudaMalloc(&device, 32 * sizeof(int)));
     cudaStream_t stream{};
     check(cudaStreamCreate(&stream));
-    for (int i = 0; i < 32; ++i)
-        host[i] = i + 1;
+    for (int i = 0; i < 32; ++i) host[i] = i + 1;
     check(cudaMemcpyAsync(device, host, 32 * sizeof(int), cudaMemcpyHostToDevice, stream));
     check(cudaStreamSynchronize(stream));
-    for (int i = 0; i < 32; ++i)
-        host[i] = 0;
+    for (int i = 0; i < 32; ++i) host[i] = 0;
     check(cudaMemcpyAsync(host, device, 32 * sizeof(int), cudaMemcpyDeviceToHost, stream));
     check(cudaStreamSynchronize(stream));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == i + 1);
+    verify::generated(host, 32, [&](int i) { return i + 1; });
     check(cudaStreamDestroy(stream));
     check(cudaFree(device));
     check(cudaFreeHost(host));

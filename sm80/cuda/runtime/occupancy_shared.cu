@@ -32,7 +32,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -44,7 +44,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
+__global__ void occupancy_shared_kernel(int* out) {
     extern __shared__ int work[];
     work[threadIdx.x] = threadIdx.x;
     __syncthreads();
@@ -52,16 +52,15 @@ __global__ void demo(int* out) {
 }
 int main() {
     int base = 0, more = 0;
-    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&base, demo, 32, 32 * sizeof(int)));
-    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&more, demo, 32, 16 * 1024));
-    assert(base >= more && more > 0);
+    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&base, occupancy_shared_kernel, 32, 32 * sizeof(int)));
+    check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&more, occupancy_shared_kernel, 32, 16 * 1024));
+    verify::require(base >= more && more > 0);
     int host[32]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
-    demo<<<1, 32, 16 * 1024>>>(p);
+    occupancy_shared_kernel<<<1, 32, 16 * 1024>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == (i ^ 1));
+    verify::generated(host, [&](int i) { return (i ^ 1); });
     check(cudaFree(p));
 }

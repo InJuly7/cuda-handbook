@@ -23,6 +23,7 @@ def source_archive():
     paths = [ROOT / x["path"] for x in lessons]
     paths.extend((ROOT / "tools").glob("*.py"))
     paths.append(ROOT / "curriculum.json")
+    paths.extend((ROOT / "include").glob("*.hpp"))
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as archive:
         for path in paths:

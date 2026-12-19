@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,15 +39,14 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(int* out) {
-__shared__ unsigned base;
-unsigned addr=static_cast<unsigned>(__cvta_generic_to_shared(&base));
-asm volatile("tcgen05.alloc.cta_group::1.sync.aligned.shared::cta.b32 [%0], 32;" :: "r"(addr) : "memory");
-__syncwarp();
-out[threadIdx.x]=(base & 31u)==0;
-asm volatile("tcgen05.relinquish_alloc_permit.cta_group::1.sync.aligned;" ::: "memory");
-asm volatile("tcgen05.dealloc.cta_group::1.sync.aligned.b32 %0, 32;" :: "r"(base) : "memory");
+__global__ void tmem_alloc_kernel(int* out) {
+    __shared__ unsigned base;
+    unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(&base));
+    asm volatile("tcgen05.alloc.cta_group::1.sync.aligned.shared::cta.b32 [%0], 32;" ::"r"(addr) : "memory");
+    __syncwarp();
+    out[threadIdx.x] = (base & 31u) == 0;
+    asm volatile("tcgen05.relinquish_alloc_permit.cta_group::1.sync.aligned;" ::: "memory");
+    asm volatile("tcgen05.dealloc.cta_group::1.sync.aligned.b32 %0, 32;" ::"r"(base) : "memory");
 }
 
 int main() {
@@ -56,12 +55,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    tmem_alloc_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == 1);
-    }
+    verify::all_equal(host, 1);
     check(cudaFree(device));
 }

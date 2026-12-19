@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,20 +39,28 @@ void check(cudaError_t status) {
 
 #include <cuda.h>
 void make_map(CUtensorMap* map, int* base) {
-    uint64_t dims[2]={16,4}, stride[1]={64};
-    uint32_t box[2]={16,4}, steps[2]={1,1};
-    CUresult status=cuTensorMapEncodeTiled(map,CU_TENSOR_MAP_DATA_TYPE_INT32,2,
-        base,dims,stride,box,steps,CU_TENSOR_MAP_INTERLEAVE_NONE,
-        CU_TENSOR_MAP_SWIZZLE_NONE,CU_TENSOR_MAP_L2_PROMOTION_NONE,
-        CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE);
-    assert(status==CUDA_SUCCESS);
+    uint64_t dims[2] = {16, 4}, stride[1] = {64};
+    uint32_t box[2] = {16, 4}, steps[2] = {1, 1};
+    CUresult status = cuTensorMapEncodeTiled(map,
+                                             CU_TENSOR_MAP_DATA_TYPE_INT32,
+                                             2,
+                                             base,
+                                             dims,
+                                             stride,
+                                             box,
+                                             steps,
+                                             CU_TENSOR_MAP_INTERLEAVE_NONE,
+                                             CU_TENSOR_MAP_SWIZZLE_NONE,
+                                             CU_TENSOR_MAP_L2_PROMOTION_NONE,
+                                             CU_TENSOR_MAP_FLOAT_OOB_FILL_NONE);
+    verify::require(status == CUDA_SUCCESS);
 }
 
 int main() {
-    int* input=nullptr;
-    check(cudaMalloc(&input,64*sizeof(int)));
+    int* input = nullptr;
+    check(cudaMalloc(&input, 64 * sizeof(int)));
     alignas(64) CUtensorMap map{};
-    make_map(&map,input);
-    static_assert(sizeof(CUtensorMap)==128);
+    make_map(&map, input);
+    static_assert(sizeof(CUtensorMap) == 128);
     check(cudaFree(input));
 }

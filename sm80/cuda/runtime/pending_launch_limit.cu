@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -46,8 +46,8 @@ void check(cudaError_t status) {
 int main() {
     size_t old = 0, actual = 0;
     check(cudaDeviceGetLimit(&old, cudaLimitDevRuntimePendingLaunchCount));
-    assert(old > 0);
+    verify::require(old > 0);
     check(cudaDeviceSetLimit(cudaLimitDevRuntimePendingLaunchCount, old));
     check(cudaDeviceGetLimit(&actual, cudaLimitDevRuntimePendingLaunchCount));
-    assert(actual >= old);
+    verify::require(actual >= old);
 }

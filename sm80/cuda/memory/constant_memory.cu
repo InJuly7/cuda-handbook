@@ -36,7 +36,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -49,21 +49,18 @@ void check(cudaError_t status) {
 }
 
 __constant__ int weights[4];
-__global__ void demo(int* out) {
-    out[threadIdx.x] = weights[0] + weights[threadIdx.x % 4];
-}
+__global__ void constant_memory_kernel(int* out) { out[threadIdx.x] = weights[0] + weights[threadIdx.x % 4]; }
 int main() {
     int values[4] = {3, 7, 11, 19}, host[32]{}, *p = nullptr;
     check(cudaMemcpyToSymbol(weights, values, sizeof(values)));
     size_t bytes = 0;
     check(cudaGetSymbolSize(&bytes, weights));
-    assert(bytes == sizeof(values));
+    verify::require(bytes == sizeof(values));
     check(cudaMalloc(&p, sizeof(host)));
-    demo<<<1, 32>>>(p);
+    constant_memory_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == values[0] + values[i % 4]);
+    verify::generated(host, [&](int i) { return values[0] + values[i % 4]; });
     check(cudaFree(p));
 }

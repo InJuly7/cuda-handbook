@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,26 +37,24 @@ void check(cudaError_t status) {
     }
 }
 
-__device__ void atomicMaxFloat(int* address,float value) {
-    int old=atomicCAS(address,0,0);
-    while(__int_as_float(old)<value) {
-        int observed=atomicCAS(address,old,__float_as_int(value));
-        if(observed==old) return;
-        old=observed;
+__device__ void atomicMaxFloat(int* address, float value) {
+    int old = atomicCAS(address, 0, 0);
+    while (__int_as_float(old) < value) {
+        int observed = atomicCAS(address, old, __float_as_int(value));
+        if (observed == old) return;
+        old = observed;
     }
 }
-__global__ void demo(int* out) {
-    atomicMaxFloat(out,float(int(threadIdx.x)-16));
-}
+__global__ void atomic_max_float_kernel(int* out) { atomicMaxFloat(out, float(int(threadIdx.x) - 16)); }
 int main() {
-    int* p=nullptr;
-    float input=-100, output=0;
-    check(cudaMalloc(&p,sizeof(int)));
-    check(cudaMemcpy(p,&input,sizeof(input),cudaMemcpyHostToDevice));
-    demo<<<1,32>>>(p);
+    int* p = nullptr;
+    float input = -100, output = 0;
+    check(cudaMalloc(&p, sizeof(int)));
+    check(cudaMemcpy(p, &input, sizeof(input), cudaMemcpyHostToDevice));
+    atomic_max_float_kernel<<<1, 32>>>(p);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(&output,p,sizeof(output),cudaMemcpyDeviceToHost));
-    assert(output==15);
+    check(cudaMemcpy(&output, p, sizeof(output), cudaMemcpyDeviceToHost));
+    verify::require(output == 15);
     check(cudaFree(p));
 }

@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,22 +40,17 @@ void check(cudaError_t status) {
     }
 }
 
-__device__ __noinline__ int sum_to(int n) {
-    return n == 0 ? 0 : n + sum_to(n - 1);
-}
+__device__ __noinline__ int sum_to(int n) { return n == 0 ? 0 : n + sum_to(n - 1); }
 
-__global__ void demo(int* out) {
-    out[threadIdx.x] = sum_to(int(threadIdx.x));
-}
+__global__ void device_recursion_kernel(int* out) { out[threadIdx.x] = sum_to(int(threadIdx.x)); }
 int main() {
     int host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    device_recursion_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == i * (i + 1) / 2);
+    verify::generated(host, [&](int i) { return i * (i + 1) / 2; });
     check(cudaFree(device));
 }

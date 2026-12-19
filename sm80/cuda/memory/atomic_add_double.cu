@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,18 +41,15 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(double* out) {
-    atomicAdd(out, 1.0);
-}
+__global__ void atomic_add_double_kernel(double* out) { atomicAdd(out, 1.0); }
 int main() {
     double host[1]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    atomic_add_double_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 1; ++i)
-        assert(host[i] == 32.0);
+    verify::all_equal(host, 32.0);
     check(cudaFree(device));
 }

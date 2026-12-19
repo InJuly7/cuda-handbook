@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,18 +37,16 @@ void check(cudaError_t status) {
         std::exit(EXIT_FAILURE);
     }
 }
-__host__ __device__ int twice(int val) { return 2*val; }
-__device__ int next(int val) { return val+1; }
-__global__ void demo(int* output) {
-    output[threadIdx.x]=next(twice(threadIdx.x));
-}
+__host__ __device__ int twice(int val) { return 2 * val; }
+__device__ int next(int val) { return val + 1; }
+__global__ void function_qualifiers_kernel(int* output) { output[threadIdx.x] = next(twice(threadIdx.x)); }
 int main() {
-    int host[32]{}, *device=nullptr;
-    check(cudaMalloc(&device,sizeof(host)));
-    demo<<<1,32>>>(device);
+    int host[32]{}, *device = nullptr;
+    check(cudaMalloc(&device, sizeof(host)));
+    function_qualifiers_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host,device,sizeof(host),cudaMemcpyDeviceToHost));
-    for(int i=0;i<32;++i) assert(host[i]==twice(i)+1);
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::generated(host, [&](int i) { return twice(i) + 1; });
     check(cudaFree(device));
 }

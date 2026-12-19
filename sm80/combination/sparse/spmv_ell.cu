@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,10 +39,9 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void spmv_ell_kernel(const int* in, int* out) {
     int r = threadIdx.x;
-    if (r >= 5)
-        return;
+    if (r >= 5) return;
     int sum = 0;
     for (int slot = 0; slot < 3; ++slot) {
         int k = slot * 5 + r;
@@ -53,21 +52,18 @@ __global__ void demo(const int* in, int* out) {
 int main() {
     int source[35]{}, result[5]{};
     int *input = nullptr, *output = nullptr;
-    int v[35] = {1, 2, 3, 4, 5, 1, 0, 0, 1, 2, 4, 0, 0, 2, 0, 0, 0, 0,
-                 4, 0, 2, 0, 8, 3, 5, 2, 0, 0, 1, 0, 0, 0, 0, 4, 0};
-    for (int i = 0; i < 35; ++i)
-        source[i] = v[i];
+    int v[35] = {1, 2, 3, 4, 5, 1, 0, 0, 1, 2, 4, 0, 0, 2, 0, 0, 0, 0, 4, 0, 2, 0, 8, 3, 5, 2, 0, 0, 1, 0, 0, 0, 0, 4, 0};
+    for (int i = 0; i < 35; ++i) source[i] = v[i];
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<1, 32>>>(input, output);
+    spmv_ell_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
     const int expected[5] = {14, 0, 8, 29, 15};
-    for (int r = 0; r < 5; ++r)
-        assert(result[r] == expected[r]);
+    verify::equal(result, expected);
     check(cudaFree(input));
     check(cudaFree(output));
 }

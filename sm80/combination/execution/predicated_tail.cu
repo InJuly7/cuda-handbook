@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,20 +38,18 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* out) {
+__global__ void predicated_tail_kernel(int* out) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
-    if (i < 37)
-        out[i] = i + 1;
+    if (i < 37) out[i] = i + 1;
 }
 int main() {
     int host[64]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<2, 32>>>(device);
+    predicated_tail_kernel<<<2, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 64; ++i)
-        assert(host[i] == (i < 37 ? i + 1 : 0));
+    verify::generated(host, [&](int i) { return (i < 37 ? i + 1 : 0); });
     check(cudaFree(device));
 }

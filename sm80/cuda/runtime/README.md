@@ -2,58 +2,58 @@
 
 已学习 0 / 19
 
-- [ ] [Device allocation and free](malloc.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.malloc -->
+- [ ] [Device allocation and free](malloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.malloc -->
   - cudaMalloc allocates device storage; cudaFree releases it.
-- [ ] [Host and device copies](memcpy.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.memcpy -->
+- [ ] [Host and device copies](memcpy.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.memcpy -->
   - cudaMemcpy transfers bytes in both directions, preserving values.
   - 先修 [malloc](malloc.cu)
-- [ ] [Byte initialization](memset.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.memset -->
+- [ ] [Byte initialization](memset.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.memset -->
   - cudaMemset repeats one byte, not an integer value.
   - 先修 [memcpy](memcpy.cu)
-- [ ] [Device selection](get_device.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.get_device -->
+- [ ] [Device selection](get_device.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.get_device -->
   - cudaSetDevice changes the current device; cudaGetDevice retrieves it.
-- [ ] [Runtime error state](last_error.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.last_error -->
+- [ ] [Runtime error state](last_error.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.last_error -->
   - cudaGetLastError returns and clears the per-thread last error state.
   - 先修 [get_device](get_device.cu)
-- [ ] [Device synchronization](device_synchronize.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.device_synchronize -->
+- [ ] [Device synchronization](device_synchronize.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.device_synchronize -->
   - cudaDeviceSynchronize waits for previously submitted device work and reports asynchronous failures.
   - 先修 [memcpy](memcpy.cu), [last_error](last_error.cu)
-- [ ] [Device properties](device_properties.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.device_properties -->
+- [ ] [Device properties](device_properties.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.device_properties -->
   - Runtime properties report compute capability and warp size; attributes agree with properties.
   - 先修 [get_device](get_device.cu), [warp_size](../execution/warp_size.cu)
-- [ ] [Stream lifecycle and synchronization](stream.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.stream -->
+- [ ] [Stream lifecycle and synchronization](stream.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream -->
   - Operations enqueued to a stream complete before cudaStreamSynchronize returns.
   - 先修 [memset](memset.cu)
-- [ ] [CUDA event timing](event.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.event -->
+- [ ] [CUDA event timing](event.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.event -->
   - Events recorded in a stream establish ordering and report elapsed milliseconds.
   - 先修 [stream](stream.cu)
-- [ ] [Kernel function attributes](function_attributes.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.function_attributes -->
+- [ ] [Kernel function attributes](function_attributes.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.function_attributes -->
   - cudaFuncGetAttributes returns launch limits; cudaFuncSetAttribute configures dynamic shared memory.
   - 先修 [device_properties](device_properties.cu)
-- [ ] [Active blocks per multiprocessor](occupancy.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy -->
+- [ ] [Active blocks per multiprocessor](occupancy.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy -->
   - Occupancy API reports a positive bound for a valid block size.
   - 先修 [function_attributes](function_attributes.cu)
-- [ ] [Page-locked host allocation](pinned_host_alloc.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.pinned_host_alloc -->
+- [ ] [Page-locked host allocation](pinned_host_alloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.pinned_host_alloc -->
   - cudaHostAlloc allocates page-locked host storage for asynchronous transfers; cudaFreeHost releases it.
   - 先修 [stream](stream.cu)
-- [ ] [Unified virtual addresses](unified_addressing.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.unified_addressing -->
+- [ ] [Unified virtual addresses](unified_addressing.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.unified_addressing -->
   - cudaPointerGetAttributes classifies allocated device and host pointers; cudaMemcpyDefault infers the transfer direction.
   - 先修 [memcpy](memcpy.cu), [pinned_host_alloc](pinned_host_alloc.cu)
-- [ ] [Peer-access capability](peer_access_query.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.peer_access_query -->
+- [ ] [Peer-access capability](peer_access_query.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.peer_access_query -->
   - Peer-access support is queried per device pair; single-device systems have no distinct pairs to query.
   - 先修 [get_device](get_device.cu)
-- [ ] [Non-blocking stream](stream_flags.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_flags -->
+- [ ] [Non-blocking stream](stream_flags.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_flags -->
   - cudaStreamCreateWithFlags constructs a stream with explicitly selected default-stream interaction; query flags confirm it.
   - 先修 [stream](stream.cu)
-- [ ] [Cross-stream event dependency](stream_wait_event.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
+- [ ] [Cross-stream event dependency](stream_wait_event.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
   - A wait recorded in a consumer stream delays its copy until the producer stream event completes.
   - 先修 [stream_flags](stream_flags.cu), [event](event.cu), [pinned_host_alloc](pinned_host_alloc.cu)
-- [ ] [Stream priorities](stream_priority.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_priority -->
+- [ ] [Stream priorities](stream_priority.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_priority -->
   - The runtime reports supported priority bounds and the priority assigned to a new stream.
   - 先修 [stream_flags](stream_flags.cu)
-- [ ] [Device launch pool limit](pending_launch_limit.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
+- [ ] [Device launch pool limit](pending_launch_limit.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
   - The pending-launch limit is configurable from the host; reading back confirms the runtime accepted at least the requested value.
   - 先修 [device_launch](../execution/device_launch.cu)
-- [ ] [Shared-memory occupancy limits](occupancy_shared.cu) · `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
+- [ ] [Shared-memory occupancy limits](occupancy_shared.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
   - Querying occupancy with different dynamic shared-memory requirements shows that allocating more shared memory cannot increase the residency bound for the same kernel and block size.
   - 先修 [occupancy](occupancy.cu), [dynamic_shared](../memory/dynamic_shared.cu), [syncthreads](../synchronization/syncthreads.cu)

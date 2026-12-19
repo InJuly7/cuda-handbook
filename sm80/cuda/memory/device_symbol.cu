@@ -32,7 +32,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -45,17 +45,15 @@ void check(cudaError_t status) {
 }
 
 __device__ int device_counter;
-__global__ void increment() {
-    atomicAdd(&device_counter, 1);
-}
+__global__ void device_symbol_kernel() { atomicAdd(&device_counter, 1); }
 int main() {
     int initial = 7, result = 0;
     check(cudaMemcpyToSymbol(device_counter, &initial, sizeof(initial)));
-    increment<<<1, 32>>>();
+    device_symbol_kernel<<<1, 32>>>();
     check(cudaGetLastError());
-    increment<<<1, 32>>>();
+    device_symbol_kernel<<<1, 32>>>();
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpyFromSymbol(&result, device_counter, sizeof(result)));
-    assert(result == 71);
+    verify::require(result == 71);
 }

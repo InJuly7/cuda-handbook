@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,12 +41,10 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void level_step(const int* offsets, const int* edges, int* levels, int depth) {
+__global__ void bfs_vertex_push_kernel(const int* offsets, const int* edges, int* levels, int depth) {
     int u = threadIdx.x;
-    if (u >= 8 || atomicAdd(levels + u, 0) != depth)
-        return;
-    for (int e = offsets[u]; e < offsets[u + 1]; ++e)
-        atomicCAS(levels + edges[e], -1, depth + 1);
+    if (u >= 8 || atomicAdd(levels + u, 0) != depth) return;
+    for (int e = offsets[u]; e < offsets[u + 1]; ++e) atomicCAS(levels + edges[e], -1, depth + 1);
 }
 int main() {
     const int offsets[9] = {0, 3, 5, 7, 8, 9, 10, 10, 10};
@@ -59,14 +57,13 @@ int main() {
     check(cudaMemcpy(edge, edges, sizeof(edges), cudaMemcpyHostToDevice));
     check(cudaMemcpy(levels, host, sizeof(host), cudaMemcpyHostToDevice));
     for (int depth = 0; depth < 4; ++depth) {
-        level_step<<<1, 32>>>(off, edge, levels, depth);
+        bfs_vertex_push_kernel<<<1, 32>>>(off, edge, levels, depth);
         check(cudaGetLastError());
     }
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, levels, sizeof(host), cudaMemcpyDeviceToHost));
     const int expected[8] = {0, 1, 1, 2, 2, 2, 3, -1};
-    for (int i = 0; i < 8; ++i)
-        assert(host[i] == expected[i]);
+    verify::equal(host, expected);
     check(cudaFree(off));
     check(cudaFree(edge));
     check(cudaFree(levels));

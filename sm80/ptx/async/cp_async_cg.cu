@@ -27,7 +27,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,15 +39,14 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* input, int* output) {
+__global__ void cp_async_cg_kernel(const int* input, int* output) {
     __shared__ __align__(16) int tile[128];
     unsigned offset = threadIdx.x * 4;
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(tile + offset));
-    asm volatile("cp.async.cg.shared.global.L2::128B [%0], [%1], 16;" :: "r"(address), "l"(input + offset) : "memory");
+    asm volatile("cp.async.cg.shared.global.L2::128B [%0], [%1], 16;" ::"r"(address), "l"(input + offset) : "memory");
     asm volatile("cp.async.wait_all;" ::: "memory");
     __syncwarp();
-    for (int j = 0; j < 4; ++j)
-        output[offset + j] = tile[offset + j];
+    for (int j = 0; j < 4; ++j) output[offset + j] = tile[offset + j];
 }
 int main() {
     int host[128], result[128]{};
@@ -56,11 +55,11 @@ int main() {
     check(cudaMalloc(&input, sizeof(host)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, host, sizeof(host), cudaMemcpyHostToDevice));
-    demo<<<1, 32>>>(input, output);
+    cp_async_cg_kernel<<<1, 32>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 128; ++i) assert(result[i] == host[i]);
+    verify::equal(result, host);
     check(cudaFree(input));
     check(cudaFree(output));
 }

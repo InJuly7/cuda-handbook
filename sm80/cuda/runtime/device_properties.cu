@@ -26,7 +26,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -39,12 +39,12 @@ void check(cudaError_t status) {
 }
 
 int main() {
-int device = 0, major = 0, minor = 0;
-cudaDeviceProp p{};
-check(cudaGetDevice(&device));
-check(cudaGetDeviceProperties(&p, device));
-check(cudaDeviceGetAttribute(&major, cudaDevAttrComputeCapabilityMajor, device));
-check(cudaDeviceGetAttribute(&minor, cudaDevAttrComputeCapabilityMinor, device));
-assert(p.major == major && p.minor == minor);
-assert(p.warpSize == 32);
+    int device = 0, major = 0, minor = 0;
+    cudaDeviceProp p{};
+    check(cudaGetDevice(&device));
+    check(cudaGetDeviceProperties(&p, device));
+    check(cudaDeviceGetAttribute(&major, cudaDevAttrComputeCapabilityMajor, device));
+    check(cudaDeviceGetAttribute(&minor, cudaDevAttrComputeCapabilityMinor, device));
+    verify::require(p.major == major && p.minor == minor);
+    verify::require(p.warpSize == 32);
 }

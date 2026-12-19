@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -44,15 +44,11 @@ void check(cudaError_t status) {
 struct Value {
     int* state;
     int number;
-    __device__ Value(int* s, int n) : state(s), number(n) {
-        *state = 1;
-    }
-    __device__ ~Value() {
-        *state = 3;
-    }
+    __device__ Value(int* s, int n) : state(s), number(n) { *state = 1; }
+    __device__ ~Value() { *state = 3; }
 };
 
-__global__ void demo(int* out) {
+__global__ void device_new_delete_kernel(int* out) {
     int state = 0;
     Value* p = new Value(&state, int(threadIdx.x));
     if (p == nullptr) {
@@ -67,11 +63,10 @@ int main() {
     int host[32]{}, *device = nullptr;
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
-    demo<<<1, 32>>>(device);
+    device_new_delete_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == i + 3);
+    verify::generated(host, [&](int i) { return i + 3; });
     check(cudaFree(device));
 }

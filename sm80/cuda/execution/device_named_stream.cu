@@ -31,7 +31,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -43,27 +43,21 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void set_values(int* out) {
-    out[threadIdx.x] = threadIdx.x + 1;
-}
-__global__ void multiply(int* out) {
-    out[threadIdx.x] *= 3;
-}
-__global__ void parent(int* out, int* status) {
-    if (threadIdx.x != 0)
-        return;
+__global__ void device_named_stream_set_values_kernel(int* out) { out[threadIdx.x] = threadIdx.x + 1; }
+__global__ void device_named_stream_multiply_kernel(int* out) { out[threadIdx.x] *= 3; }
+__global__ void device_named_stream_parent_kernel(int* out, int* status) {
+    if (threadIdx.x != 0) return;
     cudaStream_t stream{};
     cudaError_t error = cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking);
     if (error == cudaSuccess) {
-        set_values<<<1, 32, 0, stream>>>(out);
+        device_named_stream_set_values_kernel<<<1, 32, 0, stream>>>(out);
         error = cudaGetLastError();
         if (error == cudaSuccess) {
-            multiply<<<1, 32, 0, stream>>>(out);
+            device_named_stream_multiply_kernel<<<1, 32, 0, stream>>>(out);
             error = cudaGetLastError();
         }
         cudaError_t destroy = cudaStreamDestroy(stream);
-        if (error == cudaSuccess)
-            error = destroy;
+        if (error == cudaSuccess) error = destroy;
     }
     *status = error;
 }
@@ -71,14 +65,13 @@ int main() {
     int host[32]{}, status = -1, *p = nullptr, *d_status = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
     check(cudaMalloc(&d_status, sizeof(int)));
-    parent<<<1, 32>>>(p, d_status);
+    device_named_stream_parent_kernel<<<1, 32>>>(p, d_status);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(&status, d_status, sizeof(status), cudaMemcpyDeviceToHost));
-    assert(status == cudaSuccess);
+    verify::require(status == cudaSuccess);
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == 3 * (i + 1));
+    verify::generated(host, [&](int i) { return 3 * (i + 1); });
     check(cudaFree(p));
     check(cudaFree(d_status));
 }

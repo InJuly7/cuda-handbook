@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -40,7 +40,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void compute(int* p, int offset) {
+__global__ void stream_pipeline_kernel(int* p, int offset) {
     int t = threadIdx.x;
     p[t] = p[t] * 2 + offset;
 }
@@ -55,20 +55,16 @@ int main() {
     for (int round = 0; round < 4; ++round) {
         int slot = round % 2;
         check(cudaStreamSynchronize(streams[slot]));
-        if (round >= 2)
-            for (int i = 0; i < 32; ++i)
-                assert(host[slot][i] == 2 * i + 3 * (round - 2));
-        for (int i = 0; i < 32; ++i)
-            host[slot][i] = i + round;
+        if (round >= 2) verify::generated(host[slot], 32, [&](int i) { return 2 * i + 3 * (round - 2); });
+        for (int i = 0; i < 32; ++i) host[slot][i] = i + round;
         check(cudaMemcpyAsync(device[slot], host[slot], 32 * sizeof(int), cudaMemcpyHostToDevice, streams[slot]));
-        compute<<<1, 32, 0, streams[slot]>>>(device[slot], round);
+        stream_pipeline_kernel<<<1, 32, 0, streams[slot]>>>(device[slot], round);
         check(cudaGetLastError());
         check(cudaMemcpyAsync(host[slot], device[slot], 32 * sizeof(int), cudaMemcpyDeviceToHost, streams[slot]));
     }
     for (int slot = 0; slot < 2; ++slot) {
         check(cudaStreamSynchronize(streams[slot]));
-        for (int i = 0; i < 32; ++i)
-            assert(host[slot][i] == 2 * i + 3 * (slot + 2));
+        verify::generated(host[slot], 32, [&](int i) { return 2 * i + 3 * (slot + 2); });
         check(cudaStreamDestroy(streams[slot]));
         check(cudaFree(device[slot]));
         check(cudaFreeHost(host[slot]));

@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,15 +42,14 @@ void check(cudaError_t status) {
 }
 
 #include <cuda/atomic>
-__global__ void demo(const int* in, int* out, int* counter, int* prefix, int* flags) {
+__global__ void scan_adjacent_kernel(const int* in, int* out, int* counter, int* prefix, int* flags) {
     int t = threadIdx.x;
     int tile = t == 0 ? atomicAdd(counter, 1) : 0;
     tile = __shfl_sync(0xffffffff, tile, 0);
     int i = tile * 32 + t, sum = i < 101 ? in[i] : 0;
     for (int stride = 1; stride < 32; stride *= 2) {
         int p = __shfl_up_sync(0xffffffff, sum, stride);
-        if (t >= stride)
-            sum += p;
+        if (t >= stride) sum += p;
     }
     int total = __shfl_sync(0xffffffff, sum, 31), offset = 0;
     if (t == 0) {
@@ -63,14 +62,12 @@ __global__ void demo(const int* in, int* out, int* counter, int* prefix, int* fl
         next.store(1, cuda::memory_order_release);
     }
     offset = __shfl_sync(0xffffffff, offset, 0);
-    if (i < 101)
-        out[i] = sum + offset;
+    if (i < 101) out[i] = sum + offset;
 }
 int main() {
     int source[101], host[101], initial_flags[5] = {1, 0, 0, 0, 0};
     int *in = nullptr, *out = nullptr, *counter = nullptr, *prefix = nullptr, *flags = nullptr;
-    for (int i = 0; i < 101; ++i)
-        source[i] = i % 7 - 2;
+    for (int i = 0; i < 101; ++i) source[i] = i % 7 - 2;
     check(cudaMalloc(&in, sizeof(source)));
     check(cudaMalloc(&out, sizeof(host)));
     check(cudaMalloc(&counter, sizeof(int)));
@@ -81,17 +78,14 @@ int main() {
     check(cudaMemset(counter, 0, sizeof(int)));
     check(cudaMemset(prefix, 0, 5 * sizeof(int)));
     void* args[] = {&in, &out, &counter, &prefix, &flags};
-    check(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(demo), dim3(4), dim3(32), args, 0, nullptr));
+    check(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(scan_adjacent_kernel), dim3(4), dim3(32), args, 0, nullptr));
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
     int sum = 0;
-    for (int i = 0; i < 101; ++i) {
-        sum += source[i];
-        assert(host[i] == sum);
-    }
+    verify::generated(host, [&](int i) { return sum += source[i]; });
     int final_count = 0;
     check(cudaMemcpy(&final_count, counter, sizeof(int), cudaMemcpyDeviceToHost));
-    assert(final_count == 4);
+    verify::require(final_count == 4);
     check(cudaFree(in));
     check(cudaFree(out));
     check(cudaFree(counter));

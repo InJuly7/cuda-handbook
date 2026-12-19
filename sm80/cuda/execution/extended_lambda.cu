@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,18 +41,17 @@ void check(cudaError_t status) {
 }
 
 template <class F>
-__global__ void map(int* out, F f) {
+__global__ void extended_lambda_kernel(int* out, F f) {
     out[threadIdx.x] = f(int(threadIdx.x));
 }
 int main() {
     int bias = 7, host[32]{}, *p = nullptr;
     check(cudaMalloc(&p, sizeof(host)));
     auto fn = [bias] __device__(int value) { return 2 * value + bias; };
-    map<<<1, 32>>>(p, fn);
+    extended_lambda_kernel<<<1, 32>>>(p, fn);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == 2 * i + 7);
+    verify::generated(host, [&](int i) { return 2 * i + 7; });
     check(cudaFree(p));
 }

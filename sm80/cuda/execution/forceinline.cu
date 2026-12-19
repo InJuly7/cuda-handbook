@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -35,18 +35,16 @@ void check(cudaError_t status) {
         std::exit(EXIT_FAILURE);
     }
 }
-__device__ __forceinline__ int twice(int n) { return 2*n; }
+__device__ __forceinline__ int twice(int n) { return 2 * n; }
 
-__global__ void demo(int* out) {
-    out[threadIdx.x]=twice(threadIdx.x);
-}
+__global__ void forceinline_kernel(int* out) { out[threadIdx.x] = twice(threadIdx.x); }
 int main() {
-    int* device=nullptr, host[32]{};
-    check(cudaMalloc(&device,sizeof(host)));
-    demo<<<1,32>>>(device);
+    int *device = nullptr, host[32]{};
+    check(cudaMalloc(&device, sizeof(host)));
+    forceinline_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(host,device,sizeof(host),cudaMemcpyDeviceToHost));
-    for(int i=0;i<32;++i) assert(host[i]==2*i);
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    verify::generated(host, [&](int i) { return 2 * i; });
     check(cudaFree(device));
 }

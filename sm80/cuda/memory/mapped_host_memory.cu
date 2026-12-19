@@ -32,7 +32,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -44,19 +44,15 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(int* p) {
-    p[threadIdx.x] += 1;
-}
+__global__ void mapped_host_memory_kernel(int* p) { p[threadIdx.x] += 1; }
 int main() {
     int *host = nullptr, *device = nullptr;
     check(cudaHostAlloc(&host, 32 * sizeof(int), cudaHostAllocMapped));
     check(cudaHostGetDevicePointer(&device, host, 0));
-    for (int i = 0; i < 32; ++i)
-        host[i] = i;
-    demo<<<1, 32>>>(device);
+    for (int i = 0; i < 32; ++i) host[i] = i;
+    mapped_host_memory_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    for (int i = 0; i < 32; ++i)
-        assert(host[i] == i + 1);
+    verify::generated(host, 32, [&](int i) { return i + 1; });
     check(cudaFreeHost(host));
 }

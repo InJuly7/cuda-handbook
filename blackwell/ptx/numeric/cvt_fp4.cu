@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,13 +37,15 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(unsigned* out) {
-unsigned packed;
-float a=1.0f,b=2.0f;
-asm volatile("{ .reg .b8 x; cvt.rn.satfinite.e2m1x2.f32 x, %1, %2;"
-             " mov.b32 %0, {x, 0, 0, 0}; }" : "=r"(packed) : "f"(b), "f"(a));
-out[threadIdx.x]=packed;
+__global__ void cvt_fp4_kernel(unsigned* out) {
+    unsigned packed;
+    float a = 1.0f, b = 2.0f;
+    asm volatile(
+        "{ .reg .b8 x; cvt.rn.satfinite.e2m1x2.f32 x, %1, %2;"
+        " mov.b32 %0, {x, 0, 0, 0}; }"
+        : "=r"(packed)
+        : "f"(b), "f"(a));
+    out[threadIdx.x] = packed;
 }
 
 int main() {
@@ -52,12 +54,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    cvt_fp4_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == 0x42u);
-    }
+    verify::all_equal(host, 0x42u);
     check(cudaFree(device));
 }

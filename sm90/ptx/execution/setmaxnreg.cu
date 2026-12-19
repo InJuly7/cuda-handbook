@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -42,8 +42,8 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ __launch_bounds__(256, 2) void demo(float* out) {
-    unsigned lane=threadIdx.x;
+__global__ __launch_bounds__(256, 2) void setmaxnreg_kernel(float* out) {
+    unsigned lane = threadIdx.x;
     if (lane < 128) {
         asm volatile("setmaxnreg.dec.sync.aligned.u32 32;" ::: "memory");
         out[lane] = float(lane);
@@ -51,25 +51,25 @@ __global__ __launch_bounds__(256, 2) void demo(float* out) {
         asm volatile("setmaxnreg.inc.sync.aligned.u32 192;" ::: "memory");
         float r[128];
 #pragma unroll
-        for (int i=0;i<128;++i) r[i]=float(lane+i);
+        for (int i = 0; i < 128; ++i) r[i] = float(lane + i);
 #pragma unroll
-        for (int i=0;i<128;++i) asm volatile("" : "+f"(r[i]));
-        float sum=0;
+        for (int i = 0; i < 128; ++i) asm volatile("" : "+f"(r[i]));
+        float sum = 0;
 #pragma unroll
-        for (int i=0;i<128;++i) sum+=r[i];
-        out[lane]=sum;
+        for (int i = 0; i < 128; ++i) sum += r[i];
+        out[lane] = sum;
     }
 }
 int main() {
     cudaFuncAttributes attributes{};
-    check(cudaFuncGetAttributes(&attributes,demo));
-    assert(attributes.numRegs >= 112 && attributes.numRegs < 192);
-    float* device=nullptr, result[256]{};
-    check(cudaMalloc(&device,sizeof(result)));
-    demo<<<1,256>>>(device);
+    check(cudaFuncGetAttributes(&attributes, setmaxnreg_kernel));
+    verify::require(attributes.numRegs >= 112 && attributes.numRegs < 192);
+    float *device = nullptr, result[256]{};
+    check(cudaMalloc(&device, sizeof(result)));
+    setmaxnreg_kernel<<<1, 256>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
-    check(cudaMemcpy(result,device,sizeof(result),cudaMemcpyDeviceToHost));
-    for(int i=0;i<256;++i) assert(result[i]==(i<128 ? float(i) : float(128*i+8128)));
+    check(cudaMemcpy(result, device, sizeof(result), cudaMemcpyDeviceToHost));
+    verify::generated(result, [&](int i) { return (i < 128 ? float(i) : float(128 * i + 8128)); });
     check(cudaFree(device));
 }

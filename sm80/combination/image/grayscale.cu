@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,7 +41,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void demo(const int* in, int* out) {
+__global__ void grayscale_kernel(const int* in, int* out) {
     int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
     if (x < 7 && y < 5) {
         int pixel = y * 7 + x;
@@ -51,18 +51,16 @@ __global__ void demo(const int* in, int* out) {
 int main() {
     int source[105]{}, result[35]{};
     int *input = nullptr, *output = nullptr;
-    for (int i = 0; i < 105; ++i)
-        source[i] = i % 23;
+    for (int i = 0; i < 105; ++i) source[i] = i % 23;
     check(cudaMalloc(&input, sizeof(source)));
     check(cudaMalloc(&output, sizeof(result)));
     check(cudaMemcpy(input, source, sizeof(source), cudaMemcpyHostToDevice));
     check(cudaMemset(output, 0, sizeof(result)));
-    demo<<<dim3(2, 1), dim3(4, 8)>>>(input, output);
+    grayscale_kernel<<<dim3(2, 1), dim3(4, 8)>>>(input, output);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(result, output, sizeof(result), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 35; ++i)
-        assert(result[i] == (source[3 * i] + 2 * source[3 * i + 1] + source[3 * i + 2]) / 4);
+    verify::generated(result, [&](int i) { return (source[3 * i] + 2 * source[3 * i + 1] + source[3 * i + 2]) / 4; });
     check(cudaFree(input));
     check(cudaFree(output));
 }

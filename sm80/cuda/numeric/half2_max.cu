@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,9 +37,8 @@ void check(cudaError_t status) {
 }
 #include <cuda_fp16.h>
 
-
-__global__ void demo(float* out) {
-    out[threadIdx.x] = __half22float2(__hmax2(__float22half2_rn(make_float2(1.0f,3.0f)), __float22half2_rn(make_float2(2.0f,1.0f)))).y;
+__global__ void half2_max_kernel(float* out) {
+    out[threadIdx.x] = __half22float2(__hmax2(__float22half2_rn(make_float2(1.0f, 3.0f)), __float22half2_rn(make_float2(2.0f, 1.0f)))).y;
 }
 
 int main() {
@@ -48,12 +47,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 32>>>(device);
+    half2_max_kernel<<<1, 32>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i) {
-        assert(host[i] == 3.0f);
-    }
+    verify::all_equal(host, 3.0f);
     check(cudaFree(device));
 }

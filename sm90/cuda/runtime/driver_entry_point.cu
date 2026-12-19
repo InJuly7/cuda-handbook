@@ -24,7 +24,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -38,9 +38,9 @@ void check(cudaError_t status) {
 
 #include <cuda.h>
 int main() {
-    void* pointer=nullptr;
+    void* pointer = nullptr;
     cudaDriverEntryPointQueryResult query{};
-    cudaError_t status=cudaGetDriverEntryPointByVersion("cuTensorMapEncodeTiled",&pointer,12000,0,&query);
-    assert(status==cudaSuccess);
-    assert(query==cudaDriverEntryPointSuccess && pointer!=nullptr);
+    cudaError_t status = cudaGetDriverEntryPointByVersion("cuTensorMapEncodeTiled", &pointer, 12000, 0, &query);
+    verify::require(status == cudaSuccess);
+    verify::require(query == cudaDriverEntryPointSuccess && pointer != nullptr);
 }

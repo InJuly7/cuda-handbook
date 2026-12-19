@@ -29,7 +29,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,7 +41,7 @@ void check(cudaError_t status) {
     }
 }
 
-__global__ void split(const float2* in, float* x, float* y) {
+__global__ void aos_soa_kernel(const float2* in, float* x, float* y) {
     int i = threadIdx.x;
     x[i] = in[i].x;
     y[i] = in[i].y;
@@ -49,19 +49,17 @@ __global__ void split(const float2* in, float* x, float* y) {
 int main() {
     float2 source[32], *in = nullptr;
     float x[32], y[32], *dx = nullptr, *dy = nullptr;
-    for (int i = 0; i < 32; ++i)
-        source[i] = make_float2(float(i), float(100 - i));
+    for (int i = 0; i < 32; ++i) source[i] = make_float2(float(i), float(100 - i));
     check(cudaMalloc(&in, sizeof(source)));
     check(cudaMalloc(&dx, sizeof(x)));
     check(cudaMalloc(&dy, sizeof(y)));
     check(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
-    split<<<1, 32>>>(in, dx, dy);
+    aos_soa_kernel<<<1, 32>>>(in, dx, dy);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(x, dx, sizeof(x), cudaMemcpyDeviceToHost));
     check(cudaMemcpy(y, dy, sizeof(y), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 32; ++i)
-        assert(x[i] == source[i].x && y[i] == source[i].y);
+    verify::check_indices(32, [&](int i) { return x[i] == source[i].x && y[i] == source[i].y; });
     check(cudaFree(in));
     check(cudaFree(dx));
     check(cudaFree(dy));

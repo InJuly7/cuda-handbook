@@ -25,7 +25,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -37,8 +37,7 @@ void check(cudaError_t status) {
     }
 }
 
-
-__global__ void demo(int* out) {
+__global__ void bar_sync_kernel(int* out) {
     __shared__ int data[64];
     data[threadIdx.x] = threadIdx.x;
     asm volatile("bar.sync 1, 64;" ::: "memory");
@@ -51,12 +50,10 @@ int main() {
     check(cudaMalloc(&device, sizeof(host)));
     check(cudaMemset(device, 0, sizeof(host)));
 
-    demo<<<1, 64>>>(device);
+    bar_sync_kernel<<<1, 64>>>(device);
     check(cudaGetLastError());
     check(cudaDeviceSynchronize());
     check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    for (int i = 0; i < 64; ++i) {
-        assert(host[i] == (i+32)%64);
-    }
+    verify::generated(host, [&](int i) { return (i + 32) % 64; });
     check(cudaFree(device));
 }

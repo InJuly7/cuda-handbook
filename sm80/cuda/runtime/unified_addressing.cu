@@ -30,7 +30,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -49,12 +49,12 @@ int main() {
     cudaPointerAttributes d{}, h{};
     check(cudaPointerGetAttributes(&d, device));
     check(cudaPointerGetAttributes(&h, host));
-    assert(d.type == cudaMemoryTypeDevice && h.type == cudaMemoryTypeHost);
+    verify::require(d.type == cudaMemoryTypeDevice && h.type == cudaMemoryTypeHost);
     *host = 42;
     check(cudaMemcpy(device, host, sizeof(int), cudaMemcpyDefault));
     *host = 0;
     check(cudaMemcpy(host, device, sizeof(int), cudaMemcpyDefault));
-    assert(*host == 42);
+    verify::require(*host == 42);
     check(cudaFree(device));
     check(cudaFreeHost(host));
 }

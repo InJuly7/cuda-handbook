@@ -2,99 +2,99 @@
 
 已学习 0 / 32
 
-- [ ] [half conversion](half_conversion.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_conversion -->
+- [ ] [half conversion](half_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_conversion -->
   - FP32 value is rounded to binary16 and converted back.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [half2 conversion](half2_conversion.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_conversion -->
+- [ ] [half2 conversion](half2_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_conversion -->
   - A half2 holds two binary16 values; conversion preserves both component positions.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [bfloat16 conversion](bfloat16_conversion.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.bfloat16_conversion -->
+- [ ] [bfloat16 conversion](bfloat16_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bfloat16_conversion -->
   - An exactly representable value survives BF16 conversion.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [half to integer](half_to_integer.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_to_integer -->
+- [ ] [half to integer](half_to_integer.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_to_integer -->
   - Round toward zero truncates a negative fractional half. / Integer-to-half conversion rounds to nearest; 2 is represented exactly.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half add](half_add.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_add -->
+- [ ] [half add](half_add.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_add -->
   - Half addition returns a half-precision result.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half sub](half_sub.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_sub -->
+- [ ] [half sub](half_sub.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_sub -->
   - Half subtraction computes the difference.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half mul](half_mul.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_mul -->
+- [ ] [half mul](half_mul.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_mul -->
   - Half multiplication produces the binary16 product.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half div](half_div.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_div -->
+- [ ] [half div](half_div.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_div -->
   - Half division computes a quotient.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half neg](half_neg.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_neg -->
+- [ ] [half neg](half_neg.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_neg -->
   - Half negation changes the sign.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half fma](half_fma.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_fma -->
+- [ ] [half fma](half_fma.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_fma -->
   - Half FMA computes a multiply-add with one rounding.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half max](half_max.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_max -->
+- [ ] [half max](half_max.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_max -->
   - Half maximum selects the larger finite operand.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half min](half_min.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_min -->
+- [ ] [half min](half_min.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_min -->
   - Half minimum selects the smaller finite operand.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half compare](half_compare.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half_compare -->
+- [ ] [half compare](half_compare.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_compare -->
   - Half comparison yields a boolean.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half2 add](half2_add.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_add -->
+- [ ] [half2 add](half2_add.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_add -->
   - Packed half2 addition is componentwise.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half2 mul](half2_mul.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_mul -->
+- [ ] [half2 mul](half2_mul.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_mul -->
   - Packed half2 multiplication is componentwise.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half2 max](half2_max.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_max -->
+- [ ] [half2 max](half2_max.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_max -->
   - Packed half2 maximum is componentwise.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [fmaf rn](fmaf_rn.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.fmaf_rn -->
+- [ ] [fmaf rn](fmaf_rn.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.fmaf_rn -->
   - Explicit round-to-nearest float FMA.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [expf](expf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.expf -->
+- [ ] [expf](expf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.expf -->
   - Fast exponential maps zero to one.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [frcp rn](frcp_rn.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.frcp_rn -->
+- [ ] [frcp rn](frcp_rn.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.frcp_rn -->
   - Round-to-nearest reciprocal.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [fdividef](fdividef.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.fdividef -->
+- [ ] [fdividef](fdividef.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.fdividef -->
   - Fast division returns exact representable results for these inputs.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [float to tf32](float_to_tf32.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.float_to_tf32 -->
+- [ ] [float to tf32](float_to_tf32.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.float_to_tf32 -->
   - TF32 conversion preserves an exactly representable input.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [Float integer bit interpretation](bitcast.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.bitcast -->
+- [ ] [Float integer bit interpretation](bitcast.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bitcast -->
   - Float-to-integer bit casts preserve the underlying IEEE 754 bits.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [__sinf](sinf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.sinf -->
+- [ ] [__sinf](sinf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sinf -->
   - Approximate sine intrinsic is checked against a host reference within a tolerance.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [__cosf](cosf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.cosf -->
+- [ ] [__cosf](cosf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.cosf -->
   - Approximate cosine intrinsic is checked against a host reference within a tolerance.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [rsqrtf](rsqrtf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.rsqrtf -->
+- [ ] [rsqrtf](rsqrtf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.rsqrtf -->
   - Reciprocal square root is useful in distance calculations.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [sqrtf](sqrtf.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.sqrtf -->
+- [ ] [sqrtf](sqrtf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sqrtf -->
   - Square root of an exactly representable square returns its root.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [Explicit addition rounding](rounding_modes.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.rounding_modes -->
+- [ ] [Explicit addition rounding](rounding_modes.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.rounding_modes -->
   - At half an ULP, round-nearest ties to even; round-up reaches the next representable float.
   - 先修 [bitcast](bitcast.cu)
-- [ ] [Floating-point special values](ieee_special.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.ieee_special -->
+- [ ] [Floating-point special values](ieee_special.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.ieee_special -->
   - CUDA FP32 supports signed zero, infinity, quiet NaN and subnormal values with default non-FTZ compilation.
   - 先修 [bitcast](bitcast.cu)
-- [ ] [Population count](popc.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.popc -->
+- [ ] [Population count](popc.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.popc -->
   - Population count returns the number of set bits; the mask derived from the lane contains exactly lane low bits.
   - 先修 [ballot_sync](../warp/ballot_sync.cu)
-- [ ] [Count leading zero bits](clz.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.clz -->
+- [ ] [Count leading zero bits](clz.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.clz -->
   - A single set bit in position lane has 31-lane leading zero bits.
   - 先修 [popc](popc.cu)
-- [ ] [Two-component CUDA vector](float2_vector.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.float2_vector -->
+- [ ] [Two-component CUDA vector](float2_vector.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.float2_vector -->
   - make_float2 constructs a vector with independently accessible x and y components.
   - 先修 [vector_load](../memory/vector_load.cu)
-- [ ] [Double precision and FP32 spacing](double_precision.cu) · `sm_80`  <!-- lesson: sm80.cuda.numeric.double_precision -->
+- [ ] [Double precision and FP32 spacing](double_precision.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.double_precision -->
   - 1+2^-30 is indistinguishable from 1 in FP32 and exactly representable in FP64.
   - 先修 [rounding_modes](rounding_modes.cu)

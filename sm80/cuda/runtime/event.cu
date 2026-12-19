@@ -28,7 +28,7 @@
 */
 
 #include <cuda_runtime.h>
-#include <cassert>
+#include "verify.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
@@ -41,15 +41,15 @@ void check(cudaError_t status) {
 }
 
 int main() {
-cudaEvent_t start{}, end{};
-check(cudaEventCreate(&start));
-check(cudaEventCreate(&end));
-check(cudaEventRecord(start));
-check(cudaEventRecord(end));
-check(cudaEventSynchronize(end));
-float ms = -1;
-check(cudaEventElapsedTime(&ms, start, end));
-assert(ms >= 0);
-check(cudaEventDestroy(start));
-check(cudaEventDestroy(end));
+    cudaEvent_t start{}, end{};
+    check(cudaEventCreate(&start));
+    check(cudaEventCreate(&end));
+    check(cudaEventRecord(start));
+    check(cudaEventRecord(end));
+    check(cudaEventSynchronize(end));
+    float ms = -1;
+    check(cudaEventElapsedTime(&ms, start, end));
+    verify::require(ms >= 0);
+    check(cudaEventDestroy(start));
+    check(cudaEventDestroy(end));
 }
