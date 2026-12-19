@@ -1,0 +1,64 @@
+/* demo-meta
+{
+  "id": "sm90.cuda.numeric.fp8_raw_conversion",
+  "title": "FP8 raw conversion",
+  "stage": "sm90",
+  "kind": "cuda",
+  "topic": "numeric",
+  "target": "sm_90",
+  "learned": false,
+  "primitives": [
+    "__nv_cvt_float_to_fp8",
+    "__nv_cvt_fp8_to_halfraw"
+  ],
+  "variants": [],
+  "knowledge_points": [
+    "Raw FP8 encoding of 1.0 in E4M3 is 0x38; conversion to half preserves the value."
+  ],
+  "prerequisites": [
+    "sm90.cuda.numeric.fp8_conversion"
+  ],
+  "references": [
+    "https://docs.nvidia.com/cuda/cuda-math-api/"
+  ]
+}
+*/
+
+#include <cuda_runtime.h>
+#include <cassert>
+#include <cstdio>
+#include <cstdlib>
+#include <cstdint>
+
+void check(cudaError_t status) {
+    if (status != cudaSuccess) {
+        std::fprintf(stderr, "%s\n", cudaGetErrorString(status));
+        std::exit(EXIT_FAILURE);
+    }
+}
+#include <cuda_fp8.h>
+#include <cuda_fp16.h>
+
+
+__global__ void demo(int* out) {
+    __nv_fp8_storage_t bits = __nv_cvt_float_to_fp8(1.0f, __NV_SATFINITE, __NV_E4M3);
+    __half_raw raw = __nv_cvt_fp8_to_halfraw(bits, __NV_E4M3);
+    __half value(raw);
+    out[threadIdx.x] = bits == 0x38 && __half2float(value) == 1.0f;
+}
+
+int main() {
+    int* device = nullptr;
+    int host[32]{};
+    check(cudaMalloc(&device, sizeof(host)));
+    check(cudaMemset(device, 0, sizeof(host)));
+
+    demo<<<1, 32>>>(device);
+    check(cudaGetLastError());
+    check(cudaDeviceSynchronize());
+    check(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    for (int i = 0; i < 32; ++i) {
+        assert(host[i] == 1);
+    }
+    check(cudaFree(device));
+}

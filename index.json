@@ -1,0 +1,2525 @@
+[
+  {
+    "id": "sm80.cuda.runtime.malloc",
+    "title": "Device allocation and free",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaMalloc",
+      "cudaFree"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaMalloc allocates device storage; cudaFree releases it."
+    ],
+    "prerequisites": [],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/malloc.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.memcpy",
+    "title": "Host and device copies",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaMemcpy"
+    ],
+    "variants": [
+      "cudaMemcpyHostToDevice",
+      "cudaMemcpyDeviceToHost"
+    ],
+    "knowledge_points": [
+      "cudaMemcpy transfers bytes in both directions, preserving values."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.malloc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/memcpy.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.memset",
+    "title": "Byte initialization",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaMemset"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaMemset repeats one byte, not an integer value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memcpy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/memset.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.get_device",
+    "title": "Device selection",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaGetDeviceCount",
+      "cudaSetDevice",
+      "cudaGetDevice"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaSetDevice changes the current device; cudaGetDevice retrieves it."
+    ],
+    "prerequisites": [],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/get_device.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.last_error",
+    "title": "Runtime error state",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaGetLastError",
+      "cudaGetErrorString"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaGetLastError returns and clears the per-thread last error state."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.get_device"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/last_error.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.device_synchronize",
+    "title": "Device synchronization",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaDeviceSynchronize"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaDeviceSynchronize waits for previously submitted device work and reports asynchronous failures."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memcpy",
+      "sm80.cuda.runtime.last_error"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/device_synchronize.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.thread_index",
+    "title": "Thread and block indices",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "threadIdx",
+      "blockIdx",
+      "blockDim"
+    ],
+    "variants": [
+      "threadIdx.x",
+      "blockIdx.x",
+      "blockDim.x"
+    ],
+    "knowledge_points": [
+      "threadIdx.x identifies a thread within its block; blockIdx.x and blockDim.x form the global index."
+    ],
+    "prerequisites": [],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/execution/thread_index.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.grid_dim",
+    "title": "Grid dimensions",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "gridDim"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "gridDim.x is the number of blocks in the launch."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/execution/grid_dim.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.warp_size",
+    "title": "Warp size",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "warpSize"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "warpSize reports the number of lanes in one warp."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/execution/warp_size.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.device_properties",
+    "title": "Device properties",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaGetDeviceProperties",
+      "cudaDeviceGetAttribute"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Runtime properties report compute capability and warp size; attributes agree with properties."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.get_device",
+      "sm80.cuda.execution.warp_size"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/device_properties.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.stream",
+    "title": "Stream lifecycle and synchronization",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaStreamCreate",
+      "cudaStreamSynchronize",
+      "cudaStreamDestroy",
+      "cudaMemsetAsync",
+      "cudaMemcpyAsync",
+      "cudaMallocHost",
+      "cudaFreeHost"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Operations enqueued to a stream complete before cudaStreamSynchronize returns."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memset"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/stream.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.event",
+    "title": "CUDA event timing",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaEventCreate",
+      "cudaEventRecord",
+      "cudaEventSynchronize",
+      "cudaEventElapsedTime",
+      "cudaEventDestroy"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Events recorded in a stream establish ordering and report elapsed milliseconds."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.stream"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/event.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.function_attributes",
+    "title": "Kernel function attributes",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaFuncGetAttributes",
+      "cudaFuncSetAttribute"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "cudaFuncGetAttributes returns launch limits; cudaFuncSetAttribute configures dynamic shared memory."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.device_properties"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/function_attributes.cu"
+  },
+  {
+    "id": "sm80.cuda.runtime.occupancy",
+    "title": "Active blocks per multiprocessor",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cudaOccupancyMaxActiveBlocksPerMultiprocessor"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Occupancy API reports a positive bound for a valid block size."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.function_attributes"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm80/cuda/runtime/occupancy.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.shared_memory",
+    "title": "Shared memory",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__shared__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Each block has its own shared array; each lane reads its initialized element."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/shared_memory.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.dynamic_shared",
+    "title": "Dynamic shared memory",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "extern __shared__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Launch third parameter specifies dynamic shared memory bytes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.shared_memory"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/dynamic_shared.cu"
+  },
+  {
+    "id": "sm80.cuda.synchronization.syncthreads",
+    "title": "Block synchronization",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__syncthreads"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "All block threads reach the barrier before reading other threads’ shared-memory writes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.shared_memory"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "warp_reason": "Two warps exchange shared data.",
+    "path": "sm80/cuda/synchronization/syncthreads.cu"
+  },
+  {
+    "id": "sm80.cuda.synchronization.syncwarp",
+    "title": "Warp synchronization",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__syncwarp"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "__syncwarp orders shared memory writes among participating lanes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.shared_memory",
+      "sm80.cuda.execution.warp_size"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/synchronization/syncwarp.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.cvta_generic_to_shared",
+    "title": "Shared address conversion",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__cvta_generic_to_shared"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Converting two adjacent shared addresses produces byte offsets four bytes apart."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.shared_memory"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/cvta_generic_to_shared.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.active_mask",
+    "title": "Active warp lanes",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__activemask"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "All lanes in a converged full warp are active."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.warp_size"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/active_mask.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.shfl_sync",
+    "title": "shfl sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__shfl_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A source lane broadcasts its register to all participating lanes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/shfl_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.shfl_xor_sync",
+    "title": "shfl xor sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__shfl_xor_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "XOR shuffle exchanges paired lane registers."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/shfl_xor_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.shfl_up_sync",
+    "title": "shfl up sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__shfl_up_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Up shuffle reads an earlier lane; the boundary lane retains its own value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/shfl_up_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.shfl_down_sync",
+    "title": "shfl down sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__shfl_down_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Down shuffle reads a later lane; the boundary lane retains its own value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/shfl_down_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.ballot_sync",
+    "title": "ballot sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__ballot_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Ballot encodes predicate results into lane bits."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/ballot_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.any_sync",
+    "title": "any sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__any_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Any is true for every participating lane if at least one predicate is true."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/any_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.all_sync",
+    "title": "all sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__all_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "All is false for every participating lane when one predicate is false."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/all_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.warp.reduce_add_sync",
+    "title": "reduce add sync",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__reduce_add_sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "SM80 warp integer reduction adds values from all participating lanes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.active_mask"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/warp/reduce_add_sync.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.atomic_add",
+    "title": "atomicAdd",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atomicAdd"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Atomic addition serializes updates to a single address."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memset",
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/atomic_add.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.atomic_max",
+    "title": "atomicMax",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atomicMax"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Atomic maximum retains the largest submitted operand."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memset",
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/atomic_max.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.atomic_min",
+    "title": "atomicMin",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atomicMin"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Atomic minimum retains the smallest submitted operand."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memset",
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/atomic_min.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.atomic_cas",
+    "title": "atomicCAS",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atomicCAS"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Atomic compare-and-swap changes the value only if it equals the expected value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memset",
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/atomic_cas.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.atomic_exch",
+    "title": "atomicExch",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "atomicExch"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Atomic exchange stores a new value."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memset",
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/atomic_exch.cu"
+  },
+  {
+    "id": "sm80.cuda.synchronization.threadfence",
+    "title": "Device fence with atomic publication",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__threadfence"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A release device fence before a relaxed atomic store and an acquire device fence after a relaxed atomic load publish the payload."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_add",
+      "sm80.cuda.memory.atomic_exch"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "warp_reason": "Separate producer and consumer warps avoid depending on divergent lane forward progress.",
+    "path": "sm80/cuda/synchronization/threadfence.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_conversion",
+    "title": "half conversion",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__float2half",
+      "__float2half_rn",
+      "__half2float"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "FP32 value is rounded to binary16 and converted back."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_conversion.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half2_conversion",
+    "title": "half2 conversion",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__half22float2",
+      "__float22half2_rn"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A half2 holds two binary16 values; conversion preserves both component positions."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half2_conversion.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.bfloat16_conversion",
+    "title": "bfloat16 conversion",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__float2bfloat16",
+      "__bfloat162float"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "An exactly representable value survives BF16 conversion."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/bfloat16_conversion.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_to_integer",
+    "title": "half to integer",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__half2int_rz",
+      "__int2half_rn"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Round toward zero truncates a negative fractional half.",
+      "Integer-to-half conversion rounds to nearest; 2 is represented exactly."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_to_integer.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_add",
+    "title": "half add",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hadd"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half addition returns a half-precision result."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_add.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_sub",
+    "title": "half sub",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hsub"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half subtraction computes the difference."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_sub.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_mul",
+    "title": "half mul",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hmul"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half multiplication produces the binary16 product."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_mul.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_div",
+    "title": "half div",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hdiv"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half division computes a quotient."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_div.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_neg",
+    "title": "half neg",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hneg"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half negation changes the sign."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_neg.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_fma",
+    "title": "half fma",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hfma"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half FMA computes a multiply-add with one rounding."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_fma.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_max",
+    "title": "half max",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hmax"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half maximum selects the larger finite operand."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_max.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_min",
+    "title": "half min",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hmin"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half minimum selects the smaller finite operand."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_min.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half_compare",
+    "title": "half compare",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hgt"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Half comparison yields a boolean."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half_compare.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half2_add",
+    "title": "half2 add",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hadd2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Packed half2 addition is componentwise."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half2_add.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half2_mul",
+    "title": "half2 mul",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hmul2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Packed half2 multiplication is componentwise."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half2_mul.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.half2_max",
+    "title": "half2 max",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__hmax2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Packed half2 maximum is componentwise."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/half2_max.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.fmaf_rn",
+    "title": "fmaf rn",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__fmaf_rn"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Explicit round-to-nearest float FMA."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/fmaf_rn.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.expf",
+    "title": "expf",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__expf"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Fast exponential maps zero to one."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/expf.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.frcp_rn",
+    "title": "frcp rn",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__frcp_rn"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Round-to-nearest reciprocal."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/frcp_rn.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.fdividef",
+    "title": "fdividef",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__fdividef"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Fast division returns exact representable results for these inputs."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/fdividef.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.float_to_tf32",
+    "title": "float to tf32",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__float_to_tf32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "TF32 conversion preserves an exactly representable input."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/float_to_tf32.cu"
+  },
+  {
+    "id": "sm80.cuda.numeric.bitcast",
+    "title": "Float integer bit interpretation",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__float_as_uint",
+      "__uint_as_float",
+      "__float_as_int",
+      "__int_as_float"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Float-to-integer bit casts preserve the underlying IEEE 754 bits."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm80/cuda/numeric/bitcast.cu"
+  },
+  {
+    "id": "sm80.ptx.execution.laneid",
+    "title": "PTX lane index",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "mov",
+      "%laneid"
+    ],
+    "variants": [
+      "mov.u32"
+    ],
+    "knowledge_points": [
+      "The laneid special register identifies each lane within a warp."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.warp_size"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/execution/laneid.cu"
+  },
+  {
+    "id": "sm80.ptx.numeric.mov_b32",
+    "title": "Bitwise register move",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "mov.b32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "mov.b32 preserves an exact bit pattern."
+    ],
+    "prerequisites": [
+      "sm80.ptx.execution.laneid"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/numeric/mov_b32.cu"
+  },
+  {
+    "id": "sm80.ptx.memory.ld_global",
+    "title": "Global load",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "ld.global"
+    ],
+    "variants": [
+      "ld.global.u32"
+    ],
+    "knowledge_points": [
+      "ld.global reads aligned global memory by its 64-bit address."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memcpy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/memory/ld_global.cu"
+  },
+  {
+    "id": "sm80.ptx.memory.st_global",
+    "title": "Global store",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "st.global"
+    ],
+    "variants": [
+      "st.global.u32"
+    ],
+    "knowledge_points": [
+      "st.global writes to an address in global memory."
+    ],
+    "prerequisites": [
+      "sm80.ptx.memory.ld_global"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/memory/st_global.cu"
+  },
+  {
+    "id": "sm80.ptx.memory.ld_shared",
+    "title": "Shared load",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "ld.shared"
+    ],
+    "variants": [
+      "ld.shared.u32"
+    ],
+    "knowledge_points": [
+      "ld.shared accesses a shared-memory byte address."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.cvta_generic_to_shared",
+      "sm80.cuda.synchronization.syncwarp"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/memory/ld_shared.cu"
+  },
+  {
+    "id": "sm80.ptx.memory.st_shared",
+    "title": "Shared store",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "st.shared"
+    ],
+    "variants": [
+      "st.shared.u32"
+    ],
+    "knowledge_points": [
+      "st.shared writes to a shared-memory byte address."
+    ],
+    "prerequisites": [
+      "sm80.ptx.memory.ld_shared"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/memory/st_shared.cu"
+  },
+  {
+    "id": "sm80.ptx.synchronization.bar_sync",
+    "title": "Named CTA barrier",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "bar.sync"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "bar.sync waits for its specified participating threads and orders their shared writes."
+    ],
+    "prerequisites": [
+      "sm80.cuda.synchronization.syncthreads"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "Two warps participate in one named barrier.",
+    "path": "sm80/ptx/synchronization/bar_sync.cu"
+  },
+  {
+    "id": "sm80.ptx.async.cp_async",
+    "title": "cp.async",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cp.async",
+      "cp.async.commit_group",
+      "cp.async.wait_group"
+    ],
+    "variants": [
+      "cp.async.ca.shared.global",
+      "cp.async.commit_group",
+      "cp.async.wait_group",
+      "cp.async.ca.shared.global.L2::128B"
+    ],
+    "knowledge_points": [
+      "Each lane submits a 4-byte global-to-shared copy; committing and waiting exposes its result."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.cvta_generic_to_shared",
+      "sm80.cuda.synchronization.syncwarp",
+      "sm80.cuda.runtime.memcpy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/async/cp_async.cu"
+  },
+  {
+    "id": "sm80.ptx.async.cp_async_cg",
+    "title": "cp.async.cg",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "cp.async.wait_all"
+    ],
+    "variants": [
+      "cp.async.cg.shared.global.L2::128B",
+      "cp.async.wait_all"
+    ],
+    "knowledge_points": [
+      "A .cg 16-byte copy with L2 prefetch hint becomes readable after wait_all."
+    ],
+    "prerequisites": [
+      "sm80.ptx.async.cp_async"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/async/cp_async_cg.cu"
+  },
+  {
+    "id": "sm80.ptx.matrix.ldmatrix",
+    "title": "ldmatrix",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "ldmatrix"
+    ],
+    "variants": [
+      "ldmatrix.sync.aligned.x1.m8n8.shared.b16",
+      "ldmatrix.sync.aligned.x2.m8n8.shared.b16",
+      "ldmatrix.sync.aligned.x4.m8n8.shared.b16"
+    ],
+    "knowledge_points": [
+      "Warp collectively loads 8x8 b16 matrices into packed registers; x1, x2 and x4 select matrix count. Register mapping is verified for all lanes."
+    ],
+    "prerequisites": [
+      "sm80.ptx.memory.ld_shared",
+      "sm80.cuda.synchronization.syncwarp"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/matrix/ldmatrix.cu"
+  },
+  {
+    "id": "sm80.ptx.matrix.ldmatrix_trans",
+    "title": "ldmatrix transpose",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "ldmatrix.trans"
+    ],
+    "variants": [
+      "ldmatrix.sync.aligned.x1.trans.m8n8.shared.b16",
+      "ldmatrix.sync.aligned.x2.trans.m8n8.shared.b16",
+      "ldmatrix.sync.aligned.x4.trans.m8n8.shared.b16"
+    ],
+    "knowledge_points": [
+      "Warp collectively loads 8x8 b16 matrices into packed registers; x1, x2 and x4 select matrix count. Transpose exchanges row and column."
+    ],
+    "prerequisites": [
+      "sm80.ptx.matrix.ldmatrix"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/matrix/ldmatrix_trans.cu"
+  },
+  {
+    "id": "sm80.ptx.matrix.mma_sync_f32",
+    "title": "mma.sync f32 accumulator",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "mma.sync.f32"
+    ],
+    "variants": [
+      "mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32"
+    ],
+    "knowledge_points": [
+      "Each lane contributes packed FP16 input fragments; all 128 output elements equal 16*1*2+1."
+    ],
+    "prerequisites": [
+      "sm80.ptx.matrix.ldmatrix",
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/matrix/mma_sync_f32.cu"
+  },
+  {
+    "id": "sm80.ptx.matrix.mma_sync_f16",
+    "title": "mma.sync f16 accumulator",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "mma.sync.f16"
+    ],
+    "variants": [
+      "mma.sync.aligned.m16n8k16.row.col.f16.f16.f16.f16"
+    ],
+    "knowledge_points": [
+      "Each lane contributes packed FP16 input fragments; all 128 output elements equal 16*1*2+1."
+    ],
+    "prerequisites": [
+      "sm80.ptx.matrix.ldmatrix",
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/matrix/mma_sync_f16.cu"
+  },
+  {
+    "id": "sm80.ptx.synchronization.mbarrier_arrive",
+    "title": "mbarrier arrival and state",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "mbarrier.init",
+      "mbarrier.arrive",
+      "mbarrier.test_wait",
+      "mbarrier.inval"
+    ],
+    "variants": [
+      "mbarrier.init.shared.b64",
+      "mbarrier.arrive.shared.b64",
+      "mbarrier.test_wait.shared.b64"
+    ],
+    "knowledge_points": [
+      "One arrival per lane completes the phase; test_wait on the state waits for all shared writes."
+    ],
+    "prerequisites": [
+      "sm80.ptx.synchronization.bar_sync",
+      "sm80.cuda.memory.cvta_generic_to_shared"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm80/ptx/synchronization/mbarrier_arrive.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.launch_bounds",
+    "title": "Kernel launch bounds",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__launch_bounds__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A kernel annotated with a 32-thread maximum reports that launch limit."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.function_attributes"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/execution/launch_bounds.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.alignment",
+    "title": "CUDA data alignment",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__align__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Explicit alignment ensures a vector-sized structure has the expected size and alignment."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.shared_memory"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/alignment.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.forceinline",
+    "title": "Device inline function",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__forceinline__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A force-inline device function is usable from a kernel; the result checks its function semantics."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/execution/forceinline.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.vector_load",
+    "title": "Vectorized memory access",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "float4",
+      "int4"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Aligned vector loads and stores preserve all four components."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.alignment",
+      "sm80.cuda.runtime.memcpy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/vector_load.cu"
+  },
+  {
+    "id": "sm80.combination.warp.warp_reduce",
+    "title": "Warp shuffle reduction",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "warp",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [],
+    "knowledge_points": [
+      "XOR shuffle tree sums one value from each lane; all 32 lanes receive the same sum."
+    ],
+    "prerequisites": [
+      "sm80.cuda.warp.shfl_xor_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/combination/warp/warp_reduce.cu"
+  },
+  {
+    "id": "sm80.combination.memory.atomic_max_float",
+    "title": "Float maximum via CAS",
+    "stage": "sm80",
+    "kind": "combination",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [],
+    "variants": [
+      "atomicMaxFloat"
+    ],
+    "knowledge_points": [
+      "CAS loop implements atomic maximum for finite floating-point values including negatives."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.atomic_cas",
+      "sm80.cuda.numeric.bitcast"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/combination/memory/atomic_max_float.cu"
+  },
+  {
+    "id": "sm80.cuda.execution.function_qualifiers",
+    "title": "Host/device/kernel function qualifiers",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "execution",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__host__",
+      "__device__",
+      "__global__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A host-device function returns the same value on both sides; a global function executes on device and invokes a device function."
+    ],
+    "prerequisites": [
+      "sm80.cuda.execution.thread_index"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/execution/function_qualifiers.cu"
+  },
+  {
+    "id": "sm80.cuda.memory.restrict_pointer",
+    "title": "Restrict-qualified pointers",
+    "stage": "sm80",
+    "kind": "cuda",
+    "topic": "memory",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "__restrict__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Independent input and output allocations meet the no-alias contract; kernel results agree with an ordinary reference."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.memcpy"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm80/cuda/memory/restrict_pointer.cu"
+  },
+  {
+    "id": "sm80.ptx.synchronization.bar_arrive",
+    "title": "Split CTA named barrier",
+    "stage": "sm80",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_80",
+    "learned": false,
+    "primitives": [
+      "bar.arrive"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "A producer warp arrives without waiting; consumer warp waits for both warps before reading shared payload."
+    ],
+    "prerequisites": [
+      "sm80.ptx.synchronization.bar_sync"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "Producer and consumer each occupy one warp.",
+    "path": "sm80/ptx/synchronization/bar_arrive.cu"
+  },
+  {
+    "id": "sm90.ptx.synchronization.mbarrier_parity",
+    "title": "mbarrier phase parity",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "synchronization",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "mbarrier.try_wait.parity"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Repeated arrivals complete consecutive phases; try_wait.parity tests the old parity."
+    ],
+    "prerequisites": [
+      "sm80.ptx.synchronization.mbarrier_arrive"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm90/ptx/synchronization/mbarrier_parity.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.stmatrix",
+    "title": "stmatrix",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "stmatrix"
+    ],
+    "variants": [
+      "stmatrix.sync.aligned.x1.m8n8.shared.b16",
+      "stmatrix.sync.aligned.x2.m8n8.shared.b16",
+      "stmatrix.sync.aligned.x4.m8n8.shared.b16"
+    ],
+    "knowledge_points": [
+      "Warp stores packed register fragments into one, two, or four shared-memory matrices; every element is checked."
+    ],
+    "prerequisites": [
+      "sm80.ptx.matrix.ldmatrix"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm90/ptx/matrix/stmatrix.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.stmatrix_trans",
+    "title": "stmatrix transpose",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "stmatrix.trans"
+    ],
+    "variants": [
+      "stmatrix.sync.aligned.x1.trans.m8n8.shared.b16",
+      "stmatrix.sync.aligned.x2.trans.m8n8.shared.b16",
+      "stmatrix.sync.aligned.x4.trans.m8n8.shared.b16"
+    ],
+    "knowledge_points": [
+      "Warp stores packed register fragments into one, two, or four shared-memory matrices; every element is checked."
+    ],
+    "prerequisites": [
+      "sm90.ptx.matrix.stmatrix"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm90/ptx/matrix/stmatrix_trans.cu"
+  },
+  {
+    "id": "sm90.cuda.numeric.fp8_conversion",
+    "title": "FP8 conversion",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "__nv_fp8_e4m3",
+      "__nv_fp8_e5m2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Finite exactly representable numbers survive E4M3 and E5M2 conversions."
+    ],
+    "prerequisites": [
+      "sm80.cuda.numeric.half_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm90/cuda/numeric/fp8_conversion.cu"
+  },
+  {
+    "id": "sm90.cuda.numeric.fp8_raw_conversion",
+    "title": "FP8 raw conversion",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "__nv_cvt_float_to_fp8",
+      "__nv_cvt_fp8_to_halfraw"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Raw FP8 encoding of 1.0 in E4M3 is 0x38; conversion to half preserves the value."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm90/cuda/numeric/fp8_raw_conversion.cu"
+  },
+  {
+    "id": "sm90.cuda.numeric.fp8x2_conversion",
+    "title": "Packed FP8 conversion",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "numeric",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "__nv_cvt_float2_to_fp8x2"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two E4M3 values are packed into a 16-bit result."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8_raw_conversion"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-math-api/"
+    ],
+    "path": "sm90/cuda/numeric/fp8x2_conversion.cu"
+  },
+  {
+    "id": "sm90.cuda.cluster.cluster_group",
+    "title": "Thread block cluster",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "cluster",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "this_cluster",
+      "cluster_group::block_rank",
+      "cluster_group::sync",
+      "cluster_group::map_shared_rank",
+      "__cluster_dims__"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Cluster group reports rank and enables access to another block’s shared memory."
+    ],
+    "prerequisites": [
+      "sm80.cuda.synchronization.syncthreads",
+      "sm80.cuda.execution.grid_dim"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    ],
+    "path": "sm90/cuda/cluster/cluster_group.cu"
+  },
+  {
+    "id": "sm90.ptx.async.bulk_load",
+    "title": "Bulk global to shared copy",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cp.async.bulk.shared::cta.global",
+      "mbarrier.arrive.expect_tx",
+      "fence.proxy.async.shared::cta"
+    ],
+    "variants": [
+      "mbarrier.arrive.expect_tx.shared::cta.b64"
+    ],
+    "knowledge_points": [
+      "One thread initiates a bulk copy; the transaction barrier completes only after expected bytes arrive."
+    ],
+    "prerequisites": [
+      "sm90.ptx.synchronization.mbarrier_parity",
+      "sm80.ptx.async.cp_async"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm90/ptx/async/bulk_load.cu"
+  },
+  {
+    "id": "sm90.ptx.async.bulk_store",
+    "title": "Bulk shared to global copy",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "async",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cp.async.bulk.global.shared::cta",
+      "cp.async.bulk.commit_group",
+      "cp.async.bulk.wait_group"
+    ],
+    "variants": [
+      "cp.async.bulk.global.shared::cta.bulk_group"
+    ],
+    "knowledge_points": [
+      "Generic shared writes are published to the async proxy by fence; commit and wait complete the bulk store."
+    ],
+    "prerequisites": [
+      "sm90.ptx.async.bulk_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "sm90/ptx/async/bulk_store.cu"
+  },
+  {
+    "id": "sm90.cuda.tma.tensor_map",
+    "title": "Tensor map descriptor",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "tma",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cuTensorMapEncodeTiled"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Driver API encodes a 2D tiled tensor with contiguous dimension first and byte strides for outer dimensions."
+    ],
+    "prerequisites": [
+      "sm80.cuda.runtime.malloc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-driver-api/"
+    ],
+    "driver_api": true,
+    "path": "sm90/cuda/tma/tensor_map.cu"
+  },
+  {
+    "id": "sm90.ptx.tma.tma_load",
+    "title": "Tensor map load",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "tma",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cp.async.bulk.tensor.2d.shared::cluster.global.mbarrier::complete_tx::bytes"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "TMA copies a two-dimensional global tile into shared memory; mbarrier tracks a 256-byte transaction."
+    ],
+    "prerequisites": [
+      "sm90.cuda.tma.tensor_map",
+      "sm90.ptx.async.bulk_load"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "driver_api": true,
+    "path": "sm90/ptx/tma/tma_load.cu"
+  },
+  {
+    "id": "sm90.ptx.tma.tma_store",
+    "title": "Tensor map store",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "tma",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cp.async.bulk.tensor.2d.global.shared::cta.bulk_group"
+    ],
+    "variants": [
+      "cp.async.bulk.wait_group.read"
+    ],
+    "knowledge_points": [
+      "TMA writes shared tiles to a two-dimensional global tensor; bulk group wait completes the store.",
+      "Waiting on reads permits safe reuse of the source shared buffer; a full wait completes destination writes."
+    ],
+    "prerequisites": [
+      "sm90.ptx.tma.tma_load",
+      "sm90.ptx.async.bulk_store"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "driver_api": true,
+    "path": "sm90/ptx/tma/tma_store.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.wgmma_ss",
+    "title": "WGMMA shared/shared",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "wgmma.mma_async.ss",
+      "wgmma.fence",
+      "wgmma.commit_group",
+      "wgmma.wait_group"
+    ],
+    "variants": [
+      "wgmma.mma_async.sync.aligned.m64n8k16.f32.f16.f16",
+      "wgmma.mma_async.sync.aligned.m64n128k16.f32.f16.f16",
+      "wgmma.mma_async.sync.aligned.m64n128k16.f16.f16.f16",
+      "wgmma.fence.sync.aligned",
+      "wgmma.commit_group.sync.aligned",
+      "wgmma.wait_group.sync.aligned"
+    ],
+    "knowledge_points": [
+      "All 128 warpgroup lanes participate; all accumulator values match 16*1*2+1.",
+      "Fence, group commit and wait establish the async register lifetime."
+    ],
+    "prerequisites": [
+      "sm80.ptx.matrix.mma_sync_f32",
+      "sm90.ptx.async.bulk_store"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "WGMMA requires one 128-thread warpgroup.",
+    "path": "sm90/ptx/matrix/wgmma_ss.cu"
+  },
+  {
+    "id": "sm90.ptx.matrix.wgmma_rs",
+    "title": "WGMMA register/shared",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "wgmma.mma_async.rs"
+    ],
+    "variants": [
+      "wgmma.mma_async.sync.aligned.m64n8k16.f32.f16.f16",
+      "wgmma.mma_async.sync.aligned.m64n128k16.f32.f16.f16",
+      "wgmma.mma_async.sync.aligned.m64n128k16.f16.f16.f16"
+    ],
+    "knowledge_points": [
+      "All 128 warpgroup lanes participate; all accumulator values match 16*1*2+1.",
+      "Fence, group commit and wait establish the async register lifetime."
+    ],
+    "prerequisites": [
+      "sm90.ptx.matrix.wgmma_ss"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "WGMMA requires one 128-thread warpgroup.",
+    "path": "sm90/ptx/matrix/wgmma_rs.cu"
+  },
+  {
+    "id": "sm90.ptx.execution.setmaxnreg",
+    "title": "Warpgroup register budget",
+    "stage": "sm90",
+    "kind": "ptx",
+    "topic": "execution",
+    "target": "sm_90a",
+    "learned": false,
+    "primitives": [
+      "setmaxnreg.dec",
+      "setmaxnreg.inc"
+    ],
+    "variants": [
+      "setmaxnreg.dec.sync.aligned.u32",
+      "setmaxnreg.inc.sync.aligned.u32"
+    ],
+    "knowledge_points": [
+      "Two warpgroups transfer register budget: producer reduces its limit to 32 and consumer raises its limit to 192. A live 128-register array forces a sufficiently large initial register budget."
+    ],
+    "prerequisites": [
+      "sm90.ptx.matrix.wgmma_ss",
+      "sm80.cuda.execution.launch_bounds"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "Two warpgroups participate in register allocation.",
+    "path": "sm90/ptx/execution/setmaxnreg.cu"
+  },
+  {
+    "id": "sm90.cuda.runtime.driver_entry_point",
+    "title": "Driver entry point lookup",
+    "stage": "sm90",
+    "kind": "cuda",
+    "topic": "runtime",
+    "target": "sm_90",
+    "learned": false,
+    "primitives": [
+      "cudaGetDriverEntryPointByVersion"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Versioned lookup returns a callable pointer for cuTensorMapEncodeTiled."
+    ],
+    "prerequisites": [
+      "sm90.cuda.tma.tensor_map"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/cuda-runtime-api/"
+    ],
+    "path": "sm90/cuda/runtime/driver_entry_point.cu"
+  },
+  {
+    "id": "blackwell.ptx.numeric.cvt_fp4",
+    "title": "Packed FP4 conversion",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "numeric",
+    "target": "sm_120a",
+    "learned": false,
+    "primitives": [
+      "cvt.rn.satfinite.e2m1x2.f32"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "Two exactly representable FP32 inputs convert to packed E2M1 values; 1.0 encodes as 2, 2.0 as 4."
+    ],
+    "prerequisites": [
+      "sm90.cuda.numeric.fp8_raw_conversion",
+      "sm80.ptx.numeric.mov_b32"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "blackwell/ptx/numeric/cvt_fp4.cu"
+  },
+  {
+    "id": "blackwell.ptx.matrix.mma_block_scaled",
+    "title": "SM120 block-scaled MMA",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_120a",
+    "learned": false,
+    "primitives": [
+      "mma.sync.block_scale"
+    ],
+    "variants": [
+      "mma.sync.aligned.kind::mxf4nvf4.block_scale.scale_vec::4X.m16n8k64.row.col.f32.e2m1.e2m1.f32.ue4m3"
+    ],
+    "knowledge_points": [
+      "Warp-level FP4 block-scaled MMA takes packed E2M1 fragments and UE4M3 scale factors; all unit inputs should sum to 64."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.numeric.cvt_fp4",
+      "sm80.ptx.matrix.mma_sync_f32"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "blackwell/ptx/matrix/mma_block_scaled.cu"
+  },
+  {
+    "id": "blackwell.ptx.tensor_memory.tmem_alloc",
+    "title": "Tensor memory allocation",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "tensor_memory",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "tcgen05.alloc",
+      "tcgen05.relinquish_alloc_permit",
+      "tcgen05.dealloc"
+    ],
+    "variants": [],
+    "knowledge_points": [
+      "One warp collectively reserves 32 tensor-memory columns, then relinquishes the allocation permit and releases storage."
+    ],
+    "prerequisites": [
+      "sm80.cuda.memory.cvta_generic_to_shared",
+      "sm80.cuda.synchronization.syncwarp"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "blackwell/ptx/tensor_memory/tmem_alloc.cu"
+  },
+  {
+    "id": "blackwell.ptx.tensor_memory.tmem_store_load",
+    "title": "Tensor memory store/load",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "tensor_memory",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "tcgen05.st",
+      "tcgen05.ld",
+      "tcgen05.wait::st",
+      "tcgen05.wait::ld"
+    ],
+    "variants": [
+      "tcgen05.st.sync.aligned.32x32b.x1.b32",
+      "tcgen05.ld.sync.aligned.32x32b.x1.b32"
+    ],
+    "knowledge_points": [
+      "Each of four warps owns 32 tensor-memory data paths; async stores and loads are explicitly waited on."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.tensor_memory.tmem_alloc"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "Four warps cover all 128 tensor-memory data paths.",
+    "path": "blackwell/ptx/tensor_memory/tmem_store_load.cu"
+  },
+  {
+    "id": "blackwell.ptx.matrix.tcgen05_mma",
+    "title": "SM100 Tensor Core MMA",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "tcgen05.mma",
+      "tcgen05.commit",
+      "tcgen05.fence::after_thread_sync"
+    ],
+    "variants": [
+      "tcgen05.mma.cta_group::1.kind::f16",
+      "tcgen05.commit.cta_group::1.mbarrier::arrive::one.b64",
+      "tcgen05.fence::before_thread_sync"
+    ],
+    "knowledge_points": [
+      "A single thread issues FP16 128x8x16 MMA into tensor memory; mbarrier completion precedes four-warp tensor-memory loads."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.tensor_memory.tmem_store_load",
+      "sm90.ptx.matrix.wgmma_ss",
+      "sm90.ptx.synchronization.mbarrier_parity"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "Four warps cover all 128 tensor-memory rows.",
+    "path": "blackwell/ptx/matrix/tcgen05_mma.cu"
+  },
+  {
+    "id": "blackwell.ptx.matrix.ldmatrix_fp4",
+    "title": "Sub-byte ldmatrix",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "matrix",
+    "target": "sm_120a",
+    "learned": false,
+    "primitives": [
+      "ldmatrix.b4x16_p64"
+    ],
+    "variants": [
+      "ldmatrix.sync.aligned.m8n16.x1.shared.b8x16.b4x16_p64"
+    ],
+    "knowledge_points": [
+      "Load eight rows of sixteen packed four-bit elements with 64 bits of padding per row; unpack each element into a byte."
+    ],
+    "prerequisites": [
+      "sm80.ptx.matrix.ldmatrix",
+      "blackwell.ptx.numeric.cvt_fp4"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "path": "blackwell/ptx/matrix/ldmatrix_fp4.cu"
+  },
+  {
+    "id": "blackwell.ptx.tensor_memory.tcgen05_copy",
+    "title": "SM100 shared to tensor memory copy",
+    "stage": "blackwell",
+    "kind": "ptx",
+    "topic": "tensor_memory",
+    "target": "sm_100a",
+    "learned": false,
+    "primitives": [
+      "tcgen05.cp"
+    ],
+    "variants": [
+      "tcgen05.cp.cta_group::1.128x256b"
+    ],
+    "knowledge_points": [
+      "A single thread copies 128 rows by 256 bits from shared memory into tensor memory; a transaction barrier precedes the warp loads."
+    ],
+    "prerequisites": [
+      "blackwell.ptx.matrix.tcgen05_mma"
+    ],
+    "references": [
+      "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
+    ],
+    "warp_reason": "Four warps cover all 128 tensor-memory lanes.",
+    "path": "blackwell/ptx/tensor_memory/tcgen05_copy.cu"
+  }
+]
