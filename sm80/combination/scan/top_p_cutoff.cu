@@ -42,6 +42,7 @@ __global__ void top_p_cutoff_kernel(int* out) {
         float prior = __shfl_up_sync(0xffffffff, s, d);
         if (lane >= d) s += prior;
     }
+    // 保留 exclusive 累积概率小于 p 的 token, 包括第一个使累计概率达到阈值的 token.
     float before = lane == 0 ? 0.f : s - p;
     out[lane] = before < .75f;
 }

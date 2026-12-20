@@ -43,6 +43,7 @@ __global__ void occupancy_kernel(int* p) { p[threadIdx.x] = threadIdx.x; }
 int main() {
     int blocks = 0, device = 0, limit = 0;
     CUDA_CHECK(cudaGetDevice(&device));
+    // 根据 kernel, block 大小及 dynamic shared memory 字节数查询每个 SM 的最大常驻 block 数.
     CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&blocks, occupancy_kernel, 32, 0));
     CUDA_CHECK(cudaDeviceGetAttribute(&limit, cudaDevAttrMaxBlocksPerMultiprocessor, device));
     verify::require(blocks > 0 && blocks <= limit);

@@ -47,6 +47,7 @@ __global__ void recursive_device_launch_kernel(int* out, int start, int count) {
     if (count <= 4) {
         for (int i = start; i < start + count; ++i) out[i] = i + 7;
     } else {
+        // 将区间切成互不重叠的子区间, count 为奇数时余数分配给右区间.
         int left = count / 2;
         recursive_device_launch_kernel<<<1, 1>>>(out, start, left);
         recursive_device_launch_kernel<<<1, 1>>>(out, start + left, count - left);

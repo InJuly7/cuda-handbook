@@ -53,6 +53,7 @@ __global__ void quadrant_partition_kernel(const float2* in, float2* out, int* bo
     __syncthreads();
     if (t < 19) atomicAdd(count + quadrant(in[t]), 1);
     __syncthreads();
+    // 对四个象限的计数求 exclusive 前缀和, 得到连续子区间的起始位置.
     if (t == 0) {
         int sum = 0;
         for (int q = 0; q < 4; ++q) {
@@ -63,6 +64,7 @@ __global__ void quadrant_partition_kernel(const float2* in, float2* out, int* bo
         boundaries[4] = sum;
     }
     __syncthreads();
+    // 将每个点写入所属象限内的唯一位置.
     if (t < 19) out[atomicAdd(cursor + quadrant(in[t]), 1)] = in[t];
 }
 int main() {

@@ -40,6 +40,7 @@
         }                                                                                                   \
     } while (0)
 
+// 一个 half2 将两个 binary16 值封装在 32 位对象中.
 __global__ void half2_conversion_kernel(float* out) { out[threadIdx.x] = __half22float2(__float22half2_rn(make_float2(1.5f, 2.5f))).y; }
 
 int main() {

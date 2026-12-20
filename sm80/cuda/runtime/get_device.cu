@@ -42,6 +42,7 @@ int main() {
     int count = 0, device = -1;
     CUDA_CHECK(cudaGetDeviceCount(&count));
     verify::require(count > 0);
+    // 将编号 0 的 device 设置为当前 host 线程使用的 device.
     CUDA_CHECK(cudaSetDevice(0));
     CUDA_CHECK(cudaGetDevice(&device));
     verify::require(device == 0);

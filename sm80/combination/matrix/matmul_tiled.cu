@@ -46,9 +46,11 @@ __global__ void matmul_tiled_kernel(const int* in, int* out) {
     int x = threadIdx.x, y = threadIdx.y, r = blockIdx.y * 4 + y, c = blockIdx.x * 4 + x;
     int sum = 0;
     for (int tile = 0; tile < 9; tile += 4) {
+        // 协作加载 A 和 B 的 tile, 对越界元素补 0.
         a[y][x] = (r < 5 && tile + x < 9) ? in[r * 9 + tile + x] : 0;
         b[y][x] = (tile + y < 9 && c < 7) ? in[45 + (tile + y) * 7 + c] : 0;
         __syncthreads();
+        // 复用 shared memory 中的行和列计算当前输出, 计算完成后才能覆盖 tile.
         for (int k = 0; k < 4; ++k) sum += a[y][k] * b[k][x];
         __syncthreads();
     }

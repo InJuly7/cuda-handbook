@@ -43,6 +43,7 @@ __global__ void expert_prefix_offsets_kernel(int* out) {
         int tokens = 0, tiles = 0;
         for (int e = 0; e < lane; ++e) {
             tokens += counts[e];
+            // 先把之前每个 expert 的行数向上取整到完整 tile, 再累加 padding 后的偏移.
             tiles += (counts[e] + 3) / 4;
         }
         out[2 * lane] = tokens;

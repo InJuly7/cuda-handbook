@@ -40,6 +40,7 @@
     } while (0)
 
 __global__ void cub_radix_sort_kernel(int* out) {
+    // 在 block 范围内对每个 lane 的两个 key 排序, 同时保留对应的 token ID.
     using Sort = cub::BlockRadixSort<float, 32, 2, int>;
     __shared__ typename Sort::TempStorage scratch;
     int i = threadIdx.x;

@@ -35,6 +35,7 @@
         }                                                                                                   \
     } while (0)
 
+// __umulhi 返回两个无符号整数完整 64 位乘积的高 32 位.
 __global__ void umulhi_kernel(unsigned* out) { out[threadIdx.x] = __umulhi(0xffffffffu, threadIdx.x + 1); }
 int main() {
     unsigned host[32]{}, *device = nullptr;

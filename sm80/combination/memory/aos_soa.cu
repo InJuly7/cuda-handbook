@@ -45,6 +45,7 @@
 
 __global__ void aos_soa_kernel(const float2* in, float* x, float* y) {
     int i = threadIdx.x;
+    // 将交错存储的结构体拆成连续字段数组, 使同一字段的访问可以合并.
     x[i] = in[i].x;
     y[i] = in[i].y;
 }

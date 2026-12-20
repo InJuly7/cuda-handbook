@@ -43,6 +43,7 @@
 __global__ void pooling_activation_kernel(const int* in, int* out) {
     int t = threadIdx.x;
     if (t >= 6) return;
+    // 两个维度的步长均为 2, 每个输出对应互不重叠的 2x2 pooling 窗口.
     int x = 2 * (t % 3), y = 2 * (t / 3), sum = 0;
     for (int dy = 0; dy < 2; ++dy)
         for (int dx = 0; dx < 2; ++dx) sum += in[(y + dy) * 6 + x + dx];

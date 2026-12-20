@@ -50,7 +50,9 @@
         }                                                                                                   \
     } while (0)
 
+// constant memory 在 device 端为只读, host 通过 symbol copy 初始化 weights.
 __constant__ int weights[4];
+// 所有 lane 同时读取 weights[0] 时, constant cache 可以广播同一地址的数据.
 __global__ void constant_memory_kernel(int* out) { out[threadIdx.x] = weights[0] + weights[threadIdx.x % 4]; }
 int main() {
     int values[4] = {3, 7, 11, 19}, host[32]{}, *p = nullptr;

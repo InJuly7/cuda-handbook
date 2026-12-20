@@ -54,7 +54,8 @@ def outputs(curriculum, lessons, timestamps):
         base = ROOT / stage["id"]
         items = [x for x in lessons if x["stage"] == stage["id"]]
         total = f"{sum(x['learned'] for x in items)} / {len(items)}"
-        order.extend([f"## {stage['title']}", "", *[row(x, ROOT, timestamps) for x in items], ""])
+        order.extend([f"<details><summary>{stage['title']} ({total})</summary>", "",
+                      *[row(x, ROOT, timestamps) for x in items], "", "</details>", ""])
         progress.extend([f"<details><summary>{stage['title']} ({total})</summary>", ""])
         stage_doc = [f"# {stage['title']}", "", stage["description"], "", f"已学习 {total}", ""]
         grouped = defaultdict(list)

@@ -48,6 +48,7 @@ __global__ void kogge_stone_kernel(const int* in, int* out) {
     for (int stride = 1; stride < 32; stride *= 2) {
         int sum = buffers[current][t];
         if (t >= stride) sum += buffers[current][t - stride];
+        // 每轮将结果写入另一块 buffer, 确保读取仍然使用上一轮的数据.
         buffers[current ^ 1][t] = sum;
         __syncthreads();
         current ^= 1;

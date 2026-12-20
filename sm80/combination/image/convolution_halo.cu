@@ -44,6 +44,7 @@
 
 __constant__ int filter[3];
 __global__ void convolution_halo_kernel(const int* in, int* out) {
+    // 将 32 个内部元素及左右各一个 halo 存入 shared memory, 覆盖所有 filter 窗口.
     __shared__ int tile[34];
     int t = threadIdx.x, base = blockIdx.x * 32;
     for (int j = t; j < 34; j += 32) {

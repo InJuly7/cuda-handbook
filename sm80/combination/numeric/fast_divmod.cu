@@ -37,6 +37,7 @@
 
 __global__ void fast_divmod_kernel(unsigned* out) {
     unsigned i = threadIdx.x * 231u + 7;
+    // 乘以 3 的定点倒数, 取乘积的高 32 位再右移一次得到商.
     unsigned q = __umulhi(i, 0xaaaaaaabu) >> 1;
     out[2 * threadIdx.x] = q;
     out[2 * threadIdx.x + 1] = i - 3 * q;

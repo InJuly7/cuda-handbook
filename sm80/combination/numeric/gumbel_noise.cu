@@ -37,6 +37,7 @@
 
 __global__ void gumbel_noise_kernel(float* out) {
     float u = float(threadIdx.x + 1) / 32;
+    // 对 -log(u) 设置正数下界, 使 u 为 1 时外层 log 仍然得到有限值.
     out[threadIdx.x] = -logf(fmaxf(-logf(u), 1e-20f));
 }
 int main() {

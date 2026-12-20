@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 META = re.compile(r"\A/\* demo-meta\s*\n(.*?)\n\*/", re.S)
+COMMENTS = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|//[^\n]*|/\*.*?\*/""", re.S)
 REQUIRED = {
     "id", "title", "target", "stage", "kind", "topic", "learned",
     "primitives", "variants", "knowledge_points", "prerequisites", "references",
@@ -30,7 +31,8 @@ def load():
                 raise ValueError(f"{path}: invalid or duplicate id")
             if len(content.splitlines()) > 200:
                 raise ValueError(f"{path}: exceeds 200 lines")
-            if re.search(r"[\u3400-\u9fff]", content[match.end():]):
+            code = COMMENTS.sub(lambda match: match[1] or " ", content[match.end():])
+            if re.search(r"[\u3400-\u9fff]", code):
                 raise ValueError(f"{path}: Chinese text in source")
             if data["stage"] != stage or data["target"] not in stages[stage]["targets"]:
                 raise ValueError(f"{path}: invalid architecture")

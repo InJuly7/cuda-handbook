@@ -61,6 +61,7 @@ __global__ void merge_ring_buffer_kernel(const int* in, int* out) {
     for (int start = 0; start < 29; start += 4) {
         int end = start + 4;
         if (end > 29) end = 29;
+        // 对 chunk 的两端求 co-rank, 只将对应输入区间加载到取模索引的 shared slot 中.
         int a0 = co_rank(start, in, 15, in + 15, 14), a1 = co_rank(end, in, 15, in + 15, 14);
         int b0 = start - a0, b1 = end - a1;
         if (t < a1 - a0) a[(a0 + t) % 8] = in[a0 + t];

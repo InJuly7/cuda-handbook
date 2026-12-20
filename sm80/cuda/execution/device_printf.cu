@@ -42,6 +42,7 @@
     } while (0)
 
 __global__ void device_printf_kernel(int* out) {
+    // device printf 返回处理的参数个数, host 同步操作会刷新缓冲的输出.
     if (threadIdx.x == 0) out[0] = printf("lane=%d\n", int(threadIdx.x));
 }
 int main() {

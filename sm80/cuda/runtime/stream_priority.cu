@@ -45,6 +45,7 @@
 
 int main() {
     int least = 0, greatest = 0, priority = 0;
+    // 优先级的数值越小, 调度优先级越高, 通过 API 查询支持的范围.
     CUDA_CHECK(cudaDeviceGetStreamPriorityRange(&least, &greatest));
     verify::require(greatest <= least);
     cudaStream_t stream{};

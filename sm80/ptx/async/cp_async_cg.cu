@@ -48,6 +48,7 @@ __global__ void cp_async_cg_kernel(const int* input, int* output) {
     __shared__ __align__(16) int tile[128];
     unsigned offset = threadIdx.x * 4;
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(tile + offset));
+    // .cg 的 16 字节拷贝经过 L2 并绕过 L1, L2::128B 是预取大小 hint.
     CP_ASYNC_CG(address, input + offset, 16);
     CP_ASYNC_WAIT_ALL();
     __syncwarp();

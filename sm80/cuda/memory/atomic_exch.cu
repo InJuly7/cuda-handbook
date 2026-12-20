@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// atomicExch 将指定地址的值替换为 9, 并返回旧值.
 __global__ void atomic_exch_kernel(int* out) { atomicExch(out, 9); }
 
 int main() {

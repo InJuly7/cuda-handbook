@@ -41,6 +41,7 @@
 __global__ void lg2_approx_kernel(float* out) {
     float x = float(1 << (threadIdx.x % 5));
     float result;
+    // 计算以 2 为底的近似对数, 本例输入为正的 2 的幂.
     LG2_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

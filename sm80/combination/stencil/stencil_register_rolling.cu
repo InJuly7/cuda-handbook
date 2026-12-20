@@ -55,6 +55,7 @@ __global__ void stencil_register_rolling_kernel(const int* in, int* out) {
             out[z * 30 + t] = value;
         }
         __syncthreads();
+        // 在寄存器中滚动更新三个 z 平面的值, 每次只加载下一个平面的新值.
         previous = current;
         current = next;
         next = (t < 30 && z + 2 < 5) ? in[(z + 2) * 30 + t] : 0;

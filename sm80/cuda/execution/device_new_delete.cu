@@ -46,6 +46,7 @@
 struct Value {
     int* state;
     int number;
+    // 构造和析构函数在 device 执行, 通过 state 记录对象的生命周期.
     __device__ Value(int* s, int n) : state(s), number(n) { *state = 1; }
     __device__ ~Value() { *state = 3; }
 };

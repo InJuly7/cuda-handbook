@@ -44,6 +44,7 @@
 __global__ void bar_sync_kernel(int* out) {
     __shared__ int data[64];
     data[threadIdx.x] = threadIdx.x;
+    // 编号 1 的 named barrier 等待指定的 64 个线程, 并对它们的内存访问建立顺序.
     BAR_SYNC(1, 64);
     out[threadIdx.x] = data[(threadIdx.x + 32) % 64];
 }

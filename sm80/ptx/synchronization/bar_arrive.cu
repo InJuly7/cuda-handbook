@@ -46,8 +46,10 @@ __global__ void bar_arrive_kernel(int* out) {
     __shared__ int s[32];
     if (threadIdx.x < 32) {
         s[threadIdx.x] = threadIdx.x + 1;
+        // 第一个 warp 到达 barrier 1 后直接继续执行, 不等待其他线程.
         BAR_ARRIVE(1, 64);
     } else {
+        // consumer warp 等待所有 64 个参与线程到达该 barrier.
         BAR_SYNC(1, 64);
         out[threadIdx.x - 32] = s[threadIdx.x - 32];
     }

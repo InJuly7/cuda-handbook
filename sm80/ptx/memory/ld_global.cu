@@ -44,6 +44,7 @@
 
 __global__ void ld_global_kernel(unsigned* out) {
     unsigned value;
+    // 加载一个 32 位 word, l 约束传递 64 位 global memory 地址.
     LD_GLOBAL_U32(value, out);
     out[threadIdx.x + 1] = value;
 }

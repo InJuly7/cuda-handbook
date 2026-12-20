@@ -6,11 +6,10 @@ import re
 import subprocess
 from pathlib import Path
 
-from catalog import ROOT, load
+from catalog import COMMENTS, ROOT, load
 
 SUFFIXES = {".cu", ".cuh", ".h", ".hpp", ".cpp", ".ptx"}
 CALL = re.compile(r"\b((?:__\w+|cuda[A-Z]\w+|atomic[A-Z]\w+|cuTensorMap\w+))\s*(?:<[^<>\n]*>)?\s*\(")
-COMMENTS = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|//[^\n]*|/\*.*?\*/""", re.S)
 QUALIFIERS = re.compile(r"\b(?:__forceinline__|__shared__|__global__|__device__|__host__|__restrict__|__constant__)\b")
 PTX = re.compile(r'"\s*(?:@!?\w+\s+)?([a-z][\w]*(?:\.[\w:]+)+)(?=\s|;|\\n)')
 

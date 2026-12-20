@@ -40,6 +40,7 @@
 __global__ void gated_mla_epilogue_kernel(float* out) {
     int i = threadIdx.x;
     float a = float(i % 7 - 3), g = float(i % 5 - 2);
+    // 将独立激活 a 乘以 sigmoid(g), 最后将结果舍入为 BF16.
     out[i] = __bfloat162float(__float2bfloat16(a / (1.f + expf(-g))));
 }
 int main() {

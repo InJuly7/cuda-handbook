@@ -43,6 +43,7 @@ __global__ void candidate_spill_kernel(int* out) {
     __syncwarp();
     if (i % 2 == 0) {
         int pos = atomicAdd(&count, 1);
+        // 前 8 个候选保留在 shared memory 中, 其余候选溢出到全局输出.
         if (pos < 8)
             local[pos] = i;
         else

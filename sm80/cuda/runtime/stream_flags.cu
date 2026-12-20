@@ -48,6 +48,7 @@
 
 int main() {
     cudaStream_t stream{};
+    // cudaStreamNonBlocking 避免与 legacy default stream 发生隐式同步.
     CUDA_CHECK(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
     unsigned flags = 0;
     CUDA_CHECK(cudaStreamGetFlags(stream, &flags));

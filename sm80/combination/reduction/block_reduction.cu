@@ -46,6 +46,7 @@ __global__ void block_reduction_kernel(const int* in, int* out) {
     int t = threadIdx.x;
     s[t] = in[t] + in[t + 32];
     __syncthreads();
+    // 树形归约每一层累加相邻部分结果, 将参与的线程数减半.
     for (int stride = 16; stride > 0; stride /= 2) {
         if (t < stride) s[t] += s[t + stride];
         __syncthreads();

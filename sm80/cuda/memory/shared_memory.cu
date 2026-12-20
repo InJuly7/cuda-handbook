@@ -39,6 +39,7 @@
     } while (0)
 
 __global__ void shared_memory_kernel(int* out) {
+    // 每个 block 拥有独立的一份 shared 数组.
     __shared__ int s[32];
     s[threadIdx.x] = threadIdx.x + 3;
     out[blockIdx.x * 32 + threadIdx.x] = s[threadIdx.x];

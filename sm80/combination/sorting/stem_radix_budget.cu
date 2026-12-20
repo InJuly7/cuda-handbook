@@ -44,6 +44,7 @@ __global__ void stem_radix_budget_kernel(int* out) {
     unsigned key = b & 0x8000u ? (~b & 0xffffu) : (b ^ 0x8000u);
     unsigned threshold = 0;
     for (int bit = 15; bit >= 0; --bit) {
+        // 从最高位开始尝试设置阈值 bit, 如果仍有至少 7 个 key 达到阈值则保留该 bit.
         unsigned probe = threshold | (1u << bit);
         if (__popc(__ballot_sync(0xffffffff, key >= probe)) >= 7) threshold = probe;
     }

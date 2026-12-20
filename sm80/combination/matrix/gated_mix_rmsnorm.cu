@@ -38,6 +38,7 @@
 
 __global__ void gated_mix_rmsnorm_kernel(float* out) {
     int i = threadIdx.x;
+    // 将加权混合值保留在寄存器中, 同时用于 RMS 统计和归一化输出.
     float y = .25f * (i + 1) + .75f * (i + 5), s = y * y;
     for (int d = 16; d; d /= 2) s += __shfl_xor_sync(0xffffffff, s, d);
     out[i] = y * rsqrtf(s / 32 + 1e-5f);

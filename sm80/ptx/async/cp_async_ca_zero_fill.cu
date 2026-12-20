@@ -44,6 +44,7 @@ __global__ void cp_async_ca_zero_fill_kernel(unsigned* out) {
     int i = threadIdx.x;
     out[32 + i] = i + 17;
     unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(tile + i));
+    // 第四个操作数是有效源数据的字节数, 偶数 lane 为 0, 奇数 lane 为 4.
     CP_ASYNC_CA_ZFILL(addr, out + 32 + i, i % 2 ? 4 : 0);
     CP_ASYNC_WAIT_ALL();
     __syncwarp();

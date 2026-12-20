@@ -39,6 +39,7 @@ __global__ void gated_channel_mix_kernel(float* out) {
     int i = threadIdx.x;
     float y = 0;
     const float gate[] = {.125f, .25f, .125f, .5f};
+    // 使用当前行的 gate 权重, 合并同一 hidden 位置上的四个通道.
     for (int k = 0; k < 4; ++k) y += gate[k] * (i + 2 * k);
     out[i] = y;
 }

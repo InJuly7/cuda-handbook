@@ -45,6 +45,7 @@ __global__ void cnn_forward_kernel(const int* in, int* out) {
     int x = threadIdx.x, y = threadIdx.y, m = blockIdx.y, n = blockIdx.z;
     if (x >= 3 || y >= 3) return;
     int sum = 0;
+    // 一个输出元素需要遍历所有输入通道和 filter 空间坐标并累加.
     for (int c = 0; c < 2; ++c)
         for (int ky = 0; ky < 2; ++ky)
             for (int kx = 0; kx < 3; ++kx) sum += in[((n * 2 + c) * 4 + y + ky) * 5 + x + kx] * in[80 + (((m * 2 + c) * 2 + ky) * 3 + kx)];

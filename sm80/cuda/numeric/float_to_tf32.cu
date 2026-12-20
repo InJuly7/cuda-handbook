@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// 将 FP32 转换为 Tensor Core 运算使用的低精度 TF32 表示.
 __global__ void float_to_tf32_kernel(float* out) { out[threadIdx.x] = nvcuda::wmma::__float_to_tf32(1.5f); }
 
 int main() {

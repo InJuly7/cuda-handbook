@@ -43,10 +43,12 @@ int main() {
     cudaStream_t stream;
     int *device = nullptr, host[32]{};
     CUDA_CHECK(cudaStreamCreate(&stream));
+    // 分配操作在 stream 中有序执行, 同一 stream 的后续任务可以使用返回的指针.
     CUDA_CHECK(cudaMallocAsync(&device, sizeof(host), stream));
     async_alloc_kernel<<<1, 32, 0, stream>>>(device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaMemcpyAsync(host, device, sizeof(host), cudaMemcpyDeviceToHost, stream));
+    // 在 kernel 最后一次使用该内存之后, 将释放操作加入 stream.
     CUDA_CHECK(cudaFreeAsync(device, stream));
     CUDA_CHECK(cudaStreamSynchronize(stream));
     CUDA_CHECK(cudaStreamDestroy(stream));

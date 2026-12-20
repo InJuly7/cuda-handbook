@@ -44,6 +44,7 @@ __global__ void lamport_triple_buffer_kernel(int* out) {
         buffers[current][lane] = step * 100 + lane;
         buffers[dirty][lane] = -1;
         __syncwarp();
+        // 将当前 slot 标记为待清理, 并在三个 slot 之间循环切换.
         dirty = current;
         current = (current + 1) % 3;
     }

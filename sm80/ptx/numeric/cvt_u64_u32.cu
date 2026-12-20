@@ -41,6 +41,7 @@
 __global__ void cvt_u64_u32_kernel(unsigned long long* out) {
     unsigned v = 0xfffffff0u + threadIdx.x % 16;
     unsigned long long z;
+    // 将无符号 32 位操作数零扩展到 64 位寄存器.
     CVT_U64_U32(z, v);
     out[threadIdx.x] = z;
 }

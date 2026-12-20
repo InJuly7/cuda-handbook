@@ -42,10 +42,12 @@
     } while (0)
 
 __global__ void transpose_tiled_kernel(const int* in, int* out) {
+    // shared tile 多分配一列, 减少转置读取时的 bank conflict.
     __shared__ int tile[8][9];
     int x = blockIdx.x * 8 + threadIdx.x, y = blockIdx.y * 8 + threadIdx.y;
     if (x < 13 && y < 11) tile[threadIdx.y][threadIdx.x] = in[y * 13 + x];
     __syncthreads();
+    // 交换 block 坐标以及 shared memory 的行列索引, 完成转置.
     x = blockIdx.y * 8 + threadIdx.x;
     y = blockIdx.x * 8 + threadIdx.y;
     if (x < 11 && y < 13) out[y * 11 + x] = tile[threadIdx.x][threadIdx.y];

@@ -45,7 +45,9 @@ __global__ void grouped_tile_scan_kernel(int* out) {
         if (lane >= d) incl += p;
     }
     for (int tile = 0; tile < 6; ++tile) {
+        // 第一个 inclusive tile 数量大于 tile 的 group 就是所属 group.
         int owner = __ffs(__ballot_sync(0xffffffff, incl > tile)) - 1;
+        // 广播所属 group 的 exclusive 前缀和, 计算 tile 在组内的偏移.
         int base = __shfl_sync(0xffffffff, incl - n, owner);
         if (lane == 0) {
             out[2 * tile] = owner;

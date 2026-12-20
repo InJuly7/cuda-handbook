@@ -40,6 +40,7 @@ __global__ void stem_frobenius_epilogue_kernel(float* out) {
     int i = threadIdx.x, r = i / 8, col = i % 8;
     float score = 0;
     for (int k = 0; k < 4; ++k) score += (r + k + 1) * (col + k + 1);
+    // 对点积应用 scale 和逐列 bias, 再屏蔽因果边界之外的列.
     out[i] = col <= r + 2 ? score / 16 + col * .25f : -INFINITY;
 }
 int main() {

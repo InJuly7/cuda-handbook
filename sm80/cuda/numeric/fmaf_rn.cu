@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// __fmaf_rn 计算 a * b + c, 只在最后执行一次 nearest-even 舍入.
 __global__ void fmaf_rn_kernel(float* out) { out[threadIdx.x] = __fmaf_rn(1.5f, 2.0f, 1.0f); }
 
 int main() {

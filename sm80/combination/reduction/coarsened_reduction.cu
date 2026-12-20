@@ -45,6 +45,7 @@
 __global__ void coarsened_reduction_kernel(const int* in, int* out) {
     __shared__ int s[32];
     int t = threadIdx.x, partial = 0;
+    // 每个线程先在寄存器中累加多个输入元素, 然后进行 block 归约.
     for (int i = blockIdx.x * 32 + t; i < 257; i += gridDim.x * 32) partial += in[i];
     s[t] = partial;
     __syncthreads();
@@ -52,6 +53,7 @@ __global__ void coarsened_reduction_kernel(const int* in, int* out) {
         if (t < stride) s[t] += s[t + stride];
         __syncthreads();
     }
+    // block 局部结果合并后, 每个 block 只需要一次全局 atomicAdd.
     if (t == 0) atomicAdd(out, s[0]);
 }
 int main() {

@@ -47,6 +47,7 @@ __global__ void convolution_constant_kernel(const int* in, int* out) {
     int i = blockIdx.x * 32 + threadIdx.x;
     if (i >= 37) return;
     int sum = 0;
+    // 每个线程使用同一组 constant memory filter 系数, 独立累加自己的窗口.
     for (int k = -1; k <= 1; ++k)
         if (i + k >= 0 && i + k < 37) sum += filter[k + 1] * in[i + k];
     out[i] = sum;

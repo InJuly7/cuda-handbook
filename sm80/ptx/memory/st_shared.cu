@@ -45,6 +45,7 @@
 __global__ void st_shared_kernel(unsigned* out) {
     __shared__ unsigned data[32];
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(data + threadIdx.x));
+    // 使用 shared memory 地址写入 32 位值, 随后读取邻居 lane 写入的值.
     ST_SHARED_U32(address, threadIdx.x + 1);
     __syncwarp();
     out[threadIdx.x] = data[threadIdx.x ^ 1];

@@ -42,6 +42,7 @@
         }                                                                                                   \
     } while (0)
 
+// 每个 block 的 threadIdx.x 从 0 开始, 加上 blockIdx.x * blockDim.x 得到全局索引.
 __global__ void thread_index_kernel(int* out) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     out[i] = i + 1;

@@ -42,6 +42,7 @@
 __global__ void syncthreads_kernel(int* out) {
     __shared__ int s[64];
     s[threadIdx.x] = threadIdx.x;
+    // block 内所有线程到达 barrier 后, 才读取其他线程写入 shared memory 的数据.
     __syncthreads();
     out[threadIdx.x] = s[(threadIdx.x + 32) % 64];
 }

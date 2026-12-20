@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// atomicCAS(out, 0, 7) 仅在旧值为 0 时写入 7, 返回修改前的值.
 __global__ void atomic_cas_kernel(int* out) { atomicCAS(out, 0, 7); }
 
 int main() {

@@ -1,6 +1,6 @@
 # 完整学习顺序
 
-## Ampere / SM80
+<details><summary>Ampere / SM80 (0 / 285)</summary>
 
 - [ ] [Device allocation and free](sm80/cuda/runtime/malloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.malloc -->
 - [ ] [Host and device copies](sm80/cuda/runtime/memcpy.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.memcpy -->
@@ -288,7 +288,9 @@
 - [ ] [PTX predicate selection](sm80/ptx/numeric/selp.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.selp -->
 - [ ] [PTX zero-extension conversion](sm80/ptx/numeric/cvt_u64_u32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.cvt_u64_u32 -->
 
-## Hopper / SM90
+</details>
+
+<details><summary>Hopper / SM90 (0 / 42)</summary>
 
 - [ ] [mbarrier phase parity](sm90/ptx/synchronization/mbarrier_parity.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.mbarrier_parity -->
 - [ ] [stmatrix](sm90/ptx/matrix/stmatrix.cu) - `sm_90`  <!-- lesson: sm90.ptx.matrix.stmatrix -->
@@ -333,7 +335,9 @@
 - [ ] [Per-tensor scaled FP8 GEMM epilogue](sm90/combination/matrix/fp8_per_tensor_gemm.cu) - `sm_90`  <!-- lesson: sm90.combination.matrix.fp8_per_tensor_gemm -->
 - [ ] [Warp-specialized producer and consumer ring](sm90/combination/async/warp_specialized_pipeline.cu) - `sm_90`  <!-- lesson: sm90.combination.async.warp_specialized_pipeline -->
 
-## Blackwell
+</details>
+
+<details><summary>Blackwell (0 / 19)</summary>
 
 - [ ] [Packed FP4 conversion](blackwell/ptx/numeric/cvt_fp4.cu) - `sm_120a`  <!-- lesson: blackwell.ptx.numeric.cvt_fp4 -->
 - [ ] [SM120 block-scaled MMA](blackwell/ptx/matrix/mma_block_scaled.cu) - `sm_120a`  <!-- lesson: blackwell.ptx.matrix.mma_block_scaled -->
@@ -354,3 +358,5 @@
 - [ ] [CUDA packed float2 multiplication](blackwell/cuda/numeric/float2_mul_intrinsic.cu) - `sm_100a`  <!-- lesson: blackwell.cuda.numeric.float2_mul_intrinsic -->
 - [ ] [Wide tensor-memory load shapes](blackwell/ptx/tensor_memory/tmem_wide_load.cu) - `sm_100a`  <!-- lesson: blackwell.ptx.tensor_memory.tmem_wide_load -->
 - [ ] [MXFP8 block quantization with UE8M0 scale](blackwell/combination/numeric/mxfp8_quant.cu) - `sm_100a`  <!-- lesson: blackwell.combination.numeric.mxfp8_quant -->
+
+</details>

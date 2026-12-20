@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// 由于 lane 17 满足谓词, 所有参与 lane 均返回 true.
 __global__ void any_sync_kernel(int* out) { out[threadIdx.x] = __any_sync(0xffffffff, threadIdx.x == 17); }
 
 int main() {

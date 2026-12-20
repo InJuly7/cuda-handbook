@@ -41,6 +41,7 @@ __global__ void paged_kv_cache_kernel(int* out) {
     if (lane < 16) out[lane] = -1;
     __syncwarp();
     if (lane < 10) {
+        // 将逻辑 token 索引拆成页表索引和物理 page 内的偏移.
         int k = pages[lane / 4] * 4 + lane % 4;
         out[k] = 100 + lane;
     }

@@ -42,6 +42,7 @@ __global__ void fp16_coarse_key_kernel(unsigned* out) {
     float x = float(i - 16) * .125f;
     unsigned b = __half_as_ushort(__float2half_rn(x));
     unsigned ordered = b & 0x8000u ? b : (~b & 0x7fffu);
+    // 进行 FP16 舍入和降序位模式转换后, 丢弃 key 的低 5 位得到粗粒度 bin.
     out[i] = ordered >> 5;
 }
 int main() {

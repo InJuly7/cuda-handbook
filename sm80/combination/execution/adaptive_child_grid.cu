@@ -51,6 +51,7 @@ __global__ void adaptive_child_grid_sample_kernel(float* out, int slot, int coun
 __global__ void adaptive_child_grid_parent_kernel(const int* counts, float* out) {
     int slot = threadIdx.x;
     if (slot < 3) {
+        // 根据 device 数据确定子 grid 大小, 每个 child 写入独立的输出区间.
         int n = counts[slot];
         adaptive_child_grid_sample_kernel<<<(n + 31) / 32, 32, 0, cudaStreamFireAndForget>>>(out, slot, n);
     }

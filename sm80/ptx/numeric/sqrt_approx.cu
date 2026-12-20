@@ -41,6 +41,7 @@
 __global__ void sqrt_approx_kernel(float* out) {
     float x = float((threadIdx.x % 5 + 1) * (threadIdx.x % 5 + 1));
     float result;
+    // 使用 .approx.ftz 变体计算近似的单精度平方根.
     SQRT_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

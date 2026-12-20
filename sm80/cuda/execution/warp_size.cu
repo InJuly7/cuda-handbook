@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// warpSize 表示硬件 warp 的宽度, 在 SM80 上为 32 个线程.
 __global__ void warp_size_kernel(int* out) { out[threadIdx.x] = warpSize; }
 
 int main() {

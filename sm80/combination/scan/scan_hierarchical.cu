@@ -41,6 +41,7 @@
         }                                                                                                   \
     } while (0)
 
+// 阶段 1: 计算各 block 内的前缀和并写出局部总和.
 __global__ void scan_hierarchical_local_scan_kernel(const int* in, int* out, int* totals) {
     int t = threadIdx.x, i = blockIdx.x * 32 + t;
     int sum = i < 101 ? in[i] : 0;
@@ -51,6 +52,7 @@ __global__ void scan_hierarchical_local_scan_kernel(const int* in, int* out, int
     if (i < 101) out[i] = sum;
     if (t == 31) totals[blockIdx.x] = sum;
 }
+// 阶段 2: 对 block 总和进行扫描, 得到累积的 block 边界.
 __global__ void scan_hierarchical_totals_scan_kernel(int* totals) {
     int sum = 0;
     for (int i = 0; i < 4; ++i) {
@@ -58,6 +60,7 @@ __global__ void scan_hierarchical_totals_scan_kernel(int* totals) {
         totals[i] = sum;
     }
 }
+// 阶段 3: 将前一个 block 的累积总和加到当前 block 的局部前缀和上.
 __global__ void scan_hierarchical_add_offsets_kernel(int* out, const int* totals) {
     int i = blockIdx.x * 32 + threadIdx.x;
     if (i < 101 && blockIdx.x > 0) out[i] += totals[blockIdx.x - 1];

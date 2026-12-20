@@ -54,6 +54,7 @@ __global__ void radix_refine_boundary_kernel(float* out) {
         int shift = shifts[pass], bins = pass == 2 ? 1024 : 2048;
         for (int b = lane; b < bins; b += 32) hist[b] = 0;
         __syncwarp();
+        // 只统计具有前几轮选定前缀的 key.
         if ((key & mask) == prefix) atomicAdd(&hist[(key >> shift) & (bins - 1)], 1);
         __syncwarp();
         if (lane == 0) {
@@ -63,6 +64,7 @@ __global__ void radix_refine_boundary_kernel(float* out) {
                 if (rank < hist[b]) break;
                 rank -= hist[b];
             }
+            // 将选中的 bin 扩展到阈值前缀中, 并保留目标在该 bin 内的 rank.
             prefix |= unsigned(b) << shift;
             remaining = rank;
         }

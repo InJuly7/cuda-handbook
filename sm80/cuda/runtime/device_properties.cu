@@ -44,6 +44,7 @@ int main() {
     int device = 0, major = 0, minor = 0;
     cudaDeviceProp p{};
     CUDA_CHECK(cudaGetDevice(&device));
+    // 查询 device 属性结构体, 包括 compute capability 和 warp size.
     CUDA_CHECK(cudaGetDeviceProperties(&p, device));
     CUDA_CHECK(cudaDeviceGetAttribute(&major, cudaDevAttrComputeCapabilityMajor, device));
     CUDA_CHECK(cudaDeviceGetAttribute(&minor, cudaDevAttrComputeCapabilityMinor, device));

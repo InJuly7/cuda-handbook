@@ -38,6 +38,7 @@
 __global__ void reverse_tile_schedule_kernel(int* out) {
     int i = blockIdx.x;
     for (int row = 0; row < 4; ++row) {
+        // 相邻行使用相反的 tile 遍历方向, 保证每个 tile 对应一个 worker.
         int col = row % 2 ? 3 - i : i;
         if (threadIdx.x == 0) out[row * 4 + col] = i;
     }

@@ -46,6 +46,7 @@ __global__ void ld_global_cg_vector_kernel(int* out) {
     if (i == 0) vector[0] = make_int4(4, 9, 16, 25);
     __syncwarp();
     int a, b, c, d;
+    // .cg 指定全局缓存层, .v4.s32 从 16 字节对齐的地址加载四个 32 位 word.
     LD_CG_V4(a, b, c, d, vector);
     if (i == 0) {
         out[4] = a;

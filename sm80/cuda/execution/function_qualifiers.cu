@@ -40,8 +40,11 @@
         }                                                                                                   \
     } while (0)
 
+// __host__ __device__ 分别生成 host 版本和 device 版本的函数.
 __host__ __device__ int twice(int val) { return 2 * val; }
+// __device__ 定义可在 device 代码中调用的函数.
 __device__ int next(int val) { return val + 1; }
+// __global__ 定义在 device 上执行的 kernel 入口.
 __global__ void function_qualifiers_kernel(int* output) { output[threadIdx.x] = next(twice(threadIdx.x)); }
 int main() {
     int host[32]{}, *device = nullptr;

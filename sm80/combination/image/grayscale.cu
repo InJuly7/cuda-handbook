@@ -46,6 +46,7 @@
 __global__ void grayscale_kernel(const int* in, int* out) {
     int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
     if (x < 7 && y < 5) {
+        // 将像素坐标展开为线性索引, 混合该像素交错存储的三个颜色通道.
         int pixel = y * 7 + x;
         out[pixel] = (in[3 * pixel] + 2 * in[3 * pixel + 1] + in[3 * pixel + 2]) / 4;
     }

@@ -44,6 +44,7 @@
 __global__ void warp_divergence_kernel(int* out) {
     int t = threadIdx.x;
     int value = t % 2 == 0 ? t + 10 : t - 10;
+    // 各 lane 计算完分支对应的值后, 再共同执行完整 warp 的 shuffle.
     out[t] = __shfl_sync(0xffffffff, value, 1) + value;
 }
 int main() {

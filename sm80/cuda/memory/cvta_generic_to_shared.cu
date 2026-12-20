@@ -40,6 +40,7 @@
 
 __global__ void cvta_generic_to_shared_kernel(int* out) {
     __shared__ int s[32];
+    // 将 generic pointer 转换为 shared memory 的字节地址, 用于 PTX 的 shared 地址操作数.
     unsigned a = static_cast<unsigned>(__cvta_generic_to_shared(s));
     unsigned b = static_cast<unsigned>(__cvta_generic_to_shared(s + threadIdx.x));
     out[threadIdx.x] = b - a;

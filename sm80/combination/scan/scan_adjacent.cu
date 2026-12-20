@@ -46,6 +46,7 @@
 
 __global__ void scan_adjacent_kernel(const int* in, int* out, int* counter, int* prefix, int* flags) {
     int t = threadIdx.x;
+    // 按 CTA 到达顺序分配逻辑 tile, 建立相邻 tile 的依赖链.
     int tile = t == 0 ? atomicAdd(counter, 1) : 0;
     tile = __shfl_sync(0xffffffff, tile, 0);
     int i = tile * 32 + t, sum = i < 101 ? in[i] : 0;
@@ -56,6 +57,7 @@ __global__ void scan_adjacent_kernel(const int* in, int* out, int* counter, int*
     int total = __shfl_sync(0xffffffff, sum, 31), offset = 0;
     if (t == 0) {
         cuda::atomic_ref<int, cuda::thread_scope_device> previous(flags[tile]);
+        // 通过 acquire 等待前一个前缀和, 再使用 release 向下一个 tile 发布新前缀和.
         while (previous.load(cuda::memory_order_acquire) == 0) {
         }
         offset = prefix[tile];

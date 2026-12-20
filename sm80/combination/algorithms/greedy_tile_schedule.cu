@@ -39,6 +39,7 @@ __global__ void greedy_tile_schedule_kernel(int* out) {
     if (threadIdx.x == 0) {
         const int costs[] = {8, 7, 6, 5, 4, 3, 2, 1};
         int load[3] = {0};
+        // 按代价从大到小处理 tile, 每次分配给当前负载最低的 worker.
         for (int i = 0; i < 8; ++i) {
             int j = 0;
             for (int w = 1; w < 3; ++w)

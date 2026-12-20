@@ -39,6 +39,7 @@ __global__ void kv_cache_clear_tail_kernel(int* out) {
     int i = threadIdx.x;
     out[i] = i + 1;
     __syncwarp();
+    // 只清除当前 cache page 的尾部, 保留每行 8 个元素的前两行有效数据.
     if (i / 8 >= 2) out[i] = 0;
 }
 int main() {

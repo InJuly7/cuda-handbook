@@ -45,6 +45,7 @@ __global__ void cutoff_binning_kernel(const int* in, int* out) {
     int x = threadIdx.x;
     if (x >= 16) return;
     int bin = x / 4, total = 0;
+    // bin 宽度为 4, 截断距离为 3, 因此只需要检查当前 bin 和相邻 bin.
     for (int b = bin - 1; b <= bin + 1; ++b)
         if (b >= 0 && b < 4) {
             for (int j = in [12 + b]; j < in[13 + b]; ++j) {

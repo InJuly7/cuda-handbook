@@ -54,6 +54,7 @@ __global__ void occupancy_shared_kernel(int* out) {
 }
 int main() {
     int base = 0, more = 0;
+    // 保持 block 大小不变, 比较不同 dynamic shared memory 用量对常驻 block 数的影响.
     CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&base, occupancy_shared_kernel, 32, 32 * sizeof(int)));
     CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&more, occupancy_shared_kernel, 32, 16 * 1024));
     verify::require(base >= more && more > 0);

@@ -47,6 +47,7 @@ __global__ void stream_pipeline_kernel(int* p, int offset) {
     p[t] = p[t] * 2 + offset;
 }
 int main() {
+    // 每个 stream 拥有一对 host/device buffer, 用于传输, 计算和回传.
     int *host[2]{}, *device[2]{};
     cudaStream_t streams[2]{};
     for (int slot = 0; slot < 2; ++slot) {
@@ -56,6 +57,7 @@ int main() {
     }
     for (int round = 0; round < 4; ++round) {
         int slot = round % 2;
+        // 同一 slot 上一轮操作完成后, 才能读取结果或复用 buffer.
         CUDA_CHECK(cudaStreamSynchronize(streams[slot]));
         if (round >= 2) verify::generated(host[slot], 32, [&](int i) { return 2 * i + 3 * (round - 2); });
         for (int i = 0; i < 32; ++i) host[slot][i] = i + round;

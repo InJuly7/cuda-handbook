@@ -42,6 +42,7 @@
 
 __global__ void spmv_coo_kernel(const int* in, int* out) {
     int t = threadIdx.x;
+    // 每个 COO 非零元素带有行列索引, 将其乘积原子累加到对应输出行.
     if (t < 7) atomicAdd(out + in[5 + t], in[19 + t] * in[in[12 + t]]);
 }
 int main() {

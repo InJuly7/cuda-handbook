@@ -45,6 +45,7 @@ __global__ void ld_global_volatile_kernel(int* out) {
     if (i == 0) input[0] = make_int4(13, 17, 19, 23);
     __syncwarp();
     int a, b, c, d;
+    // PTX 的 .volatile 修饰符保留该内存访问, .v4 返回连续的四个 word.
     LD_VOLATILE_V4(a, b, c, d, input);
     if (i == 0) {
         out[4] = a;

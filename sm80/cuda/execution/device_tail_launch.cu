@@ -50,6 +50,7 @@ __global__ void device_tail_launch_consume_kernel(int* p) { p[32 + threadIdx.x] 
 __global__ void device_tail_launch_parent_kernel(int* p) {
     if (threadIdx.x == 0) {
         device_tail_launch_produce_kernel<<<1, 32>>>(p);
+        // tail 子 kernel 在 parent 及此前的子任务完成后执行.
         device_tail_launch_consume_kernel<<<1, 32, 0, cudaStreamTailLaunch>>>(p);
     }
 }

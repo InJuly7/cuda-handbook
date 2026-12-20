@@ -41,6 +41,7 @@ __global__ void bf16_ordered_threshold_kernel(unsigned* out) {
     int i = threadIdx.x;
     float v = float(i - 16);
     unsigned b = __bfloat16_as_ushort(__float2bfloat16(v));
+    // 负数位模式按位取反, 非负数翻转符号位, 得到随数值递增的整数 key.
     out[i] = (b & 0x8000u) ? (~b & 0xffffu) : (b ^ 0x8000u);
 }
 int main() {

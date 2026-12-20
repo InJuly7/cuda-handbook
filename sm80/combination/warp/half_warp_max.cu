@@ -37,6 +37,7 @@
 
 __global__ void half_warp_max_kernel(int* out) {
     int x = (threadIdx.x * 7) % 32;
+    // shuffle width 为 16, 将最大值归约限制在各自的半个 warp 内.
     for (int delta = 8; delta > 0; delta /= 2) x = max(x, __shfl_xor_sync(0xffffffff, x, delta, 16));
     out[threadIdx.x] = x;
 }

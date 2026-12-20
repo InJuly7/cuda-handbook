@@ -43,6 +43,7 @@
 
 __global__ void scan_coarsened_kernel(const int* in, int* out) {
     int t = threadIdx.x;
+    // 每个线程先计算组内前缀和, 其中最后一个值就是该组总和.
     int p[3] = {in[3 * t], 0, 0};
     p[1] = p[0] + in[3 * t + 1];
     p[2] = p[1] + in[3 * t + 2];
@@ -51,6 +52,7 @@ __global__ void scan_coarsened_kernel(const int* in, int* out) {
         int prior = __shfl_up_sync(0xffffffff, sum, stride);
         if (t >= stride) sum += prior;
     }
+    // 从组间 inclusive scan 中减去当前组总和, 得到该组的 exclusive 偏移.
     int offset = sum - p[2];
     for (int j = 0; j < 3; ++j) out[t * 3 + j] = offset + p[j];
 }

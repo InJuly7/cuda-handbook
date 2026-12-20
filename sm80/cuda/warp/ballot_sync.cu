@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// 参与的 lane i 谓词为 true 时, 返回值的第 i 位为 1.
 __global__ void ballot_sync_kernel(unsigned* out) { out[threadIdx.x] = __ballot_sync(0xffffffff, threadIdx.x < 16); }
 
 int main() {

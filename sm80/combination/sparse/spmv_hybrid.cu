@@ -41,10 +41,12 @@
         }                                                                                                   \
     } while (0)
 
+// 处理固定宽度的 ELL 部分, 每个线程计算一行输出.
 __global__ void spmv_hybrid_kernel(const int* in, int* out) {
     int r = threadIdx.x;
     if (r < 5) out[r] = in[10 + r] * in[in[5 + r]];
 }
+// 将剩余 COO 非零元素累加到已有的 ELL 结果.
 __global__ void spmv_hybrid_overflow_kernel(const int* in, int* out) {
     int t = threadIdx.x;
     if (t < 3) atomicAdd(out + in[15 + t], in[21 + t] * in[in[18 + t]]);

@@ -57,11 +57,13 @@ __global__ void atom_cas_memory_order_kernel(int* out) {
     if (lane == 0) {
         out[1] = 123;
         unsigned old;
+        // 通过 release CAS 将 system scope 的 flag 从 0 改为 1, 发布 payload.
         ATOM_CAS_RELEASE(old, out, 0, 1);
     }
     if (lane == 32) {
         unsigned old;
         do {
+            // 使用 acquire CAS 观察到 flag 为 1 后, consumer 可见已发布的 payload.
             ATOM_CAS_ACQUIRE(old, out, 1, 1);
         } while (old != 1);
         value = old == 1 ? out[1] : -1;
@@ -69,6 +71,7 @@ __global__ void atom_cas_memory_order_kernel(int* out) {
     __syncthreads();
     if (lane == 0) {
         unsigned old;
+        // 交接完成后重置 flag, 此处 CAS 仅需保证原子性.
         ATOM_CAS_RELAXED(old, out, 1, 0);
         out[2] = value;
     }

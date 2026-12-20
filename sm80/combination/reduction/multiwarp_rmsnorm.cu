@@ -41,6 +41,7 @@ __global__ void multiwarp_rmsnorm_kernel(float* out) {
     int t = threadIdx.x;
     float x = float(t % 13 - 6), s = x * x;
     for (int d = 16; d; d /= 2) s += __shfl_xor_sync(0xffffffff, s, d);
+    // 每个 warp 只写出一个平方和, 合并后得到整个 block 的 RMS.
     if (t % 32 == 0) partial[t / 32] = s;
     __syncthreads();
     s = 0;

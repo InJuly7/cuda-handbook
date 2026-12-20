@@ -52,6 +52,7 @@ __global__ void scan_cooperative_kernel(const int* in, int* out, int* totals) {
         if (t >= stride) sum += p;
     }
     if (t == 31) totals[blockIdx.x] = sum;
+    // 所有 block 发布局部总和后, 各 block 才能向本地前缀和累加前面 block 的总和.
     grid.sync();
     for (int j = 0; j < int(blockIdx.x); ++j) sum += totals[j];
     if (i < 101) out[i] = sum;

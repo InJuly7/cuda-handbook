@@ -49,6 +49,7 @@ __global__ void ld_shared_kernel(unsigned* out) {
     __syncwarp();
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(data + threadIdx.x));
     unsigned value;
+    // 根据 shared memory 的字节地址加载一个 32 位 word.
     LD_SHARED_U32(value, address);
     out[threadIdx.x] = value;
 }

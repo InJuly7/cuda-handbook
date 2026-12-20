@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// __launch_bounds__ 的第一个参数声明该 kernel 每个 block 支持的最大线程数.
 __global__ __launch_bounds__(32) void launch_bounds_kernel(int* out) { out[threadIdx.x] = threadIdx.x; }
 int main() {
     cudaFuncAttributes attr{};

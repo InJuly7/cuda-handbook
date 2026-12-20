@@ -50,6 +50,7 @@ __global__ void mapped_host_memory_kernel(int* p) { p[threadIdx.x] += 1; }
 int main() {
     int *host = nullptr, *device = nullptr;
     CUDA_CHECK(cudaHostAlloc(&host, 32 * sizeof(int), cudaHostAllocMapped));
+    // 取得映射后的 host allocation 在 device 端可访问的地址, kernel 可直接访问 host 存储.
     CUDA_CHECK(cudaHostGetDevicePointer(&device, host, 0));
     for (int i = 0; i < 32; ++i) host[i] = i;
     mapped_host_memory_kernel<<<1, 32>>>(device);

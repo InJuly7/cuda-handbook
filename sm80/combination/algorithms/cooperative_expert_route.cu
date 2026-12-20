@@ -47,9 +47,11 @@ __global__ void cooperative_expert_route_kernel(int* counts, int* cursor, int* o
     atomicAdd(&local[(idx * 3) % 4], 1);
     __syncthreads();
     if (lane < 4) atomicAdd(&counts[lane], local[lane]);
+    // 所有 CTA 完成 expert 计数后, 才能计算全局 expert 区间.
     cooperative_groups::this_grid().sync();
     int e = (idx * 3) % 4, base = 0;
     for (int j = 0; j < e; ++j) base += counts[j];
+    // 在所属 expert 的连续区间内申请一个唯一位置.
     int slot = atomicAdd(&cursor[e], 1);
     output[base + slot] = idx;
 }

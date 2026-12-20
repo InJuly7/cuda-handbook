@@ -50,6 +50,7 @@ __global__ void softmax_merge_stats_kernel(float* out) {
     }
     __syncwarp();
     float m = fmaxf(maxima[0], maxima[1]);
+    // 先将各 segment 的指数和转换到全局最大值基准, 再合并分母.
     float total = sums[0] * expf(maxima[0] - m) + sums[1] * expf(maxima[1] - m);
     out[lane] = expf(float(lane % 8) - m) / total;
     out[32 + lane] = expf(float(lane % 8 + 11) - m) / total;

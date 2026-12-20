@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hfma 计算 half 乘加, 只对最终结果舍入一次.
 __global__ void half_fma_kernel(float* out) { out[threadIdx.x] = __half2float(__hfma(__float2half(1.5f), __float2half(2.0f), __float2half(1.0f))); }
 
 int main() {

@@ -46,9 +46,11 @@ __global__ void spmv_jds_kernel(const int* in, int* out) {
     if (t >= 5) return;
     int sum = 0;
     for (int diag = 0; diag < 3; ++diag) {
+        // 每条 jagged diagonal 存储具有对应非零元素的行.
         int begin = in[10 + diag], end = in[11 + diag];
         if (begin + t < end) sum += in[21 + begin + t] * in[in[14 + begin + t]];
     }
+    // 通过行置换将结果写回原始行位置.
     out[in[5 + t]] = sum;
 }
 int main() {

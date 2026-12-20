@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// 要求 Vec 的地址按照 16 字节对齐, 对应四个 32 位分量.
 struct __align__(16) Vec {
     float x, y, z, w;
 };

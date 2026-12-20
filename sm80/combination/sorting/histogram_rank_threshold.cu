@@ -48,6 +48,7 @@ __global__ void histogram_rank_threshold_kernel(int* out) {
         int p = __shfl_up_sync(0xffffffff, s, d);
         if (lane >= d) s += p;
     }
+    // 目标 rank 位于 exclusive 前缀和 <= rank 且 inclusive 前缀和 > rank 的 bin 中.
     if (lane < 8 && s - v <= 10 && s > 10) {
         out[0] = lane;
         out[1] = s - v;

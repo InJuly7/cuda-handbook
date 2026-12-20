@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// restrict 修饰的指针承诺相关访问不会发生别名重叠, 便于编译器独立优化 load 和 store.
 __global__ void restrict_pointer_kernel(const int* __restrict__ input, int* __restrict__ output) {
     int i = threadIdx.x;
     output[i] = input[i] + 1;

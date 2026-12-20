@@ -44,6 +44,7 @@
     } while (0)
 
 namespace cg = cooperative_groups;
+// this_thread_block() 表示当前 block 的全体线程, sync() 对它们的内存访问建立顺序.
 __global__ void cooperative_block_kernel(int* out) {
     __shared__ int tile[32];
     auto block = cg::this_thread_block();

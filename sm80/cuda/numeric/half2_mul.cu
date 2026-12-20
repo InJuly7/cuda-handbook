@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hmul2 分别对两对对应的 half 分量进行乘法.
 __global__ void half2_mul_kernel(float* out) { out[threadIdx.x] = __half22float2(__hmul2(__float2half2_rn(1.5f), __float2half2_rn(2.0f))).y; }
 
 int main() {

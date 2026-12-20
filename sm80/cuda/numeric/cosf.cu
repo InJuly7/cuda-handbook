@@ -45,6 +45,7 @@
         }                                                                                                   \
     } while (0)
 
+// __cosf 计算弧度参数的快速近似余弦.
 __global__ void cosf_kernel(float* out) { out[threadIdx.x] = __cosf(0.5f); }
 int main() {
     float host[32]{}, *device = nullptr;

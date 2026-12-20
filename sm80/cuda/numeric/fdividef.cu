@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// __fdividef 使用快速浮点除法, 本例的 3 / 2 可以精确表示.
 __global__ void fdividef_kernel(float* out) { out[threadIdx.x] = __fdividef(3.0f, 2.0f); }
 
 int main() {

@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// __expf 是以 e 为底的快速近似指数函数.
 __global__ void expf_kernel(float* out) { out[threadIdx.x] = __expf(0.0f); }
 
 int main() {

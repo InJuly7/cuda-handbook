@@ -40,6 +40,7 @@ __global__ void grouped_tile_map_kernel(int* out) {
     const int offsets[] = {0, 2, 2, 5};
     if (i < 5) {
         int g = 0;
+        // 将线性 tile 索引映射到所属 expert 区间, 自动跳过 tile 数为 0 的 expert.
         while (i >= offsets[g + 1]) ++g;
         out[2 * i] = g;
         out[2 * i + 1] = i - offsets[g];

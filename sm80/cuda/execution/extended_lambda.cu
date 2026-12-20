@@ -49,6 +49,7 @@ __global__ void extended_lambda_kernel(int* out, F f) {
 int main() {
     int bias = 7, host[32]{}, *p = nullptr;
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
+    // __device__ lambda 在 host 按值捕获 bias, 并在 kernel 内调用.
     auto fn = [bias] __device__(int value) { return 2 * value + bias; };
     extended_lambda_kernel<<<1, 32>>>(p, fn);
     CUDA_CHECK(cudaGetLastError());

@@ -43,7 +43,9 @@ __global__ void stem_vbias_normalize_kernel(float* out) {
     float mean = sum / 32;
     float sq = (v - mean) * (v - mean);
     for (int d = 16; d; d /= 2) sq += __shfl_xor_sync(0xffffffff, sq, d);
+    // 使用行均值和方差标准化每个 log norm, 再将负值截断为 0.
     float z = fmaxf(0.f, (v - mean) * rsqrtf(sq / 32 + 1e-6f));
+    // 对连续四个 lane 的截断结果求平均值.
     for (int d = 1; d <= 2; d *= 2) z += __shfl_xor_sync(0xffffffff, z, d);
     out[i] = z / 4;
 }

@@ -40,6 +40,7 @@
         }                                                                                                   \
     } while (0)
 
+// BF16 保留 FP32 的指数位宽度但减少尾数位, 1.5 可以精确表示.
 __global__ void bfloat16_conversion_kernel(float* out) { out[threadIdx.x] = __bfloat162float(__float2bfloat16(1.5f)); }
 
 int main() {

@@ -41,6 +41,7 @@ __global__ void attention_sparse_tiles_kernel(int* out) {
     unsigned mask = __ballot_sync(0xffffffff, active);
     if (active) {
         unsigned prior = (1u << i) - 1;
+        // 统计索引小于 i 的活跃 tile 数量, 得到 i 在有序紧凑列表中的位置.
         out[__popc(mask & prior)] = i;
     }
     if (i == 0) out[31] = __popc(mask);

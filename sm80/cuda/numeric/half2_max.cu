@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hmax2 分别比较对应的 half 分量, 本例结果为 (2, 3).
 __global__ void half2_max_kernel(float* out) {
     out[threadIdx.x] = __half22float2(__hmax2(__float22half2_rn(make_float2(1.0f, 3.0f)), __float22half2_rn(make_float2(2.0f, 1.0f)))).y;
 }

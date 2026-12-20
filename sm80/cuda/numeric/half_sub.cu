@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hsub 从第一个 half 操作数中减去第二个.
 __global__ void half_sub_kernel(float* out) { out[threadIdx.x] = __half2float(__hsub(__float2half(3.5f), __float2half(2.0f))); }
 
 int main() {

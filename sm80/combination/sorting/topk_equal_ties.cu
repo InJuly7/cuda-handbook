@@ -44,6 +44,7 @@ __global__ void topk_equal_ties_kernel(int* out) {
     if (score > 2)
         out[__popc(above & prior)] = i;
     else if (score == 2) {
+        // 保留所有严格大于阈值的元素, 再选取恰好达到 K 个所需的等值元素.
         int offset = __popc(above) + __popc(equal & prior);
         if (offset < 11) out[offset] = i;
     }

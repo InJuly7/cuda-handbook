@@ -39,6 +39,7 @@ __global__ void repetition_penalty_kernel(float* out) {
     int i = threadIdx.x;
     unsigned mask = 0xa5a5a5a5u;
     float v = float(i - 16);
+    // 通过降低重复 token 的 logit 施加惩罚: 正值除以惩罚系数, 负值乘以惩罚系数.
     if ((mask >> i) & 1) v = v > 0 ? v * .5f : v * 2;
     out[i] = v * .25f;
 }

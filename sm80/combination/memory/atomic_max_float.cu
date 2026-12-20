@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// 按照浮点数比较大小, 使用整数位模式的 CAS 循环重试并发更新.
 __device__ void atomicMaxFloat(int* address, float value) {
     int old = atomicCAS(address, 0, 0);
     while (__int_as_float(old) < value) {

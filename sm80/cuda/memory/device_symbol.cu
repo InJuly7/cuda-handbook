@@ -46,6 +46,7 @@
         }                                                                                                   \
     } while (0)
 
+// 文件作用域的 device symbol 在多次 kernel launch 之间持续存在, host 可以通过 symbol API 按名称访问.
 __device__ int device_counter;
 __global__ void device_symbol_kernel() { atomicAdd(&device_counter, 1); }
 int main() {

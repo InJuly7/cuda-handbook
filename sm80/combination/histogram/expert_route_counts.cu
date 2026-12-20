@@ -40,6 +40,7 @@ __global__ void expert_route_counts_kernel(int* out) {
     int lane = threadIdx.x;
     if (lane < 4) counts[lane] = 0;
     __syncwarp();
+    // 在 shared memory 的 expert 计数器中统计每个 token 的两次路由.
     atomicAdd(&counts[(lane * 3) % 4], 1);
     atomicAdd(&counts[(lane + 1) % 4], 1);
     __syncwarp();

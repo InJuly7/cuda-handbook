@@ -41,6 +41,7 @@ __global__ void stable_softmax_kernel(float* out) {
     float v = 1000 + float(i % 8);
     float m = v;
     for (int d = 16; d; d /= 2) m = fmaxf(m, __shfl_xor_sync(0xffffffff, m, d));
+    // 指数计算前减去该行最大值, 使所有 expf 的输入均小于等于 0.
     float e = expf(v - m), s = e;
     for (int d = 16; d; d /= 2) s += __shfl_xor_sync(0xffffffff, s, d);
     out[i] = e / s;

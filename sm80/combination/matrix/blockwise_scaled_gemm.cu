@@ -42,6 +42,7 @@ __global__ void blockwise_scaled_gemm_kernel(float* out) {
         int p = 0;
         for (int k = 0; k < 4; ++k) p += (row + k + 1) * (col + k + block + 1);
         float sx = .5f * (block + 1), sw = col % 2 ? 2.f : 1.f;
+        // 每个 K block 的部分点积先乘对应 scale, 再累加到输出.
         sum += p * sx * sw;
     }
     out[i] = sum;

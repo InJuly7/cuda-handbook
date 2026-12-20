@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hdiv 计算两个 half 的商, 返回 half 类型结果.
 __global__ void half_div_kernel(float* out) { out[threadIdx.x] = __half2float(__hdiv(__float2half(3.0f), __float2half(2.0f))); }
 
 int main() {

@@ -71,10 +71,12 @@ int main() {
     CUmemGenericAllocationHandle handle{};
     CUDA_DRIVER_CHECK(cuMemAddressReserve(&address, bytes, bytes, 0, 0));
     CUDA_DRIVER_CHECK(cuMemCreate(&handle, bytes, &prop, 0));
+    // 将物理显存映射到预留的虚拟地址区间.
     CUDA_DRIVER_CHECK(cuMemMap(address, bytes, 0, handle, 0));
     CUmemAccessDesc access{};
     access.location = prop.location;
     access.flags = CU_MEM_ACCESS_FLAGS_PROT_READWRITE;
+    // 在 kernel 使用映射地址前, 为当前 device 设置读写权限.
     CUDA_DRIVER_CHECK(cuMemSetAccess(address, bytes, &access, 1));
     int *p = reinterpret_cast<int*>(address), host[32]{};
     vmm_mapping_kernel<<<1, 32>>>(p);

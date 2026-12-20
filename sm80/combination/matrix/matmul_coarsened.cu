@@ -44,6 +44,7 @@
 __global__ void matmul_coarsened_kernel(const int* in, int* out) {
     __shared__ int a[4][4], b[4][8];
     int x = threadIdx.x, y = threadIdx.y, r = blockIdx.y * 4 + y;
+    // 每个线程维护 x 和 x + 4 两列的累加器, 复用同一个 A tile.
     int accum[2] = {0, 0};
     for (int k0 = 0; k0 < 9; k0 += 4) {
         a[y][x] = (r < 5 && k0 + x < 9) ? in[r * 9 + k0 + x] : 0;

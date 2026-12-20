@@ -62,6 +62,7 @@ __global__ void bfs_private_frontier_kernel(const int* offsets,
         }
     }
     __syncthreads();
+    // 为当前 block 新发现的所有顶点一次性申请连续的全局队列区间.
     if (t == 0) base = atomicAdd(next_count, local_count);
     __syncthreads();
     if (t < local_count) next[base + t] = queue[t];

@@ -49,6 +49,7 @@ __global__ void merge_ring_refill_kernel(const int* in, int* out) {
         int limit_a = head_a + 8, limit_b = head_b + 8;
         if (limit_a > 15) limit_a = 15;
         if (limit_b > 14) limit_b = 14;
+        // 只补充新腾出的尾部 slot, 每个逻辑 head 和 tail 之间未消费的记录继续保留.
         for (int pos = tail_a + t; pos < limit_a; pos += 32) a[pos % 8] = in[pos];
         for (int pos = tail_b + t; pos < limit_b; pos += 32) b[pos % 8] = in[15 + pos];
         __syncwarp();
@@ -64,6 +65,7 @@ __global__ void merge_ring_refill_kernel(const int* in, int* out) {
         }
         __syncwarp();
         if (t == 0) {
+            // 按各输入已消费的记录数推进逻辑 head.
             head_a = i;
             head_b = j;
         }

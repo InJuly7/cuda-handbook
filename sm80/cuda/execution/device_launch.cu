@@ -46,6 +46,7 @@
 
 __global__ void device_launch_child_kernel(int* out, int value) { out[threadIdx.x] = value + threadIdx.x; }
 __global__ void device_launch_parent_kernel(int* out, int n) {
+    // 由一个 device 线程发起子 grid, grid 的大小 n 可以在 device 运行时决定.
     if (threadIdx.x == 0) device_launch_child_kernel<<<1, n>>>(out, 7);
 }
 int main() {

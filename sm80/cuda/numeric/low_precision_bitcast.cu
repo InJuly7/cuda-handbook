@@ -43,6 +43,7 @@
     } while (0)
 
 __global__ void low_precision_bitcast_kernel(unsigned* out) {
+    // 原始 16 位编码可以解释为 half 或 BF16, 保留其位模式.
     __half h = __ushort_as_half(0x3c00);
     __nv_bfloat16 b = __float2bfloat16_rn(1.0f);
     out[2 * threadIdx.x] = __half_as_ushort(h);

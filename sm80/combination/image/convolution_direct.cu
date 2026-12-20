@@ -45,6 +45,7 @@ __global__ void convolution_direct_kernel(const int* in, int* out) {
     int i = blockIdx.x * 32 + threadIdx.x;
     if (i >= 37) return;
     int filter[3] = {2, -1, 3}, sum = 0;
+    // 半径为 1 的 filter 沿输入滑动, 超出输入范围的位置按 0 处理.
     for (int k = -1; k <= 1; ++k)
         if (i + k >= 0 && i + k < 37) sum += filter[k + 1] * in[i + k];
     out[i] = sum;

@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hadd 计算 half 加法并将结果舍入到 binary16 精度.
 __global__ void half_add_kernel(float* out) { out[threadIdx.x] = __half2float(__hadd(__float2half(1.5f), __float2half(2.0f))); }
 
 int main() {

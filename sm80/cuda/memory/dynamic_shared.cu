@@ -39,6 +39,7 @@
     } while (0)
 
 __global__ void dynamic_shared_kernel(int* out) {
+    // 该 shared 数组的大小在运行时决定, 通过 kernel launch 的第三个参数传入字节数.
     extern __shared__ int s[];
     s[threadIdx.x] = threadIdx.x * 2;
     out[threadIdx.x] = s[threadIdx.x];

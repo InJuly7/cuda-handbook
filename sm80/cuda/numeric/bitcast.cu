@@ -42,6 +42,7 @@
     } while (0)
 
 __global__ void bitcast_kernel(int* out) {
+    // 将 FP32 的位模式重新解释为无符号整数, 不进行数值转换.
     unsigned bits = __float_as_uint(1.0f);
     float value = __uint_as_float(bits);
     out[threadIdx.x] = (bits == 0x3f800000u && value == 1.0f && __float_as_int(__int_as_float(0x3f800000)) == 0x3f800000);

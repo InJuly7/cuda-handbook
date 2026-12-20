@@ -45,11 +45,13 @@ __global__ void brent_kung_kernel(const int* in, int* out) {
     int t = threadIdx.x;
     s[t] = in[t];
     __syncthreads();
+    // Upsweep 逐步扩大 stride, 累加子树的部分和.
     for (int stride = 1; stride < 32; stride *= 2) {
         int j = (t + 1) * 2 * stride - 1;
         if (j < 32) s[j] += s[j - stride];
         __syncthreads();
     }
+    // 按相反的 stride 顺序向剩余节点传播前缀和.
     for (int stride = 8; stride > 0; stride /= 2) {
         int j = (t + 1) * 2 * stride - 1;
         if (j + stride < 32) s[j + stride] += s[j];

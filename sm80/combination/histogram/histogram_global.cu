@@ -43,6 +43,7 @@
 
 __global__ void histogram_global_kernel(const int* in, int* out) {
     int i = blockIdx.x * 32 + threadIdx.x;
+    // 输入 key 直接作为 bin 索引, 使用原子操作处理相同 key 的写入冲突.
     if (i < 103) atomicAdd(out + in[i], 1);
 }
 int main() {

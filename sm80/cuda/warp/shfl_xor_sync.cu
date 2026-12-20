@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// 将索引与 1 做 XOR, 在相邻的偶数和奇数 lane 之间交换寄存器值.
 __global__ void shfl_xor_sync_kernel(int* out) { out[threadIdx.x] = __shfl_xor_sync(0xffffffff, int(threadIdx.x), 1); }
 
 int main() {

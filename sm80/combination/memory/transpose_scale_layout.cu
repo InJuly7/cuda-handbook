@@ -42,6 +42,7 @@ __global__ void transpose_scale_layout_kernel(int* out) {
     __syncwarp();
     if (i < 18) {
         int row = i / 3, col = i % 3;
+        // 按列以 stride 8 写入 scale, 保留六个逻辑行之后的 padding.
         out[col * 8 + row] = 10 * row + col;
     }
 }

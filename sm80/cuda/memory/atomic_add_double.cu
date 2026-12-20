@@ -43,6 +43,7 @@
         }                                                                                                   \
     } while (0)
 
+// SM80 的 atomicAdd 支持 double, 本例的小整数增量均可精确表示.
 __global__ void atomic_add_double_kernel(double* out) { atomicAdd(out, 1.0); }
 int main() {
     double host[1]{}, *device = nullptr;

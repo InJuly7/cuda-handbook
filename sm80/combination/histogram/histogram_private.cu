@@ -43,6 +43,7 @@
     } while (0)
 
 __global__ void histogram_private_kernel(const int* in, int* out) {
+    // 每个 block 先统计自己的直方图, 再将局部 bin 合并到全局直方图.
     __shared__ int bins[7];
     int t = threadIdx.x;
     if (t < 7) bins[t] = 0;

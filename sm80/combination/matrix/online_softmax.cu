@@ -43,11 +43,13 @@ __global__ void online_softmax_kernel(float* out) {
         float v = float(lane % 5 + tile);
         float tm = score;
         for (int d = 16; d; d /= 2) tm = fmaxf(tm, __shfl_xor_sync(0xffffffff, tm, d));
+        // 更新运行最大值, 以这个最大值为基准计算当前 tile 的权重.
         float nm = fmaxf(m, tm), w = expf(score - nm), ts = w, ty = w * v;
         for (int d = 16; d; d /= 2) {
             ts += __shfl_xor_sync(0xffffffff, ts, d);
             ty += __shfl_xor_sync(0xffffffff, ty, d);
         }
+        // 旧分子和分母先按新的最大值重新缩放, 再累加当前 tile 的贡献.
         float old = expf(m - nm);
         s = s * old + ts;
         y = y * old + ty;

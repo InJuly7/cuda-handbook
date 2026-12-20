@@ -40,6 +40,7 @@
         }                                                                                                   \
     } while (0)
 
+// 每个 float4 表示一个对齐的 16 字节对象, 包含四个 float 分量.
 __global__ void vector_load_kernel(const float4* input, float4* output) {
     int i = threadIdx.x;
     float4 v = input[i];

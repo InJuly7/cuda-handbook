@@ -48,6 +48,7 @@ __global__ void radix_partition_kernel(const int* in, int* out) {
     bool bit = in[t] & 1;
     unsigned ones = __ballot_sync(0xffffffff, bit), before = (1u << t) - 1;
     unsigned zeros_before = __popc(~ones & before);
+    // 先放置 bit 为 0 的元素, 再放置 bit 为 1 的元素, 两组内部保持原 lane 顺序.
     unsigned rank = bit ? 32 - __popc(ones) + __popc(ones & before) : zeros_before;
     out[rank] = t;
 }

@@ -44,6 +44,7 @@
     } while (0)
 
 namespace cg = cooperative_groups;
+// tiled_partition<8> 划分为四个独立的 8 线程 group, 每组拥有自己的 rank.
 __global__ void tiled_partition_kernel(int* out) {
     auto tile = cg::tiled_partition<8>(cg::this_thread_block());
     out[threadIdx.x] = tile.shfl(int(threadIdx.x), 0);

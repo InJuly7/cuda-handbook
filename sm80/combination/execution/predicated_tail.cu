@@ -42,6 +42,7 @@
 
 __global__ void predicated_tail_kernel(int* out) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
+    // 最后一个 block 可能包含多余线程, 通过元素数量限制写入范围.
     if (i < 37) out[i] = i + 1;
 }
 int main() {

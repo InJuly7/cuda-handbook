@@ -42,6 +42,7 @@
 
 __global__ void bfloat162_conversion_kernel(float* out) {
     float2 x = make_float2(float(threadIdx.x), -float(threadIdx.x));
+    // 将两个 FP32 分量封装为一对 BF16, 分别进行最近舍入.
     __nv_bfloat162 pair = (threadIdx.x % 2) ? __float22bfloat162_rn(x) : __floats2bfloat162_rn(x.x, x.y);
     float2 y = __bfloat1622float2(pair);
     out[2 * threadIdx.x] = y.x;

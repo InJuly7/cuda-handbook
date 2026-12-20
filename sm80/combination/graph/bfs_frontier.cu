@@ -45,9 +45,11 @@ __global__ void
 bfs_frontier_kernel(const int* offsets, const int* edges, int* levels, const int* frontier, int count, int* next, int* next_count, int depth) {
     int i = blockIdx.x * 32 + threadIdx.x;
     if (i >= count) return;
+    // 只扩展上一层新发现的顶点.
     int u = frontier[i];
     for (int e = offsets[u]; e < offsets[u + 1]; ++e) {
         int v = edges[e];
+        // 只有成功标记未访问顶点的线程才能申请下一层 frontier 的位置.
         if (atomicCAS(levels + v, -1, depth + 1) == -1) next[atomicAdd(next_count, 1)] = v;
     }
 }

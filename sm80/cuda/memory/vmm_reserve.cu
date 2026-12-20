@@ -68,6 +68,7 @@ int main() {
     CUDA_DRIVER_CHECK(cuMemGetAllocationGranularity(&granularity, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
     verify::require(granularity > 0);
     CUdeviceptr address = 0;
+    // 预留一段满足对齐要求的虚拟地址, 此时尚未分配物理显存.
     CUDA_DRIVER_CHECK(cuMemAddressReserve(&address, granularity, granularity, 0, 0));
     verify::require(address != 0 && address % granularity == 0);
     CUDA_DRIVER_CHECK(cuMemAddressFree(address, granularity));

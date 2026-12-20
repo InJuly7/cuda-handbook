@@ -45,6 +45,7 @@ int main() {
     int source[4] = {3, 5, 7, 9}, result[4]{};
     int* p = nullptr;
     CUDA_CHECK(cudaMalloc(&p, sizeof(source)));
+    // 拷贝大小按字节计算, direction 参数指定源和目标的内存空间.
     CUDA_CHECK(cudaMemcpy(p, source, sizeof(source), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMemcpy(result, p, sizeof(result), cudaMemcpyDeviceToHost));
     verify::equal(result, source);
