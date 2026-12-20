@@ -37,6 +37,7 @@
         }                                                                                                   \
     } while (0)
 
+// __ffs 返回最低有效置位 bit 的位置, 从 1 开始编号, 输入为 0 时返回 0.
 __global__ void ffs_kernel(int* out) { out[threadIdx.x] = __ffs(threadIdx.x ? (1u << (threadIdx.x - 1)) : 0u); }
 int main() {
     int host[32]{}, *device = nullptr;

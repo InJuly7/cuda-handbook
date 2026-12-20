@@ -40,6 +40,7 @@ __global__ void attention_tile_schedule_kernel(int* out) {
     const int p[] = {0, 2, 2, 5, 6};
     if (i < 6) {
         int seq = 0;
+        // 通过 tile 数量的前缀和找到所属 sequence, 相同偏移会自动跳过空 sequence.
         while (i >= p[seq + 1]) ++seq;
         out[2 * i] = seq;
         out[2 * i + 1] = i - p[seq];

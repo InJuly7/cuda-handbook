@@ -41,6 +41,7 @@ __global__ void fp16_rounding_boundary_kernel(unsigned* out) {
     unsigned short accepted = 0x3c01u + (i % 2);
     float a = __half2float(__ushort_as_half(accepted)), b = __half2float(__ushort_as_half(accepted - 1));
     float midpoint = (a + b) * .5f;
+    // 中点按 nearest-even 选择偶数端点, 奇数目标需要取中点上方的下一个 FP32 值.
     float boundary = accepted & 1 ? nextafterf(midpoint, INFINITY) : midpoint;
     out[2 * i] = __half_as_ushort(__float2half_rn(boundary));
     out[2 * i + 1] = __half_as_ushort(__float2half_rn(nextafterf(boundary, -INFINITY)));

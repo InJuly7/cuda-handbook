@@ -46,6 +46,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&p, sizeof(int)));
     device_synchronize_kernel<<<1, 1>>>(p);
     CUDA_CHECK(cudaGetLastError());
+    // 等待此前提交的 device 工作完成, 同时报告异步执行错误.
     CUDA_CHECK(cudaDeviceSynchronize());
     int value = 0;
     CUDA_CHECK(cudaMemcpy(&value, p, sizeof(int), cudaMemcpyDeviceToHost));

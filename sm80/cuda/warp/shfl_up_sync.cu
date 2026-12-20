@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// 读取 lane - 1 的寄存器值, lane 0 超出 width 范围时返回自身的值.
 __global__ void shfl_up_sync_kernel(int* out) { out[threadIdx.x] = __shfl_up_sync(0xffffffff, int(threadIdx.x), 1); }
 
 int main() {

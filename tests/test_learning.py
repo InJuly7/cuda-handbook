@@ -60,10 +60,22 @@ class ProgressTests(unittest.TestCase):
         learning.progress()
         self.assertTrue(all(item["learned"] for item in catalog.load()[1]))
         self.assertEqual(set(learning.times()), {first["id"], second["id"]})
+        order = self.root / "LEARNING_ORDER.md"
+        self.assertIn("<details><summary>Ampere / SM80 (2 / 2)</summary>", order.read_text())
         learning.check()
         learning.reset([first["id"]])
         self.assertEqual([item["learned"] for item in catalog.load()[1]], [False, True])
+        self.assertIn("<details><summary>Ampere / SM80 (1 / 2)</summary>", order.read_text())
         learning.check()
+
+    def test_chinese_source_comments_are_allowed(self):
+        path = self.root / self.items[0]["path"]
+        original = path.read_text()
+        path.write_text(original + "// 中文注释.\n")
+        catalog.load()
+        path.write_text(original + 'const char* text = "// 中文字符串";\n')
+        with self.assertRaisesRegex(ValueError, "Chinese text in source"):
+            catalog.load()
 
     def test_reset_validates_before_changing_anything(self):
         item = self.items[0]

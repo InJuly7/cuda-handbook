@@ -41,6 +41,7 @@ __global__ void stem_v_norm_down_kernel(float* out) {
     for (int row = 0; row < 4; ++row) {
         float x = float(lane % 4 + row + 1), ss = x * x;
         for (int d = 16; d; d /= 2) ss += __shfl_xor_sync(0xffffffff, ss, d);
+        // 在采样行中不断更新最大的 L2 norm.
         m = fmaxf(m, sqrtf(ss));
     }
     out[lane] = m;

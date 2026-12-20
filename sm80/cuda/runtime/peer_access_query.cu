@@ -51,6 +51,7 @@ int main() {
         for (int j = 0; j < count; ++j) {
             if (i == j) continue;
             int supported = -1;
+            // 查询 device i 是否能够直接访问 device j 分配的内存.
             CUDA_CHECK(cudaDeviceCanAccessPeer(&supported, i, j));
             verify::require(supported == 0 || supported == 1);
         }

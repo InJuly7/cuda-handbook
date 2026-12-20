@@ -47,6 +47,7 @@
 
 int main() {
     size_t old = 0, actual = 0;
+    // pending-launch count 限制 runtime 中尚未完成的 device 端 launch 数量.
     CUDA_CHECK(cudaDeviceGetLimit(&old, cudaLimitDevRuntimePendingLaunchCount));
     verify::require(old > 0);
     CUDA_CHECK(cudaDeviceSetLimit(cudaLimitDevRuntimePendingLaunchCount, old));

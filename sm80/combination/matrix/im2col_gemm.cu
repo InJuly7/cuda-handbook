@@ -44,6 +44,7 @@
 __global__ void im2col_gemm_lower_kernel(const int* input, int* columns) {
     int i = blockIdx.x * 32 + threadIdx.x;
     if (i >= 216) return;
+    // 将空间位置展开为列, 将 (channel, filter y, filter x) 展开为 patch 矩阵的行.
     int p = i % 18, k = i / 18, n = p / 9, y = p % 9 / 3, x = p % 3;
     int c = k / 6, ky = k % 6 / 3, kx = k % 3;
     columns[i] = input[((n * 2 + c) * 4 + y + ky) * 5 + x + kx];
@@ -52,6 +53,7 @@ __global__ void im2col_gemm_gemm_kernel(const int* input, const int* columns, in
     int i = blockIdx.x * 32 + threadIdx.x;
     if (i >= 36) return;
     int n = i / 18, m = i % 18 / 9, p = i % 9 + n * 9, sum = 0;
+    // filter 的一行与 patch 的对应列做点积, 得到一个卷积输出.
     for (int k = 0; k < 12; ++k) sum += input[80 + m * 12 + k] * columns[k * 18 + p];
     out[i] = sum;
 }

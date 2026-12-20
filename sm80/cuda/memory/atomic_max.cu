@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// atomicMax 比较输入与当前值, 原子地保留较大者.
 __global__ void atomic_max_kernel(int* out) { atomicMax(out, int(threadIdx.x)); }
 
 int main() {

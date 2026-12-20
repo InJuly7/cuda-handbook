@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// SM80 对参与线程的整数操作数求和, 将结果返回给每个参与 lane.
 __global__ void reduce_add_sync_kernel(unsigned* out) { out[threadIdx.x] = __reduce_add_sync(0xffffffff, 1u); }
 
 int main() {

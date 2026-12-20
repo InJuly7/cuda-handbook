@@ -40,6 +40,7 @@
     } while (0)
 
 __global__ void cub_block_scan_kernel(int* out) {
+    // 将 BlockScan 特化为 64 个线程的 collective, exclusive 结果表示当前线程之前的元素和.
     using Scan = cub::BlockScan<int, 64>;
     __shared__ typename Scan::TempStorage scratch;
     int x = threadIdx.x % 3 + 1, prefix, total;

@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// 源 lane 7 将寄存器值广播给其他参与 lane.
 __global__ void shfl_sync_kernel(int* out) { out[threadIdx.x] = __shfl_sync(0xffffffff, int(threadIdx.x), 7); }
 
 int main() {

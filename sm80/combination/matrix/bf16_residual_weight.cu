@@ -41,6 +41,7 @@ __global__ void bf16_residual_weight_kernel(float* out) {
     int i = threadIdx.x;
     float w = 1.f + i * .00013f;
     float h = __bfloat162float(__float2bfloat16(w));
+    // 量化第一个 BF16 近似值的放大残差, 合并乘积时恢复原缩放比例.
     float l = __bfloat162float(__float2bfloat16((w - h) * 256.f));
     out[i] = 3 * h + (3 * l) / 256;
 }

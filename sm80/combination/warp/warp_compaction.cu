@@ -46,6 +46,7 @@ __global__ void warp_compaction_kernel(const int* in, int* out) {
     unsigned t = threadIdx.x;
     bool keep = in[t] > 0;
     unsigned mask = __ballot_sync(0xffffffff, keep);
+    // 统计索引更小的入选 lane 数量, 得到稳定且唯一的紧凑输出位置.
     if (keep) out[__popc(mask & ((1u << t) - 1))] = in[t];
     if (t == 0) out[32] = __popc(mask);
 }

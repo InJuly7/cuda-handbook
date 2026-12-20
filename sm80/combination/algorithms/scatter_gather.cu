@@ -45,6 +45,7 @@
         }                                                                                                   \
     } while (0)
 
+// Scatter: 每个输入线程向多个输出累加, 输出地址可能发生冲突.
 __global__ void scatter_gather_scatter_kernel(const int* in, int* out) {
     int i = threadIdx.x;
     if (i >= 16) return;
@@ -52,6 +53,7 @@ __global__ void scatter_gather_scatter_kernel(const int* in, int* out) {
     if (i > 0) atomicAdd(out + i - 1, in[i]);
     if (i < 15) atomicAdd(out + i + 1, in[i]);
 }
+// Gather: 每个输出线程独立收集所需输入并累加.
 __global__ void scatter_gather_gather_kernel(const int* in, int* out) {
     int i = threadIdx.x;
     if (i >= 16) return;

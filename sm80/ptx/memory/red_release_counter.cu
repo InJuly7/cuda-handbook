@@ -42,6 +42,7 @@ __global__ void red_release_counter_kernel(int* out) {
     int i = threadIdx.x;
     if (i == 0) out[0] = 0;
     __syncwarp();
+    // 执行 GPU scope 的 release 原子加法, 不使用返回旧值的目标寄存器.
     RED_RELEASE(out, 1);
     __syncwarp();
 }

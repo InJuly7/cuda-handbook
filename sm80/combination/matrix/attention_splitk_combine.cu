@@ -39,6 +39,7 @@
 __global__ void attention_splitk_combine_kernel(float* out) {
     int i = threadIdx.x;
     float m0 = 2, m1 = 5, s0 = 3, s1 = 4;
+    // 先将各 split 的指数和调整到同一个最大值基准, 再合并已经归一化的输出向量.
     float w0 = s0 * expf(m0 - m1), w1 = s1;
     float y0 = float(i), y1 = float(i + 8);
     out[i] = (w0 * y0 + w1 * y1) / (w0 + w1);

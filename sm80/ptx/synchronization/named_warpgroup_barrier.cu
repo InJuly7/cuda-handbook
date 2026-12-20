@@ -43,6 +43,7 @@ __global__ void named_warpgroup_barrier_kernel(int* out) {
     int i = threadIdx.x;
     int group = i / 128;
     values[i] = i + 1;
+    // 每组四个 warp 使用独立的 named CTA barrier, 只统计组内 128 个线程.
     BAR_CTA_SYNC(group + 1, 128);
     out[i] = values[group * 128 + (i + 33) % 128];
 }

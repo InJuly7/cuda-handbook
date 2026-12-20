@@ -43,6 +43,7 @@
         }                                                                                                   \
     } while (0)
 
+// device malloc 从 device heap 分配内存, 每个线程管理并释放自己的分配.
 __global__ void device_malloc_kernel(int* out) {
     int* p = static_cast<int*>(malloc(4 * sizeof(int)));
     if (p == nullptr) {

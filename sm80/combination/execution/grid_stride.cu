@@ -44,6 +44,7 @@
     } while (0)
 
 __global__ void grid_stride_kernel(const int* in, int* out) {
+    // 以整个 grid 的线程数为步长, 使每个线程处理互不重叠的索引序列.
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < 103; i += gridDim.x * blockDim.x) out[i] = in[i] + 2;
 }
 int main() {

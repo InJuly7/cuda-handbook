@@ -45,6 +45,7 @@
         }                                                                                                   \
     } while (0)
 
+// make_float2 构造两个分量的向量, 通过 x 和 y 访问各分量.
 __global__ void float2_vector_kernel(float2* out) { out[threadIdx.x] = make_float2(float(threadIdx.x), float(2 * threadIdx.x + 1)); }
 int main() {
     float2 host[32]{}, *p = nullptr;

@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// 第一个 half 操作数大于第二个时, __hgt 返回 true.
 __global__ void half_compare_kernel(float* out) { out[threadIdx.x] = float(__hgt(__float2half(2.0f), __float2half(1.5f))); }
 
 int main() {

@@ -44,6 +44,7 @@
 
 __global__ void st_global_kernel(unsigned* out) {
     unsigned value = threadIdx.x + 1;
+    // 将一个 32 位 word 写入该 lane 对应的 64 位 global memory 地址.
     ST_GLOBAL_U32(out + threadIdx.x, value);
 }
 

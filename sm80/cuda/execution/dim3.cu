@@ -44,6 +44,7 @@
     } while (0)
 
 __global__ void dim3_kernel(int* out) {
+    // 将 block 和 thread 坐标线性展开, x 维变化最快.
     unsigned local = threadIdx.x + blockDim.x * (threadIdx.y + blockDim.y * threadIdx.z);
     unsigned block = blockIdx.x + gridDim.x * (blockIdx.y + gridDim.y * blockIdx.z);
     out[block * 32 + local] = int(block * 32 + local + 1);
@@ -52,6 +53,7 @@ int main() {
     int host[256]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
+    // dim3 为 grid 和 block 指定 x, y, z 三个维度的大小.
     dim3_kernel<<<dim3(2, 2, 2), dim3(4, 4, 2)>>>(device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());

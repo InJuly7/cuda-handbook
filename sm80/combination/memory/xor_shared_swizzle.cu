@@ -38,6 +38,7 @@
 __global__ void xor_shared_swizzle_kernel(int* out) {
     __shared__ int tile[4][8];
     int i = threadIdx.x, r = i / 8, col = i % 8;
+    // 按行使用不同 mask 对列索引做 XOR 置换, 连续执行两次相同 XOR 可恢复原索引.
     tile[r][col ^ (2 * r)] = i + 1;
     __syncwarp();
     out[i] = tile[r][col ^ (2 * r)];

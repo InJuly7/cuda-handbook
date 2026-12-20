@@ -42,6 +42,7 @@
     } while (0)
 
 __global__ void threadfence_kernel(int* data) {
+    // 使用 relaxed 原子 flag 和两侧的 device fence, 建立 payload 的发布和获取关系.
     cuda::atomic_ref<int, cuda::thread_scope_device> ready(data[0]);
     if (threadIdx.x == 0) {
         data[1] = 42;

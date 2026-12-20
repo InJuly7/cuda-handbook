@@ -37,6 +37,7 @@
 
 __global__ void splitk_reduce_kernel(float* out) {
     int i = threadIdx.x, row = i / 8, col = i % 8;
+    // 分别累加两个互不重叠的 K 区间, 最后对部分结果求和.
     float parts[2] = {0, 0};
     for (int k = 0; k < 8; ++k) parts[k / 4] += (row + k + 1) * (col - k + 2);
     out[i] = parts[0] + parts[1];

@@ -45,6 +45,7 @@ __global__ void histogram_aggregate_kernel(const int* in, int* out) {
     int start = (blockIdx.x * 32 + threadIdx.x) * 4, previous = -1, count = 0;
     for (int i = start; i < 103 && i < start + 4; ++i) {
         int bin = in[i];
+        // 线程先合并连续相同的 key, 每段相同 key 只进行一次 atomicAdd.
         if (bin == previous)
             ++count;
         else {

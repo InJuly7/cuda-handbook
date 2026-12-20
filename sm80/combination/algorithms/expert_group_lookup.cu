@@ -41,6 +41,7 @@ __global__ void expert_group_lookup_kernel(int* out) {
     const int padded[] = {0, 4, 4, 12};
     if (r < 17) {
         int left = 0, right = 4;
+        // 查找最后一个 prefix <= r 的位置, 跳过偏移量相同的空 expert.
         while (left + 1 < right) {
             int m = (left + right) / 2;
             if (prefix[m] <= r)
@@ -48,6 +49,7 @@ __global__ void expert_group_lookup_kernel(int* out) {
             else
                 right = m;
         }
+        // 将 expert 内部行偏移映射到带 padding 的布局.
         out[r] = padded[left] + r - prefix[left];
     }
 }

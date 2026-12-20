@@ -38,6 +38,7 @@
 
 __global__ void activation_functions_kernel(float* out) {
     float x = float(int(threadIdx.x) - 16) / 4;
+    // 对同一个输入分别计算 sigmoid, ReLU 和 softplus 激活函数.
     out[3 * threadIdx.x] = 1 / (1 + expf(-x));
     out[3 * threadIdx.x + 1] = fmaxf(x, 0);
     out[3 * threadIdx.x + 2] = log1pf(expf(x));

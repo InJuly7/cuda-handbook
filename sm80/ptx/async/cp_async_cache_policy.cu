@@ -49,6 +49,7 @@ __global__ void cp_async_cache_policy_kernel(int* out) {
     for (int k = 0; k < 4; ++k) src[k] = 4 * i + k + 7;
     unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(tile + 4 * i));
     unsigned long long policy;
+    // 创建 L2 eviction 优先级 hint, 将 descriptor 作为 cp.async 的额外操作数.
     CREATE_L2_POLICY(policy);
     CP_ASYNC_HINT(addr, src, policy);
     CP_ASYNC_WAIT_ALL();

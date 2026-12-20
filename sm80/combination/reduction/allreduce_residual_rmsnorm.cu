@@ -38,6 +38,7 @@
 
 __global__ void allreduce_residual_rmsnorm_kernel(float* out) {
     int i = threadIdx.x;
+    // 先合并逻辑 rank 的贡献与 residual, 再计算整行的 RMS.
     float x = float(i % 8 + 1) + float(i % 8 + 3) + 1;
     float s = x * x;
     for (int d = 16; d; d /= 2) s += __shfl_xor_sync(0xffffffff, s, d);

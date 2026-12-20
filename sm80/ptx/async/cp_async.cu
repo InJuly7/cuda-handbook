@@ -55,7 +55,9 @@ __global__ void cp_async_kernel(const int* input, int* output) {
     __shared__ __align__(16) int tile[32];
     unsigned offset = threadIdx.x * 1;
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(tile + offset));
+    // 发起 4 字节从 global 到 shared 的异步拷贝, 无需中间数据寄存器.
     CP_ASYNC_CA(address, input + offset, 4);
+    // 将本线程待完成的拷贝提交为一个 group, wait_group(0) 等待所有已提交 group.
     CP_ASYNC_COMMIT_GROUP();
     CP_ASYNC_WAIT_GROUP(0);
     __syncwarp();

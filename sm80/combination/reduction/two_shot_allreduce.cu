@@ -38,12 +38,14 @@
 __global__ void two_shot_allreduce_kernel(int* out) {
     __shared__ int reduced[16];
     int i = threadIdx.x;
+    // 模拟 reduce-scatter: 每个输出位置累加对应的 rank 贡献.
     if (i < 16) {
         int s = 0;
         for (int rank = 0; rank < 2; ++rank) s += rank * 10 + i;
         reduced[i] = s;
     }
     __syncwarp();
+    // 模拟 allgather: 每个逻辑 rank 取得完整的归约结果.
     out[i] = reduced[i % 16];
 }
 int main() {

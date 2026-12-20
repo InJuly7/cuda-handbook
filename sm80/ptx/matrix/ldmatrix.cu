@@ -54,8 +54,10 @@ __global__ void ldmatrix_kernel(unsigned* out) {
     unsigned lane = threadIdx.x;
     for (int i = lane; i < 256; i += 32) tile[i / 64][(i / 8) % 8][i % 8] = packed(i / 64, (i / 8) % 8, i % 8);
     __syncwarp();
+    // 每 8 个 lane 为一个矩阵提供 8 行的起始地址.
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(&tile[lane / 8][lane % 8][0]));
     unsigned a, b, c, d;
+    // x1, x2, x4 分别加载 1, 2, 4 个矩阵, 每个 lane 从每个矩阵获得一个 packed register.
     LDMATRIX_X1(a, address);
     out[lane] = a;
     LDMATRIX_X2(a, b, address);

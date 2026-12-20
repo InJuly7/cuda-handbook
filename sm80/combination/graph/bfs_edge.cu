@@ -47,7 +47,9 @@ __global__ void bfs_edge_kernel(const int* offsets, const int* edges, int* level
     int e = threadIdx.x;
     if (e >= 10) return;
     int u = 0;
+    // 通过 CSR 行偏移确定边 e 对应的源顶点.
     while (offsets[u + 1] <= e) ++u;
+    // 只有当前深度的源顶点才能通过边发现下一层未访问的顶点.
     if (atomicAdd(levels + u, 0) == depth) atomicCAS(levels + edges[e], -1, depth + 1);
 }
 int main() {

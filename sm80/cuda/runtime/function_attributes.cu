@@ -49,6 +49,7 @@ int main() {
     cudaFuncAttributes attr{};
     CUDA_CHECK(cudaFuncGetAttributes(&attr, function_attributes_kernel));
     verify::require(attr.maxThreadsPerBlock >= 32);
+    // 设置该 kernel 允许使用的最大 dynamic shared memory 字节数.
     CUDA_CHECK(cudaFuncSetAttribute(function_attributes_kernel, cudaFuncAttributeMaxDynamicSharedMemorySize, 1024));
     CUDA_CHECK(cudaFuncGetAttributes(&attr, function_attributes_kernel));
     verify::require(attr.maxDynamicSharedSizeBytes >= 1024);

@@ -45,6 +45,7 @@
         }                                                                                                   \
     } while (0)
 
+// __sinf 计算弧度参数的快速近似正弦.
 __global__ void sinf_kernel(float* out) { out[threadIdx.x] = __sinf(0.5f); }
 int main() {
     float host[32]{}, *device = nullptr;

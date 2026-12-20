@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// __activemask 返回执行当前指令时活跃 lane 的 bitmask.
 __global__ void active_mask_kernel(unsigned* out) { out[threadIdx.x] = __activemask(); }
 
 int main() {

@@ -42,6 +42,7 @@
 __global__ void syncwarp_kernel(int* out) {
     __shared__ int s[32];
     s[threadIdx.x] = threadIdx.x;
+    // 同步 full-warp mask 指定的 lane, 并对它们的内存访问建立顺序.
     __syncwarp(0xffffffff);
     out[threadIdx.x] = s[threadIdx.x ^ 1];
 }

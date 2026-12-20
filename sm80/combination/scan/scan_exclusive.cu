@@ -47,6 +47,7 @@ __global__ void scan_exclusive_kernel(const int* in, int* out) {
         int prior = __shfl_up_sync(0xffffffff, sum, stride);
         if (t >= stride) sum += prior;
     }
+    // 从 inclusive 前缀和中减去当前元素, 得到 exclusive 前缀和.
     out[t] = sum - original;
 }
 int main() {

@@ -66,6 +66,7 @@ int main() {
     int host[128]{}, *p = nullptr;
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     void* args[] = {&p};
+    // Cooperative launch 支持 grid 范围的同步, 要求参与的所有 block 能够同时驻留.
     CUDA_CHECK(cudaLaunchCooperativeKernel(reinterpret_cast<void*>(cooperative_grid_kernel), dim3(2), dim3(32), args, 0, nullptr));
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));

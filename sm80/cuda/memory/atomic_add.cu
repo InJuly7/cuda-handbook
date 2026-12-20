@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// 32 个线程对同一个地址执行原子的读-改-写操作, 保证增量不会丢失.
 __global__ void atomic_add_kernel(int* out) { atomicAdd(out, 1); }
 
 int main() {

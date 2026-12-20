@@ -50,10 +50,12 @@ int main() {
     cudaStream_t stream{};
     CUDA_CHECK(cudaMalloc(&device, sizeof(int)));
     CUDA_CHECK(cudaMallocHost(&host, sizeof(int)));
+    // 创建 stream, 用于按顺序提交 device 操作.
     CUDA_CHECK(cudaStreamCreate(&stream));
     *host = -1;
     CUDA_CHECK(cudaMemsetAsync(device, 0, sizeof(int), stream));
     CUDA_CHECK(cudaMemcpyAsync(host, device, sizeof(int), cudaMemcpyDeviceToHost, stream));
+    // 等待该 stream 中此前提交的所有操作完成.
     CUDA_CHECK(cudaStreamSynchronize(stream));
     verify::require(*host == 0);
     CUDA_CHECK(cudaStreamDestroy(stream));

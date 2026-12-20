@@ -38,6 +38,7 @@
 __global__ void attention_causal_mask_kernel(float* out) {
     int key = threadIdx.x;
     int query = 11;
+    // 将未来 key 的 score 设为负无穷, 使其 softmax 概率为 0.
     float score = key <= query ? float(key) / 4 : -INFINITY;
     float m = score;
     for (int d = 16; d; d /= 2) m = fmaxf(m, __shfl_xor_sync(0xffffffff, m, d));

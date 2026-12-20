@@ -42,6 +42,7 @@
 
 __global__ void vector_add_kernel(const int* a, const int* b, int* result, int n) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
+    // 每个有效线程独立计算一对对应的输入元素之和.
     if (i < n) result[i] = a[i] + b[i];
 }
 

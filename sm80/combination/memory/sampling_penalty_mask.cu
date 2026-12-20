@@ -41,6 +41,7 @@ __global__ void sampling_penalty_mask_kernel(unsigned* out) {
     if (t < 2) word[t] = 0;
     __syncwarp();
     int token = 2 * t;
+    // token / 32 确定 mask word, token % 32 确定对应的 bit.
     atomicOr(&word[token / 32], 1u << (token % 32));
     __syncwarp();
     if (t < 2) out[t] = word[t];

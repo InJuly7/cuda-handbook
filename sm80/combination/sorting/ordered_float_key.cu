@@ -41,6 +41,7 @@ __global__ void ordered_float_key_kernel(unsigned* out) {
     if (i == 15) x = -0.f;
     if (i == 16) x = 0.f;
     unsigned b = __float_as_uint(x);
+    // 保留负数位模式并对正数的大小位取反, 得到按浮点值降序排列的整数 key.
     out[i] = (b & 0x80000000u) ? b : (~b & 0x7fffffffu);
 }
 int main() {

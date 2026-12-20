@@ -67,6 +67,7 @@ int main() {
     size_t granularity = 0;
     CUDA_DRIVER_CHECK(cuMemGetAllocationGranularity(&granularity, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
     CUmemGenericAllocationHandle handle{};
+    // 按要求的分配粒度创建物理显存 handle, 映射需要另行执行.
     CUDA_DRIVER_CHECK(cuMemCreate(&handle, granularity, &prop, 0));
     CUmemAllocationProp actual{};
     CUDA_DRIVER_CHECK(cuMemGetAllocationPropertiesFromHandle(&actual, handle));

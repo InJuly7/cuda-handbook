@@ -46,6 +46,7 @@
 __global__ void bfs_vertex_pull_kernel(const int* offsets, const int* edges, int* levels, int depth) {
     int v = threadIdx.x;
     if (v >= 8 || atomicAdd(levels + v, 0) != -1) return;
+    // 按 CSC 入边遍历, 找到第一个属于当前深度的前驱后即可停止.
     for (int e = offsets[v]; e < offsets[v + 1]; ++e) {
         if (atomicAdd(levels + edges[e], 0) == depth) {
             atomicExch(levels + v, depth + 1);

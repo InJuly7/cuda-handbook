@@ -43,6 +43,7 @@
 
 __global__ void fma_rounding_kernel(int* out) {
     float a = 0x1.000002p0f, b = 0x1.fffffcp-1f;
+    // 独立乘法将乘积舍入为 1, FMA 则保留乘积中的微小残差.
     float split = __fadd_rn(__fmul_rn(a, b), -1.0f);
     float fused = __fmaf_rn(a, b, -1.0f);
     out[threadIdx.x] = split == 0 && fused == -0x1p-46f;

@@ -79,6 +79,7 @@ int main() {
     CUmemGenericAllocationHandle h, imported, retained;
     CUDA_DRIVER_CHECK(cuMemCreate(&h, size, &prop, 0));
     int fd = -1;
+    // 导出 POSIX 文件描述符, 可重新导入为指向同一物理显存的另一个 handle.
     CUDA_DRIVER_CHECK(cuMemExportToShareableHandle(&fd, h, CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR, 0));
     CUDA_DRIVER_CHECK(
         cuMemImportFromShareableHandle(&imported, reinterpret_cast<void*>(static_cast<intptr_t>(fd)), CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR));

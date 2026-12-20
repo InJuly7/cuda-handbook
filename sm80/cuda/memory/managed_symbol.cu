@@ -43,6 +43,7 @@
         }                                                                                                   \
     } while (0)
 
+// host 和 device 代码都可以直接使用 managed symbol 的变量名访问它.
 __managed__ int value;
 __global__ void managed_symbol_kernel() { atomicAdd(&value, 1); }
 int main() {

@@ -46,6 +46,7 @@ __global__ void stencil_3d_kernel(const int* in, int* out) {
     if (x >= 6 || y >= 5 || z >= 5) return;
     int i = z * 30 + y * 6 + x;
     int value = in[i];
+    // 内部点读取六个轴向邻居更新结果, 边界点直接保留原值.
     if (x > 0 && x < 5 && y > 0 && y < 4 && z > 0 && z < 4)
         value = 2 * value + in[i - 1] + in[i + 1] + in[i - 6] + in[i + 6] + in[i - 30] + in[i + 30];
     out[i] = value;

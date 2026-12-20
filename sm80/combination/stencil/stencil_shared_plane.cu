@@ -42,6 +42,7 @@
     } while (0)
 
 __global__ void stencil_shared_plane_kernel(const int* in, int* out) {
+    // 当前 xy 平面通过 shared memory 复用, 相邻 z 平面直接读取.
     __shared__ int plane[30];
     int t = threadIdx.x, z = blockIdx.x;
     if (t < 30) plane[t] = in[z * 30 + t];

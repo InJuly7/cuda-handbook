@@ -42,11 +42,13 @@ __global__ void lamport_sentinel_kernel(unsigned* out) {
     int lane = threadIdx.x;
     float v = lane % 2 ? -0.f : float(lane);
     unsigned payload = __float_as_uint(v);
+    // 保留负零的 bit pattern 作为 sentinel, 有效数据中的负零先转换为正零.
     if (payload == 0x80000000u) payload = 0;
     out[lane] = payload;
     __syncwarp();
     unsigned read;
     LD_VOLATILE(read, out + lane);
+    // 读取后检查原始 bit pattern, 判断是否仍为 sentinel.
     out[32 + lane] = read != 0x80000000u;
 }
 int main() {

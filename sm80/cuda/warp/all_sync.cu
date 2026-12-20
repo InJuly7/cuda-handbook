@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// 只有 mask 中所有参与 lane 的谓词均为 true, 各参与 lane 才返回 true.
 __global__ void all_sync_kernel(int* out) { out[threadIdx.x] = __all_sync(0xffffffff, threadIdx.x < 31); }
 
 int main() {

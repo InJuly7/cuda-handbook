@@ -42,6 +42,7 @@ int main() {
     unsigned* p = nullptr;
     unsigned value = 0;
     CUDA_CHECK(cudaMalloc(&p, sizeof(value)));
+    // cudaMemset 对每个字节填充 0x12, 因此最终 32 位的值为 0x12121212.
     CUDA_CHECK(cudaMemset(p, 0x12, sizeof(value)));
     CUDA_CHECK(cudaMemcpy(&value, p, sizeof(value), cudaMemcpyDeviceToHost));
     verify::require(value == 0x12121212u);

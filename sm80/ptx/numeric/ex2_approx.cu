@@ -41,6 +41,7 @@
 __global__ void ex2_approx_kernel(float* out) {
     float x = float(threadIdx.x % 5 - 2.0f);
     float result;
+    // 计算以 2 为底的近似指数函数, .ftz 将 subnormal 值冲刷为 0.
     EX2_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

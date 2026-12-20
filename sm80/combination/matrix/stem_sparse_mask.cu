@@ -38,6 +38,7 @@
 __global__ void stem_sparse_mask_kernel(int* out) {
     int col = threadIdx.x, diag = 18;
     bool selected = (col % 7 == 0);
+    // 将分数筛选位置与固定初始位置, 最近窗口和 query 对角线合并.
     selected |= col < 2;
     selected |= col <= diag && col > diag - 4;
     selected |= col == diag;

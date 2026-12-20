@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// gridDim.x 是 x 维的 block 数量, blockDim.x 是每个 block 的 x 维线程数量.
 __global__ void grid_dim_kernel(int* out) { out[blockIdx.x * blockDim.x + threadIdx.x] = gridDim.x; }
 
 int main() {

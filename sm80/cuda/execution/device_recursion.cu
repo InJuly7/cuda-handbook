@@ -42,6 +42,7 @@
         }                                                                                                   \
     } while (0)
 
+// 递归 device 调用在 n == 0 时停止, 递归深度随输入 n 增长.
 __device__ __noinline__ int sum_to(int n) { return n == 0 ? 0 : n + sum_to(n - 1); }
 
 __global__ void device_recursion_kernel(int* out) { out[threadIdx.x] = sum_to(int(threadIdx.x)); }

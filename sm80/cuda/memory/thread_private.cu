@@ -42,6 +42,7 @@
         }                                                                                                   \
     } while (0)
 
+// 这些自动变量属于各个线程, 编译器可以将其放在寄存器或 local memory 中.
 __global__ void thread_private_kernel(int* out) {
     int values[4];
     for (int j = 0; j < 4; ++j) values[j] = int(threadIdx.x) + j;

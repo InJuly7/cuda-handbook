@@ -47,6 +47,7 @@
 
 int main() {
     int *host = nullptr, *device = nullptr;
+    // 分配 page-locked host 内存, 可用于异步 DMA 传输.
     CUDA_CHECK(cudaHostAlloc(&host, 32 * sizeof(int), cudaHostAllocDefault));
     CUDA_CHECK(cudaMalloc(&device, 32 * sizeof(int)));
     cudaStream_t stream{};

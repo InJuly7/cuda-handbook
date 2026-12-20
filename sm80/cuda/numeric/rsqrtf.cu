@@ -45,6 +45,7 @@
         }                                                                                                   \
     } while (0)
 
+// rsqrtf 直接计算平方根的倒数 1 / sqrt(x).
 __global__ void rsqrtf_kernel(float* out) { out[threadIdx.x] = rsqrtf(4.0f); }
 int main() {
     float host[32]{}, *device = nullptr;

@@ -41,6 +41,7 @@ __global__ void merge_local_topk_kernel(int* out) {
     int part = lane / 16, l = lane % 16;
     int key = (lane * 9) % 31, rank = 0;
     for (int j = 0; j < 16; ++j) rank += (((16 * part + j) * 9) % 31 > key || (((16 * part + j) * 9) % 31 == key && j < l));
+    // 使用相同的排名和 tie 规则时, 全局 top-4 必然来自各分区自身的 top-4.
     if (rank < 4) top[4 * part + rank] = lane;
     __syncwarp();
     if (lane < 8) {

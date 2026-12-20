@@ -45,6 +45,7 @@ __global__ void matmul_naive_kernel(const int* in, int* out) {
     int c = blockIdx.x * blockDim.x + threadIdx.x, r = blockIdx.y * blockDim.y + threadIdx.y;
     if (r >= 5 || c >= 7) return;
     int sum = 0;
+    // 沿共同的 K 维遍历 A 的一行和 B 的一列, 计算 C[r,c].
     for (int k = 0; k < 9; ++k) sum += in[r * 9 + k] * in[45 + k * 7 + c];
     out[r * 7 + c] = sum;
 }

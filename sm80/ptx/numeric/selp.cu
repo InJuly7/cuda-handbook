@@ -42,6 +42,7 @@
 __global__ void selp_kernel(int* out) {
     int i = threadIdx.x;
     int result;
+    // setp 生成 lane < 16 的谓词, selp 在 true 时选 7, 否则选 19.
     SELP_BY_LANE(result, i, 7, 19);
     out[i] = result;
 }

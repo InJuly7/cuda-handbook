@@ -61,6 +61,7 @@ int main() {
     stream_wait_event_kernel<<<1, 32, 0, producer>>>(p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaEventRecord(ready, producer));
+    // 让 consumer stream 中后续的任务等待 producer 记录的 event 完成.
     CUDA_CHECK(cudaStreamWaitEvent(consumer, ready, 0));
     CUDA_CHECK(cudaMemcpyAsync(host, p, 32 * sizeof(int), cudaMemcpyDeviceToHost, consumer));
     CUDA_CHECK(cudaStreamSynchronize(consumer));

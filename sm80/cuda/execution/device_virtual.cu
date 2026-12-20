@@ -52,6 +52,7 @@ struct Add : Base {
 struct Multiply : Base {
     __device__ int apply(int x) override { return 2 * x; }
 };
+// 通过 Base* 调用虚函数, 根据 device 上构造的实际对象类型分派到对应实现.
 __device__ __noinline__ int invoke(Base* fun, int x) { return fun->apply(x); }
 
 __global__ void device_virtual_kernel(int* out) {

@@ -46,6 +46,7 @@ __global__ void constant_chunking_kernel(float* out, int count) {
     int i = threadIdx.x;
     float sum = 0;
     for (int j = 0; j < count; ++j) sum += tile[j] * float(i + 1);
+    // 将每次加载的 constant memory chunk 的贡献累加到已有输出.
     out[i] += sum;
 }
 int main() {

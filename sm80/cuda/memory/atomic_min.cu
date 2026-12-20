@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// atomicMin 比较输入与当前值, 原子地保留较小者.
 __global__ void atomic_min_kernel(int* out) { atomicMin(out, -int(threadIdx.x)); }
 
 int main() {

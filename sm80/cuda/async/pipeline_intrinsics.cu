@@ -44,8 +44,10 @@ __global__ void pipeline_intrinsics_kernel(int* out) {
     __shared__ int tile[32];
     int lane = threadIdx.x;
     out[lane + 32] = lane + 9;
+    // 每个线程发起一次从 global memory 到 shared memory 的直接异步拷贝.
     __pipeline_memcpy_async(&tile[lane], &out[lane + 32], sizeof(int));
     __pipeline_commit();
+    // 等待当前线程已提交的所有 batch 完成后, 才能读取拷贝结果.
     __pipeline_wait_prior(0);
     __syncwarp();
     out[lane] = tile[lane ^ 1];

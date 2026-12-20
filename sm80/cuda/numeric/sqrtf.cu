@@ -45,6 +45,7 @@
         }                                                                                                   \
     } while (0)
 
+// sqrtf 返回单精度平方根.
 __global__ void sqrtf_kernel(float* out) { out[threadIdx.x] = sqrtf(9.0f); }
 int main() {
     float host[32]{}, *device = nullptr;

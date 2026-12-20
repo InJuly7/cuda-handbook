@@ -47,6 +47,7 @@ __global__ void radix_sort_kernel(const int* in, int* out) {
     unsigned t = threadIdx.x, key = in[t], original = t;
     for (int shift = 0; shift < 6; shift += 2) {
         unsigned digit = (key >> shift) & 3, rank = 0, before = (1u << t) - 1;
+        // 统计之前 digit bucket 以及当前 bucket 中前面 lane 的记录数, 得到稳定的目标位置.
         for (unsigned bin = 0; bin < 4; ++bin) {
             unsigned mask = __ballot_sync(0xffffffff, digit == bin);
             if (bin < digit)

@@ -59,6 +59,7 @@ __global__ void merge_tiled_kernel(const int* in, int* out) {
     __shared__ int a[8], b[8];
     int start = blockIdx.x * 8, end = start + 8;
     if (end > 29) end = 29;
+    // 计算输出 tile 两端的 co-rank, 找到需要加载的两个输入切片.
     int a0 = co_rank(start, in, 15, in + 15, 14), a1 = co_rank(end, in, 15, in + 15, 14);
     int b0 = start - a0, b1 = end - a1, t = threadIdx.x;
     if (t < a1 - a0) a[t] = in[a0 + t];

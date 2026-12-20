@@ -47,6 +47,7 @@
 __global__ void managed_memory_kernel(int* values) { values[threadIdx.x] *= 2; }
 int main() {
     int* values = nullptr;
+    // host 和 device 都可以使用同一个指针访问 managed memory.
     CUDA_CHECK(cudaMallocManaged(&values, 32 * sizeof(int)));
     for (int i = 0; i < 32; ++i) values[i] = i;
     managed_memory_kernel<<<1, 32>>>(values);

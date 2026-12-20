@@ -49,6 +49,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(int)));
     CUDA_CHECK(cudaMallocHost(&host, sizeof(int)));
     cudaPointerAttributes d{}, h{};
+    // 统一虚拟寻址使 runtime 能识别指针所属内存空间, cudaMemcpyDefault 据此推断拷贝方向.
     CUDA_CHECK(cudaPointerGetAttributes(&d, device));
     CUDA_CHECK(cudaPointerGetAttributes(&h, host));
     verify::require(d.type == cudaMemoryTypeDevice && h.type == cudaMemoryTypeHost);

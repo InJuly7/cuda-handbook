@@ -42,6 +42,7 @@ __global__ void expert_row_route_kernel(int* out) {
     if (i < 4) cursor[i] = i * 8;
     __syncwarp();
     int expert = i % 4;
+    // 每个 expert 的 cursor 从该组起始位置开始, 申请一行并保留原 token 索引.
     int position = atomicAdd(&cursor[expert], 1);
     out[position] = i;
 }

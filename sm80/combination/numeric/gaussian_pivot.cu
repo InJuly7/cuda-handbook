@@ -51,6 +51,7 @@ __global__ void gaussian_pivot_kernel(const double* in, double* out) {
     __syncthreads();
     for (int k = 0; k < 3; ++k) {
         if (r == 0) {
+            // 在剩余行中选择绝对值最大的 pivot, 交换到当前行并归一化.
             int pivot = k;
             for (int j = k + 1; j < 3; ++j)
                 if (fabs(a[j][k]) > fabs(a[pivot][k])) pivot = j;
@@ -65,6 +66,7 @@ __global__ void gaussian_pivot_kernel(const double* in, double* out) {
         }
         __syncthreads();
         if (r < 3 && r != k) {
+            // 保持归一化后的 pivot 行不变, 消去其他行的 pivot 列.
             double f = a[r][k];
             for (int c = k; c < 4; ++c) a[r][c] -= f * a[k][c];
         }

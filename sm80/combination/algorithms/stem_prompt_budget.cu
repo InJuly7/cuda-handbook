@@ -39,6 +39,7 @@ __global__ void stem_prompt_budget_kernel(int* out) {
     int i = threadIdx.x, absolute = 40 + i;
     constexpr int full = 100, base = 40;
     float alpha = .5f;
+    // 使用 query 的绝对位置和完整 prompt 长度计算预算, 使结果不受 chunk 切分影响.
     float t = float(absolute - base) / (full - base - 1);
     out[i] = max(1, int(floorf(base + t * (base * alpha - base))));
 }

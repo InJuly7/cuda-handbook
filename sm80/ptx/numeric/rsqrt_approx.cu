@@ -41,6 +41,7 @@
 __global__ void rsqrt_approx_kernel(float* out) {
     float x = float(1 << (2 * (threadIdx.x % 5)));
     float result;
+    // 通过一条 PTX 指令计算近似的平方根倒数.
     RSQRT_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

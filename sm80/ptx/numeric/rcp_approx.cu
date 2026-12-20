@@ -41,6 +41,7 @@
 __global__ void rcp_approx_kernel(float* out) {
     float x = float(1 << (threadIdx.x % 5));
     float result;
+    // 计算 x 的近似倒数, .ftz 表示 flush-to-zero.
     RCP_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

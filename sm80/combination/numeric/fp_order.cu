@@ -43,6 +43,7 @@
 
 __global__ void fp_order_kernel(int* out) {
     float huge = 0x1p24f;
+    // 对 2^24 连续加两次 1 会丢失增量, 先将两个 1 相加可保留增量 2.
     float serial = __fadd_rn(__fadd_rn(huge, 1.0f), 1.0f);
     float grouped = __fadd_rn(huge, __fadd_rn(1.0f, 1.0f));
     out[threadIdx.x] = serial == huge && grouped == huge + 2.0f;

@@ -49,9 +49,11 @@ __global__ void cp_async_double_buffer_kernel(int* out) {
     CP_ASYNC_COMMIT();
     CP_ASYNC_CA(b, out + 96 + i);
     CP_ASYNC_COMMIT();
+    // 最早提交的 group 已完成, 消费第一个 tile 时第二个 tile 仍可处于 pending 状态.
     CP_ASYNC_WAIT(1);
     __syncwarp();
     out[i] = tile[0][i ^ 1];
+    // 等待剩余 group 完成后再消费第二个 buffer.
     CP_ASYNC_WAIT(0);
     __syncwarp();
     out[32 + i] = tile[1][i ^ 1];

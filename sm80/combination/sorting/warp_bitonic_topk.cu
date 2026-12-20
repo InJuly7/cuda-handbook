@@ -41,7 +41,9 @@ __global__ void warp_bitonic_topk_kernel(int* out) {
     for (int k = 2; k <= 32; k *= 2)
         for (int j = k / 2; j; j /= 2) {
             int v = __shfl_xor_sync(0xffffffff, key, j), p = __shfl_xor_sync(0xffffffff, index, j);
+            // 同时比较分数和原始索引, 使相同分数的排序结果确定.
             bool partner_better = v > key || (v == key && p < index);
+            // 根据当前 bitonic 阶段和 lane 位置决定 compare-exchange 的方向.
             bool want_better = ((i & k) == 0) == ((i & j) == 0);
             if (partner_better == want_better) {
                 key = v;

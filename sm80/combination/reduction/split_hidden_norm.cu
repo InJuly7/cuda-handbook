@@ -40,6 +40,7 @@ __global__ void split_hidden_norm_kernel(float* out) {
     int i = threadIdx.x;
     float x = i + 1, s = x * x;
     for (int d = 16; d; d /= 2) s += __shfl_xor_sync(0xffffffff, s, d);
+    // 每个 projection split 提供自己的平方和, 归一化时需要合并所有 split.
     if (i % 32 == 0) sum[i / 32] = s;
     __syncthreads();
     out[i] = x * rsqrtf((sum[0] + sum[1]) / 64 + 1e-5f);

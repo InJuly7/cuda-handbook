@@ -38,7 +38,9 @@
 __global__ void subwarp_reduce_kernel(int* out) {
     int lane = threadIdx.x;
     int a = lane, b = lane;
+    // XOR mask 1 和 2 改变 lane 的低两位, 对连续四个 lane 进行归约.
     for (int bit = 1; bit <= 2; bit *= 2) a += __shfl_xor_sync(0xffffffff, a, bit);
+    // Mask 4, 8 和 16 改变 lane 的高位, 对 lane % 4 相同的线程进行归约.
     for (int bit = 4; bit <= 16; bit *= 2) b += __shfl_xor_sync(0xffffffff, b, bit);
     out[2 * lane] = a;
     out[2 * lane + 1] = b;

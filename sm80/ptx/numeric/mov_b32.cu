@@ -42,6 +42,7 @@
 
 __global__ void mov_b32_kernel(unsigned* out) {
     unsigned value;
+    // 直接复制 32 位 bit pattern, 不按浮点或整数数值转换.
     MOV_B32(value, 0x3f800000u);
     out[threadIdx.x] = value;
 }

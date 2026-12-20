@@ -39,6 +39,7 @@
 
 int main() {
     int* p = nullptr;
+    // 分配 32 * sizeof(int) 字节未初始化的 device 内存, 并将地址写入 p.
     CUDA_CHECK(cudaMalloc(&p, 32 * sizeof(int)));
     verify::require(p != nullptr);
     CUDA_CHECK(cudaFree(p));

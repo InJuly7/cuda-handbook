@@ -49,6 +49,7 @@ __global__ void radix_coarsened_kernel(const int* in, int* out) {
         unsigned d0 = (in[position[0]] >> shift) & 3, d1 = (in[position[1]] >> shift) & 3;
         int ranks[2] = {0, 0}, base = 0;
         for (unsigned digit = 0; digit < 4; ++digit) {
+            // 扫描每个 lane 中匹配 digit 的记录数, exclusive 前缀和加本地排名保证每轮排序稳定.
             int count = (d0 == digit) + (d1 == digit), prefix = count;
             for (int delta = 1; delta < 32; delta *= 2) {
                 int prev = __shfl_up_sync(0xffffffff, prefix, delta);

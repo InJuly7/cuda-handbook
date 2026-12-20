@@ -45,6 +45,7 @@ __global__ void convolution_gradients_kernel(const int* in, int* out) {
     int i = threadIdx.x;
     if (i >= 5) return;
     int grad = in[10 + i];
+    // 一个输出梯度分别向 dInput 累加 grad * weight, 向 dWeight 累加 grad * input.
     for (int k = 0; k < 3; ++k) {
         atomicAdd(out + i + k, grad * in[7 + k]);
         atomicAdd(out + 7 + k, grad * in[i + k]);

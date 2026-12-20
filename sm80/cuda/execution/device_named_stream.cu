@@ -50,6 +50,7 @@ __global__ void device_named_stream_multiply_kernel(int* out) { out[threadIdx.x]
 __global__ void device_named_stream_parent_kernel(int* out, int* status) {
     if (threadIdx.x != 0) return;
     cudaStream_t stream{};
+    // 创建 device 端 stream, 保证操作同一个 out 的两个子 kernel 按提交顺序执行.
     cudaError_t error = cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking);
     if (error == cudaSuccess) {
         device_named_stream_set_values_kernel<<<1, 32, 0, stream>>>(out);

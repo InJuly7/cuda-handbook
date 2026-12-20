@@ -61,13 +61,16 @@ __global__ void mbarrier_arrive_kernel(int* out) {
     __shared__ __align__(8) unsigned long long barrier;
     __shared__ int shared[32];
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(&barrier));
+    // 初始化 shared memory 中的 barrier, 期望到达次数为 32.
     if (threadIdx.x == 0) MBARRIER_INIT(address, 32);
     __syncwarp();
     shared[threadIdx.x] = threadIdx.x + 1;
     unsigned long long state;
+    // 每次 arrive 减少当前 phase 的到达计数, 并返回 state token.
     MBARRIER_ARRIVE(state, address);
     unsigned done;
     do {
+        // 使用 arrive 返回的 token 检查对应 phase 是否完成, 然后读取其他 lane 的数据.
         MBARRIER_TEST_WAIT(done, address, state);
     } while (!done);
     out[threadIdx.x] = shared[threadIdx.x ^ 1];

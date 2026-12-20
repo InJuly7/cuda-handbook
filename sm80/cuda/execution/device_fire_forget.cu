@@ -47,6 +47,7 @@
 __global__ void device_fire_forget_child_kernel(int* p, int offset) { p[offset + threadIdx.x] = offset + threadIdx.x + 1; }
 __global__ void device_fire_forget_parent_kernel(int* p) {
     if (threadIdx.x == 0) {
+        // Fire-and-forget 子 kernel 的执行顺序没有保证, 因此让它们写入不同的输出区间.
         device_fire_forget_child_kernel<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 0);
         device_fire_forget_child_kernel<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 32);
     }

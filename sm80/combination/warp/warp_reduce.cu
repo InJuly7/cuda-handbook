@@ -38,6 +38,7 @@
 
 __global__ void warp_reduce_kernel(int* out) {
     int value = threadIdx.x + 1;
+    // 每轮 XOR 使用不同的 lane bit 交换部分和, 最终所有 lane 得到整个 warp 的和.
     for (int mask = 16; mask > 0; mask /= 2) value += __shfl_xor_sync(0xffffffff, value, mask);
     out[threadIdx.x] = value;
 }

@@ -45,7 +45,9 @@
     } while (0)
 
 __global__ void ieee_special_kernel(int* out) {
+    // FP32 最小的正 subnormal 数位模式为 0x00000001.
     float tiny = __uint_as_float(1u);
+    // 指数位全为 1 时, 尾数为 0 表示无穷大, 非零尾数表示 NaN.
     float inf = __uint_as_float(0x7f800000u);
     float nan = __uint_as_float(0x7fc00000u);
     out[threadIdx.x] = tiny > 0 && __float_as_uint(tiny) == 1u && isinf(inf) && isnan(nan) && __float_as_uint(-0.0f) == 0x80000000u;

@@ -44,6 +44,7 @@
     } while (0)
 
 __global__ void double_precision_kernel(int* out) {
+    // 在 1 附近 2^-30 小于 FP32 的半个 ULP, 但可以在 FP64 中保留.
     float f = __fadd_rn(1.0f, 0x1p-30f);
     double d = __dadd_rn(1.0, 0x1p-30);
     out[threadIdx.x] = f == 1.0f && d > 1.0 && d - 1.0 == 0x1p-30;

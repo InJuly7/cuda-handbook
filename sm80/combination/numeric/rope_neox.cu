@@ -40,6 +40,7 @@ __global__ void rope_neox_kernel(float* out) {
     int i = threadIdx.x;
     float x = i + 1, y = 2 * i + 3;
     float a = .05f * i, c = cosf(a), s = sinf(a);
+    // 从 head 的前半部分和后半部分取一对分量, 使用相同的 sin 和 cos 进行旋转.
     out[i] = x * c - y * s;
     out[i + 32] = y * c + x * s;
 }

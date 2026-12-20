@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hmin 选取两个有限 half 操作数中的较小值.
 __global__ void half_min_kernel(float* out) { out[threadIdx.x] = __half2float(__hmin(__float2half(1.5f), __float2half(2.0f))); }
 
 int main() {

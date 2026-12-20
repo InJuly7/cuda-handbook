@@ -43,6 +43,7 @@ __global__ void topk_sampled_fallback_kernel(int* out) {
     __syncwarp();
     if (x >= 30) atomicAdd(&selected, 1);
     __syncwarp();
+    // 如果采样得到的阈值导致候选数不足 K, 则采用整行计算出的备用阈值.
     int threshold = selected < 8 ? 24 : 30;
     unsigned mask = __ballot_sync(0xffffffff, x >= threshold);
     if (x >= threshold) out[__popc(mask & ((1u << i) - 1))] = i;

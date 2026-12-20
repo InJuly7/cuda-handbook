@@ -47,6 +47,7 @@ __global__ void merge_sort_kernel(const int* in, int* out) {
     int t = threadIdx.x, current = 0;
     idx[0][t] = t;
     __syncwarp();
+    // 合并相邻两个长度为 width 的有序区间, 相同 key 优先选择左区间以保持稳定性.
     for (int width = 1; width < 32; width *= 2) {
         int base = (t / (2 * width)) * 2 * width;
         int position = t - base;

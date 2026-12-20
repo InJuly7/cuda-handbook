@@ -52,6 +52,7 @@ __global__ void image_blur_kernel(const int* in, int* out) {
                 ++count;
             }
         }
+    // 除以有效邻居数量, 避免将图像边界缺失的像素当作 0 参与平均.
     out[y * 7 + x] = sum / count;
 }
 int main() {

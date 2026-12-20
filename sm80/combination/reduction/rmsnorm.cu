@@ -40,6 +40,7 @@ __global__ void rmsnorm_kernel(float* out) {
     int lane = threadIdx.x;
     float x = float(lane + 1), ss = x * x;
     for (int d = 16; d; d /= 2) ss += __shfl_xor_sync(0xffffffff, ss, d);
+    // 使用 sqrt(mean(x^2) + epsilon) 进行归一化, 再乘元素对应的权重.
     out[lane] = x * rsqrtf(ss / 32 + 1e-6f) * (lane % 3 + 1);
 }
 int main() {

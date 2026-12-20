@@ -39,6 +39,7 @@
 __global__ void rope_rmsnorm_kernel(float* out) {
     int i = threadIdx.x;
     float x = i + 1, y = 2 * i + 3;
+    // 同时统计 NeoX 两半的平方和, 旋转每对分量时使用相同的归一化因子.
     float ss = x * x + y * y;
     for (int d = 16; d; d /= 2) ss += __shfl_xor_sync(0xffffffff, ss, d);
     float inv = rsqrtf(ss / 64 + 1e-6f);

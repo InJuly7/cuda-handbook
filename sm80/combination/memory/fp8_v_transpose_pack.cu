@@ -37,6 +37,7 @@
 
 __global__ void fp8_v_transpose_pack_kernel(unsigned* out) {
     unsigned a = 0x03020100u, b = 0x0b0a0908u;
+    // 第一个寄存器收集两个源 word 的偶数索引字节, 第二个收集奇数索引字节.
     out[2 * threadIdx.x] = __byte_perm(a, b, 0x6240);
     out[2 * threadIdx.x + 1] = __byte_perm(a, b, 0x7351);
 }

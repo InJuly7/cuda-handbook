@@ -41,6 +41,7 @@
         }                                                                                                   \
     } while (0)
 
+// __float2half_rn 将 FP32 按 nearest-even 舍入为 binary16, __half2float 将保存的值扩展为 FP32.
 __global__ void half_conversion_kernel(float* out) { out[threadIdx.x] = __half2float(__float2half_rn(1.5f)); }
 
 int main() {

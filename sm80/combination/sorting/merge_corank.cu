@@ -59,6 +59,7 @@ __global__ void merge_corank_kernel(const int* in, int* out) {
     if (k >= 29) return;
     const int* a = in;
     const int* b = in + 15;
+    // Co-rank 将前 k 个输出拆成 A 的 i 个和 B 的 k-i 个, 下一元素相等时优先选择 A.
     int i = co_rank(k, a, 15, b, 14), j = k - i;
     out[k] = (j == 14 || (i < 15 && a[i] <= b[j])) ? i : 15 + j;
 }

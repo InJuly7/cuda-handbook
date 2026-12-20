@@ -44,6 +44,7 @@
 
 __global__ void popc_kernel(int* out) {
     unsigned mask = (1u << threadIdx.x) - 1u;
+    // Population count 返回 mask 中置为 1 的 bit 数量.
     out[threadIdx.x] = __popc(mask);
 }
 int main() {

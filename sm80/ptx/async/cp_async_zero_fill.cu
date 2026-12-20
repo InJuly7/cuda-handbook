@@ -45,6 +45,7 @@ __global__ void cp_async_zero_fill_kernel(unsigned* out) {
     unsigned* src = out + 32 * 4 + 4 * lane;
     for (int i = 0; i < 4; ++i) src[i] = i + 1 + lane;
     unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(tile + 4 * lane));
+    // 从 src 拷贝前 8 字节, 将 16 字节目标中的剩余 8 字节填充为 0.
     CP_ASYNC_CG_ZFILL(addr, src, 8);
     CP_ASYNC_WAIT_ALL();
     __syncwarp();

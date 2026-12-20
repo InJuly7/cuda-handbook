@@ -43,6 +43,7 @@ int main() {
     cudaGetLastError();
     cudaError_t error = cudaSetDevice(-1);
     verify::require(error == cudaErrorInvalidDevice);
+    // cudaGetLastError 返回并清除调用它的 host 线程最近一次 runtime 错误.
     cudaError_t last = cudaGetLastError();
     verify::require(last == cudaErrorInvalidDevice);
     cudaError_t cleared = cudaGetLastError();

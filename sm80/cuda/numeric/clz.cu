@@ -42,6 +42,7 @@
         }                                                                                                   \
     } while (0)
 
+// __clz 从 32 位 word 的最高位开始统计连续的 0.
 __global__ void clz_kernel(int* out) { out[threadIdx.x] = __clz(1u << threadIdx.x); }
 int main() {
     int host[32]{}, *device = nullptr;

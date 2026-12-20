@@ -41,6 +41,7 @@ __global__ void atomic_or_kernel(unsigned* out) {
     __shared__ unsigned mask;
     if (threadIdx.x == 0) mask = 0;
     __syncthreads();
+    // 每个 lane 设置自己的 bit, 不会覆盖其他 lane 已经设置的 bit.
     atomicOr(&mask, 1u << threadIdx.x);
     __syncthreads();
     out[threadIdx.x] = mask;

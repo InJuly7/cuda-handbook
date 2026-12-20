@@ -47,6 +47,7 @@
 
 __global__ void rounding_modes_kernel(int* out) {
     float a = 1.0f, b = 0x1p-24f;
+    // _rn 取最近值且中点取偶, _ru 向正无穷, _rd 向负无穷, _rz 向零舍入.
     out[threadIdx.x] = __fadd_rn(a, b) == 1.0f && __fadd_ru(a, b) == 0x1.000002p0f && __fadd_rd(a, b) == 1.0f && __fadd_rz(a, b) == 1.0f;
 }
 int main() {

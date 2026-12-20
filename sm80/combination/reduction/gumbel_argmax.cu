@@ -43,6 +43,7 @@ __global__ void gumbel_argmax_kernel(int* out) {
     for (int d = 16; d; d /= 2) {
         float v = __shfl_xor_sync(0xffffffff, score, d);
         int j = __shfl_xor_sync(0xffffffff, idx, d);
+        // 同时传递扰动后的 logit 和对应索引, 分数相同时选择更小的索引.
         if (v > score || (v == score && j < idx)) {
             score = v;
             idx = j;

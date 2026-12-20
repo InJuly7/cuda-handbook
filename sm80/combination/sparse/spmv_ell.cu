@@ -46,6 +46,7 @@ __global__ void spmv_ell_kernel(const int* in, int* out) {
     if (r >= 5) return;
     int sum = 0;
     for (int slot = 0; slot < 3; ++slot) {
+        // ELL 按 slot 跨行连续存储, 使相邻 lane 能连续读取各行同一个 slot.
         int k = slot * 5 + r;
         sum += in[20 + k] * in[in[5 + k]];
     }

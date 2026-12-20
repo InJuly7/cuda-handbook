@@ -59,6 +59,7 @@ __global__ void ldmatrix_trans_kernel(unsigned* out) {
     __syncwarp();
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(&tile[lane / 8][lane % 8][0]));
     unsigned a, b, c, d;
+    // .trans 修饰符使加载的 fragment 按转置布局解释.
     LDMATRIX_X1_T(a, address);
     out[lane] = a;
     LDMATRIX_X2_T(a, b, address);

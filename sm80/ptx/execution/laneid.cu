@@ -45,6 +45,7 @@
 
 __global__ void laneid_kernel(unsigned* out) {
     unsigned lane;
+    // 读取 PTX 特殊寄存器 %laneid, 得到当前 warp 内的硬件 lane 编号.
     MOV_LANEID(lane);
     out[threadIdx.x] = lane;
 }

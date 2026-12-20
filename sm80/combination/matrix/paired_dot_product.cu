@@ -39,6 +39,7 @@ __global__ void paired_dot_product_kernel(float* out) {
     int i = threadIdx.x;
     float a = 0, b = 0;
     for (int k = 0; k < 8; ++k) {
+        // 两个独立的点积累加器复用同一个输入元素.
         float x = i + k + 1;
         a = fmaf(x, float(k + 1), a);
         b = fmaf(x, float(8 - k), b);

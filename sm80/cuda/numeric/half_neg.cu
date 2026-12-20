@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hneg 将 half 操作数取负, 本例得到 -1.5.
 __global__ void half_neg_kernel(float* out) { out[threadIdx.x] = __half2float(__hneg(__float2half(1.5f))); }
 
 int main() {

@@ -46,10 +46,12 @@ int main() {
     cudaEvent_t start{}, end{};
     CUDA_CHECK(cudaEventCreate(&start));
     CUDA_CHECK(cudaEventCreate(&end));
+    // 在同一 stream 中分别于任务前后记录 start 和 end event.
     CUDA_CHECK(cudaEventRecord(start));
     CUDA_CHECK(cudaEventRecord(end));
     CUDA_CHECK(cudaEventSynchronize(end));
     float ms = -1;
+    // 已完成的两个计时 event 之间的时间以毫秒为单位.
     CUDA_CHECK(cudaEventElapsedTime(&ms, start, end));
     verify::require(ms >= 0);
     CUDA_CHECK(cudaEventDestroy(start));

@@ -41,6 +41,7 @@
         }                                                                                                   \
     } while (0)
 
+// _rz 向零舍入, 因此 -2.75 变为 -2, _rn 将整数按 nearest-even 转换为 half.
 __global__ void half_to_integer_kernel(float* out) { out[threadIdx.x] = float(__half2int_rz(__float2half(-2.75f))) + __half2float(__int2half_rn(2)); }
 
 int main() {

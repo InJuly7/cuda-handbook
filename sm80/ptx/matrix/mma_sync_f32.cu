@@ -51,6 +51,7 @@
 __global__ void mma_sync_f32_kernel(int* out) {
     unsigned a = 0x3c003c00u, b = 0x40004000u;
     float d0, d1, d2, d3;
+    // 每个 lane 提供 packed half 的 A/B fragment 和四个 FP32 accumulator 元素.
     HMMA16816F32(d0, d1, d2, d3, a, a, a, a, b, b, 1.0f, 1.0f, 1.0f, 1.0f);
     out[threadIdx.x] = d0 == 33 && d1 == 33 && d2 == 33 && d3 == 33;
 }

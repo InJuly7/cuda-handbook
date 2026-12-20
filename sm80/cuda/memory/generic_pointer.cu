@@ -44,6 +44,7 @@
         }                                                                                                   \
     } while (0)
 
+// generic pointer 可以指向不同 device 地址空间, 此函数同时接收 shared 和 global 指针.
 __device__ __noinline__ int read_value(const int* p) { return *p; }
 __global__ void generic_pointer_kernel(int* out) {
     __shared__ int tile[32];

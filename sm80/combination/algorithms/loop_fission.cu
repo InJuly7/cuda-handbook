@@ -46,6 +46,7 @@
 
 __global__ void loop_fission_prepare_kernel(const float* source, float* weights) {
     int k = threadIdx.x;
+    // 只预计算一次与 k 相关的因子, 后续每个输出 i 都可以复用.
     weights[k] = source[k] * source[k] + 1;
 }
 __global__ void loop_fission_accumulate_kernel(const float* source, const float* weights, float* out) {

@@ -47,6 +47,7 @@
 __global__ void warp_linearization_kernel(int* out) {
     unsigned lane;
     MOV_LANEID(lane);
+    // 按 x 维变化最快的方式展开线程坐标, laneid 等于线性索引模 32.
     unsigned linear = threadIdx.x + blockDim.x * threadIdx.y;
     out[linear] = int(lane);
 }

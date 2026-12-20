@@ -45,6 +45,7 @@ __global__ void spmv_csr_kernel(const int* in, int* out) {
     int r = threadIdx.x;
     if (r >= 5) return;
     int sum = 0;
+    // CSR 中相邻两个行偏移确定该行所有非零元素的范围.
     for (int k = in [5 + r]; k < in[6 + r]; ++k) sum += in[18 + k] * in[in[11 + k]];
     out[r] = sum;
 }

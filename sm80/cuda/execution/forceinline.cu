@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// __forceinline__ 要求编译器在调用处内联这个 device 函数.
 __device__ __forceinline__ int twice(int n) { return 2 * n; }
 
 __global__ void forceinline_kernel(int* out) { out[threadIdx.x] = twice(threadIdx.x); }

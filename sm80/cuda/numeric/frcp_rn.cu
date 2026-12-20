@@ -38,6 +38,7 @@
         }                                                                                                   \
     } while (0)
 
+// __frcp_rn 计算 1 / x, 采用 nearest-even 舍入.
 __global__ void frcp_rn_kernel(float* out) { out[threadIdx.x] = __frcp_rn(4.0f); }
 
 int main() {

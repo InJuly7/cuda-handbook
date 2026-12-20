@@ -37,6 +37,7 @@
         }                                                                                                   \
     } while (0)
 
+// 选择器 0x6420 从低字节到高字节依次选取输入的字节 0, 2, 4, 6.
 __global__ void byte_perm_kernel(unsigned* out) { out[threadIdx.x] = __byte_perm(0x03020100u, 0x07060504u, 0x6420); }
 int main() {
     unsigned host[32]{}, *device = nullptr;

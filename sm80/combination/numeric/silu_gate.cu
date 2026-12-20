@@ -38,6 +38,7 @@
 __global__ void silu_gate_kernel(float* out) {
     float g = float(int(threadIdx.x) - 16) / 8;
     float u = float(threadIdx.x % 5 + 1);
+    // 先计算 SiLU(g) = g * sigmoid(g), 再乘独立的 up projection 值.
     out[threadIdx.x] = g / (1 + expf(-g)) * u;
 }
 int main() {

@@ -50,7 +50,9 @@
 
 __global__ void mma_sync_f16_kernel(int* out) {
     unsigned a = 0x3c003c00u, b = 0x40004000u, c = 0x3c003c00u;
+    // 每个 lane 的 FP16 accumulator 和结果分别包含四个 half 元素, 封装在两个寄存器中.
     unsigned d0, d1;
+    // 整个 warp 计算 16x8x16 tile 的 D = A * B + C, A 为 row-major, B 为 column-major.
     HMMA16816(d0, d1, a, a, a, a, b, b, c, c);
     out[threadIdx.x] = d0 == 0x50205020u && d1 == 0x50205020u;
 }

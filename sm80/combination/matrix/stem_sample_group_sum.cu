@@ -38,7 +38,9 @@
 __global__ void stem_sample_group_sum_kernel(float* out) {
     int i = threadIdx.x, g = i / 8, col = i % 8;
     float sum = 0;
+    // 按采样步长遍历具有相同余数的行, 对各行加权求和.
     for (int r = g; r < 16; r += 4) sum += (r + col + 1) * (.5f * (r % 2 + 1));
+    // 将 K 的采样组按逆序写入输出.
     out[(3 - g) * 8 + col] = sum;
 }
 int main() {

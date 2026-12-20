@@ -46,6 +46,7 @@
 __global__ void bfs_vertex_push_kernel(const int* offsets, const int* edges, int* levels, int depth) {
     int u = threadIdx.x;
     if (u >= 8 || atomicAdd(levels + u, 0) != depth) return;
+    // 当前 frontier 中的顶点通过出边将下一层深度写给尚未访问的邻居.
     for (int e = offsets[u]; e < offsets[u + 1]; ++e) atomicCAS(levels + edges[e], -1, depth + 1);
 }
 int main() {

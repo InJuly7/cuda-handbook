@@ -39,6 +39,7 @@
         }                                                                                                   \
     } while (0)
 
+// __hmul 计算两个 half 的乘积, 返回 binary16 结果.
 __global__ void half_mul_kernel(float* out) { out[threadIdx.x] = __half2float(__hmul(__float2half(1.5f), __float2half(2.0f))); }
 
 int main() {

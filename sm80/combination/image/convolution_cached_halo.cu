@@ -52,6 +52,7 @@ __global__ void convolution_cached_halo_kernel(const int* in, int* out) {
     int sum = 0;
     for (int k = -1; k <= 1; ++k) {
         int j = i + k;
+        // tile 内部数据从 shared memory 读取, tile 外部的有效 halo 数据从 global memory 读取.
         if (j >= 0 && j < 37) sum += filter[k + 1] * ((t + k >= 0 && t + k < 32) ? tile[t + k] : in[j]);
     }
     out[i] = sum;
