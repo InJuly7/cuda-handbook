@@ -1,29 +1,29 @@
 # Ampere / SM80 / cuda / memory
 
-已学习 0 / 25
+已学习 8 / 25
 
-- [ ] [Shared memory](shared_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.shared_memory -->
-  - Each block has its own shared array; each lane reads its initialized element.
+- [x] [Shared memory](shared_memory.cu) - `sm_80` 12-20 18:08 <!-- lesson: sm80.cuda.memory.shared_memory -->
+  - Each block has its own shared array; each lane reads its initialized element. / All threads in a block can access the same shared memory during the block's lifetime; cross-thread communication requires appropriate synchronization. / On-chip shared memory generally offers lower latency and higher bandwidth than global memory without bank conflicts, enabling data reuse and fewer global memory accesses (conceptual).
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [Dynamic shared memory](dynamic_shared.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.dynamic_shared -->
+- [x] [Dynamic shared memory](dynamic_shared.cu) - `sm_80` 12-20 18:31 <!-- lesson: sm80.cuda.memory.dynamic_shared -->
   - Launch third parameter specifies dynamic shared memory bytes.
   - 先修 [shared_memory](shared_memory.cu)
-- [ ] [Shared address conversion](cvta_generic_to_shared.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.cvta_generic_to_shared -->
+- [x] [Shared address conversion](cvta_generic_to_shared.cu) - `sm_80` 12-20 18:47 <!-- lesson: sm80.cuda.memory.cvta_generic_to_shared -->
   - Converting two adjacent shared addresses produces byte offsets four bytes apart.
   - 先修 [shared_memory](shared_memory.cu)
-- [ ] [atomicAdd](atomic_add.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_add -->
+- [x] [atomicAdd](atomic_add.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_add -->
   - Atomic addition serializes updates to a single address.
   - 先修 [memset](../runtime/memset.cu), [thread_index](../execution/thread_index.cu)
-- [ ] [atomicMax](atomic_max.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_max -->
+- [x] [atomicMax](atomic_max.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_max -->
   - Atomic maximum retains the largest submitted operand.
   - 先修 [memset](../runtime/memset.cu), [thread_index](../execution/thread_index.cu)
-- [ ] [atomicMin](atomic_min.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_min -->
+- [x] [atomicMin](atomic_min.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_min -->
   - Atomic minimum retains the smallest submitted operand.
   - 先修 [memset](../runtime/memset.cu), [thread_index](../execution/thread_index.cu)
-- [ ] [atomicCAS](atomic_cas.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_cas -->
+- [x] [atomicCAS](atomic_cas.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_cas -->
   - Atomic compare-and-swap changes the value only if it equals the expected value.
   - 先修 [memset](../runtime/memset.cu), [thread_index](../execution/thread_index.cu)
-- [ ] [atomicExch](atomic_exch.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_exch -->
+- [x] [atomicExch](atomic_exch.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_exch -->
   - Atomic exchange stores a new value.
   - 先修 [memset](../runtime/memset.cu), [thread_index](../execution/thread_index.cu)
 - [ ] [CUDA data alignment](alignment.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.alignment -->

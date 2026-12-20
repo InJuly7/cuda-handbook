@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "atomicExch"
   ],
@@ -39,8 +39,13 @@
         }                                                                                                   \
     } while (0)
 
-// atomicExch 将指定地址的值替换为 9, 并返回旧值.
-__global__ void atomic_exch_kernel(int* out) { atomicExch(out, 9); }
+__global__ void atomic_exch_kernel(int* out) {
+    // atomicExch(address, val) 原子地将 *address 替换为 val.
+    // address: 目标设备内存地址, val: 新值, 本例为 9.
+    // 返回值为本次操作前的旧值 *out, 32 个线程均写入 9, 最终值为 9.
+    // 可用于原子交换状态值, 例如设置标记或获取旧状态.
+    atomicExch(out, 9);
+}
 
 int main() {
     int* device = nullptr;

@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__half2int_rz",
     "__int2half_rn"
@@ -41,8 +41,14 @@
         }                                                                                                   \
     } while (0)
 
-// _rz 向零舍入, 因此 -2.75 变为 -2, _rn 将整数按 nearest-even 转换为 half.
-__global__ void half_to_integer_kernel(float* out) { out[threadIdx.x] = float(__half2int_rz(__float2half(-2.75f))) + __half2float(__int2half_rn(2)); }
+__global__ void half_to_integer_kernel(float* out) {
+    // __half2int_rz(h): 将 half 转为 int, _rz = Round toward Zero (向零舍入).
+    // 本例 -2.75 的小数部分被截去, 转换结果是 -2.
+    // __int2half_rn(i): 将 int 转为 half, _rn 表示最近偶数舍入, 本例输入 2 得到 half 2.
+    // __half2float(h) 将 half 扩展为 FP32, 所以两项相加是 -2.0f + 2.0f = 0.0f.
+    // 向零舍入符合截去小数部分的行为, 负数 -2.75 也向 0 的方向变为 -2.
+    out[threadIdx.x] = float(__half2int_rz(__float2half(-2.75f))) + __half2float(__int2half_rn(2));
+}
 
 int main() {
     float* device = nullptr;

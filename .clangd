@@ -1,0 +1,23 @@
+If:
+  PathMatch: .*\.(cu|cuh)
+CompileFlags:
+  Add:
+    - -xcuda
+    - --cuda-path=.cuda
+    - --cuda-host-only
+    - -Wno-unknown-cuda-version
+---
+If:
+  PathMatch: sm80/.*\.cu
+CompileFlags:
+  Add: [--cuda-gpu-arch=sm_80]
+---
+If:
+  PathMatch: sm90/.*\.cu
+CompileFlags:
+  Add: [--cuda-gpu-arch=sm_90]
+---
+If:
+  PathMatch: blackwell/.*\.cu
+CompileFlags:
+  Add: [--cuda-gpu-arch=sm_100]

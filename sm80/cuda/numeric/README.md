@@ -1,38 +1,38 @@
 # Ampere / SM80 / cuda / numeric
 
-已学习 0 / 38
+已学习 11 / 38
 
-- [ ] [half conversion](half_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_conversion -->
-  - FP32 value is rounded to binary16 and converted back.
+- [x] [half conversion](half_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_conversion -->
+  - FP32 midpoint values round to the binary16 neighbor with an even least significant significand bit and are converted back to FP32.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [half2 conversion](half2_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_conversion -->
+- [x] [half2 conversion](half2_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half2_conversion -->
   - A half2 holds two binary16 values; conversion preserves both component positions.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [bfloat16 conversion](bfloat16_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bfloat16_conversion -->
+- [x] [bfloat16 conversion](bfloat16_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.bfloat16_conversion -->
   - An exactly representable value survives BF16 conversion.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [half to integer](half_to_integer.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_to_integer -->
+- [x] [half to integer](half_to_integer.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_to_integer -->
   - Round toward zero truncates a negative fractional half. / Integer-to-half conversion rounds to nearest; 2 is represented exactly.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half add](half_add.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_add -->
+- [x] [half add](half_add.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_add -->
   - Half addition returns a half-precision result.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half sub](half_sub.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_sub -->
+- [x] [half sub](half_sub.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_sub -->
   - Half subtraction computes the difference.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half mul](half_mul.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_mul -->
+- [x] [half mul](half_mul.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_mul -->
   - Half multiplication produces the binary16 product.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half div](half_div.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_div -->
+- [x] [half div](half_div.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_div -->
   - Half division computes a quotient.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half neg](half_neg.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_neg -->
+- [x] [half neg](half_neg.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_neg -->
   - Half negation changes the sign.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half fma](half_fma.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_fma -->
+- [x] [half fma](half_fma.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_fma -->
   - Half FMA computes a multiply-add with one rounding.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half max](half_max.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_max -->
+- [x] [half max](half_max.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_max -->
   - Half maximum selects the larger finite operand.
   - 先修 [half_conversion](half_conversion.cu)
 - [ ] [half min](half_min.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_min -->

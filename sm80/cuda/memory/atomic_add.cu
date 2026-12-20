@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "atomicAdd"
   ],
@@ -39,8 +39,14 @@
         }                                                                                                   \
     } while (0)
 
-// 32 个线程对同一个地址执行原子的读-改-写操作, 保证增量不会丢失.
-__global__ void atomic_add_kernel(int* out) { atomicAdd(out, 1); }
+__global__ void atomic_add_kernel(int* out) {
+    // atomicAdd(address, val) 原子地执行读-改-写操作, 等价于一次不可分割的 *address += val.
+    // address: 要修改的设备内存地址, 本例 32 个线程均传入同一个 out.
+    // val: 要累加的增量, 本例为 1, 返回值为本次原子操作前的旧值.
+    // 同一地址初值为 0, 32 次累加完成后得到 32, 不会丢失增量.
+    // 常用于计数器, 直方图或多个线程对同一位置的累加.
+    atomicAdd(out, 1);
+}
 
 int main() {
     int* device = nullptr;

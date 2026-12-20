@@ -41,6 +41,17 @@ mkdir -p codex-output/manual
 nvcc -std=c++17 -gencode arch=compute_80,code=sm_80 -UNDEBUG -Iinclude sm80/cuda/execution/thread_index.cu -o codex-output/manual/demo
 ```
 
+## Zed / clangd 代码跳转
+
+安装支持 CUDA Toolkit 版本的 clangd (本地已用 clangd 23 验证), 并在项目根目录建立 `.cuda` 链接, 指向包含 CUDA Runtime, CCCL 和 cuRAND 头文件的 Toolkit 目录. 例如:
+
+```sh
+ln -s "$HOME/.local/opt/cuda-13.0" .cuda
+# 或使用系统安装的 Toolkit: ln -s /usr/local/cuda .cuda
+```
+
+`compile_flags.txt` 配置头文件路径, `.clangd` 配置 CUDA 解析参数, `.zed/settings.json` 让 Zed 对 .cu/.cuh 启用 C++ clangd. 重新打开项目或运行 `editor: restart language server` 即可使用定义跳转. clangd 只用于编辑器索引, 精确 GPU 架构和编译验证仍由 demo-meta 与 NVCC 决定.
+
 ## 结果验证与代码风格
 
 所有 host 结果验证通过 [include/verify.hpp](include/verify.hpp). 每个 CUDA 实验使用知识点对应的 kernel 名称, 例如 thread_index_kernel.

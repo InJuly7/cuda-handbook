@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "warp",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__ballot_sync"
   ],
@@ -38,8 +38,15 @@
         }                                                                                                   \
     } while (0)
 
-// 参与的 lane i 谓词为 true 时, 返回值的第 i 位为 1.
-__global__ void ballot_sync_kernel(unsigned* out) { out[threadIdx.x] = __ballot_sync(0xffffffff, threadIdx.x < 16); }
+__global__ void ballot_sync_kernel(unsigned* out) {
+    // __ballot_sync(mask, predicate) 返回一个 32 位投票结果.
+    // mask: 参与投票的 lane 掩码, 0xffffffff 表示全部 32 个 lane.
+    // mask 中每一位对应一个 lane, 被选中且未退出的 lane 必须以相同 mask 参与调用.
+    // predicate: 当前 lane 的判断条件, 为 true 时返回值对应的 bit 为 1.
+    // 本例 lane 0~15 满足 threadIdx.x < 16, 其余不满足, 返回 0x0000ffff.
+    // 所有参与 lane 得到相同的位掩码, 可用于统计满足条件的线程数量.
+    out[threadIdx.x] = __ballot_sync(0xffffffff, threadIdx.x < 16);
+}
 
 int main() {
     unsigned* device = nullptr;

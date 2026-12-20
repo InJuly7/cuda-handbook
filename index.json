@@ -6,7 +6,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaMalloc",
       "cudaFree"
@@ -28,7 +28,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaMemcpy"
     ],
@@ -54,7 +54,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaMemset"
     ],
@@ -77,7 +77,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaGetDeviceCount",
       "cudaSetDevice",
@@ -100,7 +100,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaGetLastError",
       "cudaGetErrorString"
@@ -124,7 +124,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaDeviceSynchronize"
     ],
@@ -148,7 +148,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "threadIdx",
       "blockIdx",
@@ -160,34 +160,39 @@
       "blockDim.x"
     ],
     "knowledge_points": [
-      "threadIdx.x identifies a thread within its block; blockIdx.x and blockDim.x form the global index."
+      "threadIdx.x ranges from 0 to blockDim.x - 1; blockIdx.x ranges from 0 to gridDim.x - 1.",
+      "blockIdx.x * blockDim.x + threadIdx.x gives the global index in a 1D launch."
     ],
     "prerequisites": [],
     "references": [
-      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#thread-hierarchy"
     ],
     "path": "sm80/cuda/execution/thread_index.cu"
   },
   {
     "id": "sm80.cuda.execution.grid_dim",
-    "title": "Grid dimensions",
+    "title": "Grid and block dimensions",
     "stage": "sm80",
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
-      "gridDim"
+      "gridDim",
+      "blockDim"
     ],
-    "variants": [],
+    "variants": [
+      "gridDim.x",
+      "blockDim.x"
+    ],
     "knowledge_points": [
-      "gridDim.x is the number of blocks in the launch."
+      "gridDim.x is the number of blocks along x; blockDim.x is the number of threads along x in each block."
     ],
     "prerequisites": [
       "sm80.cuda.execution.thread_index"
     ],
     "references": [
-      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#thread-hierarchy"
     ],
     "path": "sm80/cuda/execution/grid_dim.cu"
   },
@@ -198,7 +203,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "warpSize"
     ],
@@ -221,7 +226,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaGetDeviceProperties",
       "cudaDeviceGetAttribute"
@@ -246,7 +251,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaStreamCreate",
       "cudaStreamSynchronize",
@@ -275,7 +280,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaEventCreate",
       "cudaEventRecord",
@@ -302,7 +307,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaFuncGetAttributes",
       "cudaFuncSetAttribute"
@@ -326,7 +331,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaOccupancyMaxActiveBlocksPerMultiprocessor"
     ],
@@ -349,19 +354,22 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__shared__"
     ],
     "variants": [],
     "knowledge_points": [
-      "Each block has its own shared array; each lane reads its initialized element."
+      "Each block has its own shared array; each lane reads its initialized element.",
+      "All threads in a block can access the same shared memory during the block's lifetime; cross-thread communication requires appropriate synchronization.",
+      "On-chip shared memory generally offers lower latency and higher bandwidth than global memory without bank conflicts, enabling data reuse and fewer global memory accesses (conceptual)."
     ],
     "prerequisites": [
       "sm80.cuda.execution.thread_index"
     ],
     "references": [
-      "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+      "https://docs.nvidia.com/cuda/cuda-programming-guide/",
+      "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#shared-memory"
     ],
     "path": "sm80/cuda/memory/shared_memory.cu"
   },
@@ -372,7 +380,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "extern __shared__"
     ],
@@ -395,7 +403,7 @@
     "kind": "cuda",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__syncthreads"
     ],
@@ -419,7 +427,7 @@
     "kind": "cuda",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__syncwarp"
     ],
@@ -443,7 +451,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__cvta_generic_to_shared"
     ],
@@ -466,7 +474,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__activemask"
     ],
@@ -489,7 +497,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__shfl_sync"
     ],
@@ -512,7 +520,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__shfl_xor_sync"
     ],
@@ -535,7 +543,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__shfl_up_sync"
     ],
@@ -558,7 +566,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__shfl_down_sync"
     ],
@@ -581,7 +589,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__ballot_sync"
     ],
@@ -604,7 +612,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__any_sync"
     ],
@@ -627,7 +635,7 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__all_sync"
     ],
@@ -650,13 +658,13 @@
     "kind": "cuda",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__reduce_add_sync"
     ],
     "variants": [],
     "knowledge_points": [
-      "SM80 warp integer reduction adds values from all participating lanes."
+      "SM80 warp integer reduction sums input array elements from all participating lanes and returns the same sum to each lane."
     ],
     "prerequisites": [
       "sm80.cuda.warp.active_mask"
@@ -673,7 +681,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atomicAdd"
     ],
@@ -697,7 +705,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atomicMax"
     ],
@@ -721,7 +729,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atomicMin"
     ],
@@ -745,7 +753,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atomicCAS"
     ],
@@ -769,7 +777,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atomicExch"
     ],
@@ -793,7 +801,7 @@
     "kind": "cuda",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__threadfence"
     ],
@@ -818,7 +826,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__float2half",
       "__float2half_rn",
@@ -826,7 +834,7 @@
     ],
     "variants": [],
     "knowledge_points": [
-      "FP32 value is rounded to binary16 and converted back."
+      "FP32 midpoint values round to the binary16 neighbor with an even least significant significand bit and are converted back to FP32."
     ],
     "prerequisites": [
       "sm80.cuda.execution.thread_index"
@@ -843,7 +851,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__half22float2",
       "__float22half2_rn"
@@ -867,7 +875,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__float2bfloat16",
       "__bfloat162float"
@@ -891,7 +899,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__half2int_rz",
       "__int2half_rn"
@@ -916,7 +924,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hadd"
     ],
@@ -939,7 +947,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hsub"
     ],
@@ -962,7 +970,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hmul"
     ],
@@ -985,7 +993,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hdiv"
     ],
@@ -1008,7 +1016,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hneg"
     ],
@@ -1031,7 +1039,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hfma"
     ],
@@ -1054,7 +1062,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hmax"
     ],

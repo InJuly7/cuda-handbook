@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "atomicMin"
   ],
@@ -39,8 +39,14 @@
         }                                                                                                   \
     } while (0)
 
-// atomicMin 比较输入与当前值, 原子地保留较小者.
-__global__ void atomic_min_kernel(int* out) { atomicMin(out, -int(threadIdx.x)); }
+__global__ void atomic_min_kernel(int* out) {
+    // atomicMin(address, val) 原子地将 *address 更新为 min(*address, val).
+    // address: 要更新的设备内存地址, 本例所有线程共享同一个 out.
+    // val: 当前线程提交的候选值, 本例为 -threadIdx.x (0~-31).
+    // 返回值为本次原子操作前的旧值. 初值为 0, 最终 out 为最小值 -31.
+    // 可用于多个线程共同更新全局最小值.
+    atomicMin(out, -int(threadIdx.x));
+}
 
 int main() {
     int* device = nullptr;

@@ -1,3 +1,4 @@
 codex-output/
 __pycache__/
 *.pyc
+.cuda

@@ -38,8 +38,13 @@
         }                                                                                                   \
     } while (0)
 
-// __frcp_rn 计算 1 / x, 采用 nearest-even 舍入.
-__global__ void frcp_rn_kernel(float* out) { out[threadIdx.x] = __frcp_rn(4.0f); }
+__global__ void frcp_rn_kernel(float* out) {
+    // rcp = Reciprocal (倒数), _rn 表示最近偶数舍入.
+    // __frcp_rn(x) 接收一个 FP32 参数, 计算 1 / x 并进行最近偶数舍入, 返回 float.
+    // 本例 x = 4.0f, 倒数 0.25f 可精确表示.
+    // 常用于计算归一化系数, 如均值的 1 / N.
+    out[threadIdx.x] = __frcp_rn(4.0f);
+}
 
 int main() {
     float* device = nullptr;

@@ -39,8 +39,11 @@
         }                                                                                                   \
     } while (0)
 
-// __hmax2 分别比较对应的 half 分量, 本例结果为 (2, 3).
 __global__ void half2_max_kernel(float* out) {
+    // __hmax2(a, b) 比较两个 half2 操作数的对应分量, 分别返回较大的 half 值.
+    // __float22half2_rn 将两个 float2 的分量分别舍入为 half2.
+    // 本例 a = (1.0, 3.0), b = (2.0, 1.0), 逐分量比较得到 (2.0, 3.0).
+    // __half22float2 将结果转换为 float2, .y 取第二个分量 3.0.
     out[threadIdx.x] = __half22float2(__hmax2(__float22half2_rn(make_float2(1.0f, 3.0f)), __float22half2_rn(make_float2(2.0f, 1.0f)))).y;
 }
 

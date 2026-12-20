@@ -2,14 +2,14 @@
 
 SM80 支持的基础 CUDA C++ 与 PTX 原语, 包括前代已引入的能力.
 
-已学习 0 / 285
+已学习 45 / 285
 
-- [cuda/runtime](cuda/runtime/README.md) (0 / 20)
-- [cuda/execution](cuda/execution/README.md) (0 / 16)
-- [cuda/memory](cuda/memory/README.md) (0 / 25)
-- [cuda/synchronization](cuda/synchronization/README.md) (0 / 5)
-- [cuda/warp](cuda/warp/README.md) (0 / 10)
-- [cuda/numeric](cuda/numeric/README.md) (0 / 38)
+- [cuda/runtime](cuda/runtime/README.md) (11 / 20)
+- [cuda/execution](cuda/execution/README.md) (3 / 16)
+- [cuda/memory](cuda/memory/README.md) (8 / 25)
+- [cuda/synchronization](cuda/synchronization/README.md) (3 / 5)
+- [cuda/warp](cuda/warp/README.md) (9 / 10)
+- [cuda/numeric](cuda/numeric/README.md) (11 / 38)
 - [ptx/execution](ptx/execution/README.md) (0 / 1)
 - [ptx/numeric](ptx/numeric/README.md) (0 / 8)
 - [ptx/memory](ptx/memory/README.md) (0 / 7)

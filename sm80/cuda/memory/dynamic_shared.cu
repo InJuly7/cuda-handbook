@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "extern __shared__"
   ],
@@ -51,6 +51,10 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
+    // 启动配置 <<<gridDim, blockDim, sharedMemBytes>>> 在运行时指定.
+    // 1: 启动 1 个 block.
+    // 32: 每个 block 包含 32 个线程.
+    // 32 * sizeof(int): 为每个 block 分配 32 个 int 所需的动态 shared memory 字节数.
     dynamic_shared_kernel<<<1, 32, 32 * sizeof(int)>>>(device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());

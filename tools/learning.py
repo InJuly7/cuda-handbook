@@ -30,11 +30,12 @@ def save_times(values):
     CACHE.write_text(json.dumps(values, indent=2) + "\n")
 
 
-def row(item, base, timestamps, detail=False):
+def row(item, base, timestamps, detail=False, number=None):
     mark = "x" if item["learned"] else " "
     link = os.path.relpath(ROOT / item["path"], base)
     when = timestamps.get(item["id"], "") if item["learned"] else ""
-    text = f"- [{mark}] [{item['title']}]({link}) - `{item['target']}` {when} <!-- lesson: {item['id']} -->"
+    prefix = f"{number:03d}. " if number is not None else ""
+    text = f"- [{mark}] {prefix}[{item['title']}]({link}) - `{item['target']}` {when} <!-- lesson: {item['id']} -->"
     if detail:
         text += "\n  - " + " / ".join(item["knowledge_points"])
         if item["prerequisites"]:
@@ -48,6 +49,7 @@ def row(item, base, timestamps, detail=False):
 def outputs(curriculum, lessons, timestamps):
     result = {}
     result[ROOT / "index.json"] = json.dumps(lessons, ensure_ascii=False, indent=2) + "\n"
+    numbers = {item["id"]: number for number, item in enumerate(lessons, 1)}
     order = ["# 完整学习顺序", ""]
     progress = ["# 学习进度", "", f"已学习 {sum(x['learned'] for x in lessons)} / {len(lessons)}", ""]
     for stage in curriculum["stages"]:
@@ -55,7 +57,7 @@ def outputs(curriculum, lessons, timestamps):
         items = [x for x in lessons if x["stage"] == stage["id"]]
         total = f"{sum(x['learned'] for x in items)} / {len(items)}"
         order.extend([f"<details><summary>{stage['title']} ({total})</summary>", "",
-                      *[row(x, ROOT, timestamps) for x in items], "", "</details>", ""])
+                      *[row(x, ROOT, timestamps, number=numbers[x["id"]]) for x in items], "", "</details>", ""])
         progress.extend([f"<details><summary>{stage['title']} ({total})</summary>", ""])
         stage_doc = [f"# {stage['title']}", "", stage["description"], "", f"已学习 {total}", ""]
         grouped = defaultdict(list)
@@ -68,7 +70,8 @@ def outputs(curriculum, lessons, timestamps):
             topic_doc = [f"# {stage['title']} / {kind} / {topic}", "", f"已学习 {count}", ""]
             topic_doc.extend(row(x, folder, timestamps, True) for x in group)
             result[folder / "README.md"] = "\n".join(topic_doc) + "\n"
-            progress.extend([f"<details><summary>{kind}/{topic} ({count})</summary>", "", *[row(x, ROOT, timestamps) for x in group], "", "</details>", ""])
+            progress.extend([f"<details><summary>{kind}/{topic} ({count})</summary>", "",
+                             *[row(x, ROOT, timestamps, number=numbers[x["id"]]) for x in group], "", "</details>", ""])
         progress.extend(["</details>", ""])
         result[base / "README.md"] = "\n".join(stage_doc) + "\n"
     result[ROOT / "LEARNING_ORDER.md"] = "\n".join(order).rstrip() + "\n"

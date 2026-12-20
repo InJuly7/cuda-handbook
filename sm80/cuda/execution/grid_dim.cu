@@ -1,24 +1,28 @@
 /* demo-meta
 {
   "id": "sm80.cuda.execution.grid_dim",
-  "title": "Grid dimensions",
+  "title": "Grid and block dimensions",
   "stage": "sm80",
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
-    "gridDim"
+    "gridDim",
+    "blockDim"
   ],
-  "variants": [],
+  "variants": [
+    "gridDim.x",
+    "blockDim.x"
+  ],
   "knowledge_points": [
-    "gridDim.x is the number of blocks in the launch."
+    "gridDim.x is the number of blocks along x; blockDim.x is the number of threads along x in each block."
   ],
   "prerequisites": [
     "sm80.cuda.execution.thread_index"
   ],
   "references": [
-    "https://docs.nvidia.com/cuda/cuda-programming-guide/"
+    "https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html#thread-hierarchy"
   ]
 }
 */
@@ -38,12 +42,20 @@
         }                                                                                                   \
     } while (0)
 
-// gridDim.x 是 x 维的 block 数量, blockDim.x 是每个 block 的 x 维线程数量.
-__global__ void grid_dim_kernel(int* out) { out[blockIdx.x * blockDim.x + threadIdx.x] = gridDim.x; }
+struct Dimensions {
+    unsigned int grid_dim;
+    unsigned int block_dim;
+};
+
+// gridDim.x 是 x 维的 block 数量, blockDim.x 是每个 block 中 x 维的线程数量.
+__global__ void grid_dim_kernel(Dimensions* out) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    out[i] = {gridDim.x, blockDim.x};
+}
 
 int main() {
-    int* device = nullptr;
-    int host[64]{};
+    Dimensions* device = nullptr;
+    Dimensions host[64]{};
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
@@ -51,6 +63,7 @@ int main() {
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    verify::all_equal(host, 2);
+    // <<<2, 32>>> 启动的所有线程看到相同的 gridDim.x 和 blockDim.x.
+    verify::all_of(host, [](const Dimensions& dims) { return dims.grid_dim == 2 && dims.block_dim == 32; });
     CUDA_CHECK(cudaFree(device));
 }

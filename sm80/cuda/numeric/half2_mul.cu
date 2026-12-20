@@ -39,8 +39,13 @@
         }                                                                                                   \
     } while (0)
 
-// __hmul2 分别对两对对应的 half 分量进行乘法.
-__global__ void half2_mul_kernel(float* out) { out[threadIdx.x] = __half22float2(__hmul2(__float2half2_rn(1.5f), __float2half2_rn(2.0f))).y; }
+__global__ void half2_mul_kernel(float* out) {
+    // __hmul2(a, b) 接收两个 half2 操作数, 分别对 x 和 y 分量做 half 乘法.
+    // __float2half2_rn(v): 将一个 FP32 标量按最近偶数舍入为 half, 复制到两个分量.
+    // 本例 a = (1.5, 1.5), b = (2.0, 2.0), 逐分量相乘结果为 (3.0, 3.0).
+    // __half22float2 将结果转换为 float2, .y 取其第二个分量 3.0.
+    out[threadIdx.x] = __half22float2(__hmul2(__float2half2_rn(1.5f), __float2half2_rn(2.0f))).y;
+}
 
 int main() {
     float* device = nullptr;

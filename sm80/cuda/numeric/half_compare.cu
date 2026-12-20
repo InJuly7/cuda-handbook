@@ -39,8 +39,13 @@
         }                                                                                                   \
     } while (0)
 
-// 第一个 half 操作数大于第二个时, __hgt 返回 true.
-__global__ void half_compare_kernel(float* out) { out[threadIdx.x] = float(__hgt(__float2half(2.0f), __float2half(1.5f))); }
+__global__ void half_compare_kernel(float* out) {
+    // __hgt(a, b) 比较两个 half 操作数, 判断 a > b, 返回 bool.
+    // hgt = Half Greater Than (half 大于比较), a 为左操作数, b 为右操作数.
+    // 本例 2.0 > 1.5, 返回 true, 再由 float(true) 转换为 1.0f.
+    // 若 a <= b 或任一操作数为 NaN, 该有序比较返回 false.
+    out[threadIdx.x] = float(__hgt(__float2half(2.0f), __float2half(1.5f)));
+}
 
 int main() {
     float* device = nullptr;

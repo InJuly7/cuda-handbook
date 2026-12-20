@@ -38,8 +38,13 @@
         }                                                                                                   \
     } while (0)
 
-// __expf 是以 e 为底的快速近似指数函数.
-__global__ void expf_kernel(float* out) { out[threadIdx.x] = __expf(0.0f); }
+__global__ void expf_kernel(float* out) {
+    // __expf(x) 计算 e^x 的快速近似值, 返回 float.
+    // x: 指数, e 为自然常数, 本例 x = 0.0f, e^0 = 1.0f.
+    // 该 intrinsic 采用快速近似计算, 一般输入可能产生近似误差.
+    // 常用于 softmax 等指数计算.
+    out[threadIdx.x] = __expf(0.0f);
+}
 
 int main() {
     float* device = nullptr;
