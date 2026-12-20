@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "warp",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__shfl_xor_sync"
   ],
@@ -38,8 +38,19 @@
         }                                                                                                   \
     } while (0)
 
-// 将索引与 1 做 XOR, 在相邻的偶数和奇数 lane 之间交换寄存器值.
-__global__ void shfl_xor_sync_kernel(int* out) { out[threadIdx.x] = __shfl_xor_sync(0xffffffff, int(threadIdx.x), 1); }
+__global__ void shfl_xor_sync_kernel(int* out) {
+    // __shfl_xor_sync(mask, value, laneMask, width = warpSize)
+    // mask 指定参与的 lane,
+    // value 是当前 lane 提供的寄存器值.
+    // laneMask 与当前 lane ID 做 XOR, 得到要读取的源 lane ID.
+    // laneMask = 1 时, 0 <=> 1, 2 <=> 3, ..., 30 <=> 31.
+    out[threadIdx.x] = __shfl_xor_sync(0xffffffff, int(threadIdx.x), 1);
+
+    // Warp reduce 常写作 sum += __shfl_xor_sync(0xffffffff, sum, laneMask).
+    // 第二个参数 sum 是当前 lane 的部分和, 第三个参数 laneMask 依次取 16, 8, 4, 2, 1.
+    // laneMask = 16 的一轮会交换 lane 0 <=> 16, lane 1 <=> 17 等线程的部分和.
+    // 经过 5 轮交换并累加后, 全部 32 个 lane 都得到完整的 warp 总和.
+}
 
 int main() {
     int* device = nullptr;

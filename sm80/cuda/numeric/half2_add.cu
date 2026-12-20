@@ -39,8 +39,14 @@
         }                                                                                                   \
     } while (0)
 
-// __hadd2 分别对低位和高位的 half 分量进行加法.
-__global__ void half2_add_kernel(float* out) { out[threadIdx.x] = __half22float2(__hadd2(__float2half2_rn(1.5f), __float2half2_rn(2.0f))).x; }
+__global__ void half2_add_kernel(float* out) {
+    // __hadd2(a, b) 接收两个 half2 操作数, 分别对 x 和 y 分量做 half 加法.
+    // __float2half2_rn(v): 将一个 FP32 标量按最近偶数舍入为 half, 复制到两个分量.
+    // 本例 a = (1.5, 1.5), b = (2.0, 2.0), 逐分量相加结果为 (3.5, 3.5).
+    // __half22float2 将结果转换为 float2, .x 取其第一个分量 3.5.
+    // half2 在同一个线程中表示成对的 FP16 值, 可用于成对算术.
+    out[threadIdx.x] = __half22float2(__hadd2(__float2half2_rn(1.5f), __float2half2_rn(2.0f))).x;
+}
 
 int main() {
     float* device = nullptr;

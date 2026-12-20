@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__cvta_generic_to_shared"
   ],
@@ -40,9 +40,12 @@
 
 __global__ void cvta_generic_to_shared_kernel(int* out) {
     __shared__ int s[32];
+    // cvta = Convert Address (地址转换), 对应 PTX 的 cvta.to.shared 指令.
     // 将 generic pointer 转换为 shared memory 的字节地址, 用于 PTX 的 shared 地址操作数.
     unsigned a = static_cast<unsigned>(__cvta_generic_to_shared(s));
     unsigned b = static_cast<unsigned>(__cvta_generic_to_shared(s + threadIdx.x));
+    // a 和 b 都是整型字节地址, b - a 得到字节差 threadIdx.x * sizeof(int).
+    // C++ 的 int* 指针相减 (s + threadIdx.x) - s 得到元素数 threadIdx.x.
     out[threadIdx.x] = b - a;
 }
 

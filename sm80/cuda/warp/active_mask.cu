@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "warp",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__activemask"
   ],

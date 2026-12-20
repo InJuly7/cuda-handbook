@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "atomicCAS"
   ],
@@ -39,8 +39,15 @@
         }                                                                                                   \
     } while (0)
 
-// atomicCAS(out, 0, 7) 仅在旧值为 0 时写入 7, 返回修改前的值.
-__global__ void atomic_cas_kernel(int* out) { atomicCAS(out, 0, 7); }
+__global__ void atomic_cas_kernel(int* out) {
+    // CAS = Compare And Swap (比较并交换).
+    // atomicCAS(address, compare, val) 原子地比较旧值并按条件写入新值.
+    // address: 目标设备内存地址, compare: 期望的旧值, val: 要写入的新值.
+    // 若 *address == compare, 写入 val. 无论是否写入, 都返回本次操作前的旧值 *out.
+    // 本例初值为 0, 首个成功的线程将 0 改为 7, 后续线程比较失败, 最终值为 7.
+    // 常用于无锁状态切换或构造其他原子操作.
+    atomicCAS(out, 0, 7);
+}
 
 int main() {
     int* device = nullptr;

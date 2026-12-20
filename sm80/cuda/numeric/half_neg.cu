@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__hneg"
   ],
@@ -39,8 +39,13 @@
         }                                                                                                   \
     } while (0)
 
-// __hneg 将 half 操作数取负, 本例得到 -1.5.
-__global__ void half_neg_kernel(float* out) { out[threadIdx.x] = __half2float(__hneg(__float2half(1.5f))); }
+__global__ void half_neg_kernel(float* out) {
+    // __hneg(a) 接收一个 half 操作数, 返回其相反数 -a, 类型仍为 half.
+    // a: 待取负的值, 本例 __float2half(1.5f) 将 FP32 的 1.5 转为 half.
+    // 取负得到 half -1.5, 再由 __half2float 扩展为 FP32.
+    // 取负改变符号, 数值大小保持不变.
+    out[threadIdx.x] = __half2float(__hneg(__float2half(1.5f)));
+}
 
 int main() {
     float* device = nullptr;

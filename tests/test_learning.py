@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -20,6 +21,15 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual({item["kind"] for item in items}, {"cuda", "ptx", "combination"})
         for path, expected in learning.outputs(curriculum, items, learning.times()).items():
             self.assertEqual(path.read_text(), expected)
+
+    def test_learning_lists_share_curriculum_numbers(self):
+        _, items = catalog.load()
+        expected = [(f"{number:03d}", item["id"]) for number, item in enumerate(items, 1)]
+        pattern = r"^- \[[ x]\] (\d+)\. .*?<!-- lesson: ([\w.]+) -->$"
+        order = (catalog.ROOT / "LEARNING_ORDER.md").read_text()
+        progress = (catalog.ROOT / "LEARNING.md").read_text()
+        self.assertEqual(re.findall(pattern, order, re.MULTILINE), expected)
+        self.assertCountEqual(re.findall(pattern, progress, re.MULTILINE), expected)
 
     def test_comment_filter_preserves_ptx(self):
         code = '/* cudaMalloc(x); */ asm("cp.async.commit_group;"); // cudaFree(x)'

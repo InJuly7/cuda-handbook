@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__hsub"
   ],
@@ -39,8 +39,13 @@
         }                                                                                                   \
     } while (0)
 
-// __hsub 从第一个 half 操作数中减去第二个.
-__global__ void half_sub_kernel(float* out) { out[threadIdx.x] = __half2float(__hsub(__float2half(3.5f), __float2half(2.0f))); }
+__global__ void half_sub_kernel(float* out) {
+    // __hsub(a, b) 接收两个 half 操作数, 计算 a - b, 返回按最近偶数舍入的 half 结果.
+    // a: 被减数, 本例为 3.5. b: 减数, 本例为 2.0.
+    // __float2half 将输入转换为 half, __half2float 将运算结果扩展为 FP32.
+    // 本例 3.5 - 2.0 = 1.5, 注意 a 和 b 的顺序决定结果.
+    out[threadIdx.x] = __half2float(__hsub(__float2half(3.5f), __float2half(2.0f)));
+}
 
 int main() {
     float* device = nullptr;

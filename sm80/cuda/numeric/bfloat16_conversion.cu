@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__float2bfloat16",
     "__bfloat162float"
@@ -40,8 +40,14 @@
         }                                                                                                   \
     } while (0)
 
-// BF16 保留 FP32 的指数位宽度但减少尾数位, 1.5 可以精确表示.
-__global__ void bfloat16_conversion_kernel(float* out) { out[threadIdx.x] = __bfloat162float(__float2bfloat16(1.5f)); }
+__global__ void bfloat16_conversion_kernel(float* out) {
+    // BF16 (bfloat16) 是 16 位浮点数, 1 位符号, 8 位指数和 7 位尾数字段.
+    // 它保留 FP32 的指数位宽度, 因此数值范围接近 FP32, 但有效精度更低.
+    // __float2bfloat16(a): a 为 FP32 值, 返回按最近偶数舍入的 __nv_bfloat16.
+    // __bfloat162float(h): 将 BF16 值精确扩展为 FP32.
+    // 本例 1.5 可以精确表示, 来回转换后仍为 1.5.
+    out[threadIdx.x] = __bfloat162float(__float2bfloat16(1.5f));
+}
 
 int main() {
     float* device = nullptr;

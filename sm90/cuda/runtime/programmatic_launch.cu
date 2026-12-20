@@ -41,11 +41,11 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void pdl_produce(int *p) {
+__global__ void pdl_produce(int* p) {
     p[threadIdx.x] = threadIdx.x + 7;
     cudaTriggerProgrammaticLaunchCompletion();
 }
-__global__ void pdl_consume(int *p) {
+__global__ void pdl_consume(int* p) {
     int lane = threadIdx.x;
     cudaGridDependencySynchronize();
     p[lane] *= 3;

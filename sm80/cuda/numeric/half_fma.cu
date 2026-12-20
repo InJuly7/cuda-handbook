@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__hfma"
   ],
@@ -39,8 +39,14 @@
         }                                                                                                   \
     } while (0)
 
-// __hfma 计算 half 乘加, 只对最终结果舍入一次.
-__global__ void half_fma_kernel(float* out) { out[threadIdx.x] = __half2float(__hfma(__float2half(1.5f), __float2half(2.0f), __float2half(1.0f))); }
+__global__ void half_fma_kernel(float* out) {
+    // FMA = Fused Multiply-Add (融合乘加).
+    // __hfma(a, b, c) 接收三个 half 值, 计算 a * b + c, 只对最终结果执行一次最近偶数舍入.
+    // a 和 b 为乘数, c 为加数, 乘积不在中间单独舍入为 half.
+    // 本例 1.5 * 2.0 + 1.0 = 4.0, 返回 half, 再转换为 FP32 验证.
+    // 常用于乘加密集的数值计算.
+    out[threadIdx.x] = __half2float(__hfma(__float2half(1.5f), __float2half(2.0f), __float2half(1.0f)));
+}
 
 int main() {
     float* device = nullptr;

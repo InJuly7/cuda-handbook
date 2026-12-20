@@ -1,0 +1,11 @@
+{
+  "file_types": {
+    "C++": ["cu", "cuh"]
+  },
+  "languages": {
+    "C++": {
+      "enable_language_server": true,
+      "language_servers": ["clangd"]
+    }
+  }
+}

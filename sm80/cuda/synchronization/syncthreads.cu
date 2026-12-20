@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "synchronization",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__syncthreads"
   ],
@@ -44,6 +44,8 @@ __global__ void syncthreads_kernel(int* out) {
     s[threadIdx.x] = threadIdx.x;
     // block 内所有线程到达 barrier 后, 才读取其他线程写入 shared memory 的数据.
     __syncthreads();
+    // T0 读取 T32 写入的 s[32], 得到 32.
+    // T32 读取 T0 写入的 s[0], 得到 0.
     out[threadIdx.x] = s[(threadIdx.x + 32) % 64];
 }
 
