@@ -45,8 +45,12 @@
         }                                                                                                   \
     } while (0)
 
-// rsqrtf 直接计算平方根的倒数 1 / sqrt(x).
-__global__ void rsqrtf_kernel(float* out) { out[threadIdx.x] = rsqrtf(4.0f); }
+__global__ void rsqrtf_kernel(float* out) {
+    // rsqrtf(x): 计算 float 类型 x 的平方根的倒数 1/sqrt(x), 返回 float.
+    // 所有 lane 输入 x=4.0f, sqrt(4)=2, 因此 rsqrtf(4.0f)=1/2=0.5f.
+    // 向量归一化常用 x * rsqrtf(sum_of_squares) 代替逐元素除以向量长度.
+    out[threadIdx.x] = rsqrtf(4.0f);
+}
 int main() {
     float host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));

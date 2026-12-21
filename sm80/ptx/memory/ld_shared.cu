@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "ld.shared"
   ],
@@ -14,7 +14,7 @@
     "ld.shared.u32"
   ],
   "knowledge_points": [
-    "ld.shared accesses a shared-memory byte address."
+    "ld.shared reads a 32-bit value from a shared-memory byte address, with each lane loading its staged input element and writing it to the corresponding output index."
   ],
   "prerequisites": [
     "sm80.cuda.memory.cvta_generic_to_shared",
@@ -41,29 +41,44 @@
         }                                                                                                   \
     } while (0)
 
+// ld.shared.u32 dst, [addr]: 从 shared memory 的字节地址 addr 读取 32 位无符号整数.
+// LD_SHARED_U32(value, addr): value 接收结果, addr 指向 shared memory 中的元素.
+// "=r"(value): 32 位只写输出寄存器, 对应 %0.
+// "r"(addr): 32 位输入 shared 字节地址, 对应 %1.
+// "memory" 告知编译器指令会访问内存.
 #define LD_SHARED_U32(value, addr) asm volatile("ld.shared.u32 %0, [%1];" : "=r"(value) : "r"(addr) : "memory")
 
-__global__ void ld_shared_kernel(unsigned* out) {
+__global__ void ld_shared_kernel(const unsigned* in, unsigned* out) {
     __shared__ unsigned data[32];
-    data[threadIdx.x] = threadIdx.x + 1;
+    // 每个 lane 将 global memory 中对应的输入元素搬运到 shared memory.
+    data[threadIdx.x] = in[threadIdx.x];
     __syncwarp();
+    // 每个 lane 读取 data + threadIdx.x, 相对数组起始地址的字节偏移为 threadIdx.x * sizeof(unsigned).
+    // 将 generic pointer 转为 shared 地址空间的字节地址, 再转换为 PTX 使用的 32 位地址.
     unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(data + threadIdx.x));
     unsigned value;
-    // 根据 shared memory 的字节地址加载一个 32 位 word.
+    // lane 0 读取 data[0] = 7, lane 31 读取 data[31] = 38.
     LD_SHARED_U32(value, address);
+    // 将各自加载的值写回 global memory 中的 out 元素.
     out[threadIdx.x] = value;
 }
 
 int main() {
-    unsigned* device = nullptr;
-    unsigned host[32]{};
-    CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
-    CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
+    unsigned in[32]{}, out[32]{};
+    unsigned *device_in = nullptr, *device_out = nullptr;
+    for (unsigned i = 0; i < 32; ++i) {
+        in[i] = i + 7;
+    }
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(in)));
+    CUDA_CHECK(cudaMalloc(&device_out, sizeof(out)));
+    CUDA_CHECK(cudaMemcpy(device_in, in, sizeof(in), cudaMemcpyHostToDevice));
 
-    ld_shared_kernel<<<1, 32>>>(device);
+    ld_shared_kernel<<<1, 32>>>(device_in, device_out);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
-    CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    verify::generated(host, [&](int i) { return unsigned(i + 1); });
-    CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaMemcpy(out, device_out, sizeof(out), cudaMemcpyDeviceToHost));
+    verify::equal(out, in);
+
+    CUDA_CHECK(cudaFree(device_in));
+    CUDA_CHECK(cudaFree(device_out));
 }

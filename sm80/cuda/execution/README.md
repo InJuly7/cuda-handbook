@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / execution
 
-已学习 3 / 16
+已学习 7 / 16
 
 - [x] [Thread and block indices](thread_index.cu) - `sm_80` 12-20 17:31 <!-- lesson: sm80.cuda.execution.thread_index -->
   - threadIdx.x ranges from 0 to blockDim.x - 1; blockIdx.x ranges from 0 to gridDim.x - 1. / blockIdx.x * blockDim.x + threadIdx.x gives the global index in a 1D launch.
@@ -10,16 +10,16 @@
 - [x] [Warp size](warp_size.cu) - `sm_80` 12-20 17:31 <!-- lesson: sm80.cuda.execution.warp_size -->
   - warpSize reports the number of lanes in one warp.
   - 先修 [thread_index](thread_index.cu)
-- [ ] [Kernel launch bounds](launch_bounds.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.launch_bounds -->
+- [x] [Kernel launch bounds](launch_bounds.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.launch_bounds -->
   - A kernel annotated with a 32-thread maximum reports that launch limit.
   - 先修 [function_attributes](../runtime/function_attributes.cu)
-- [ ] [Device inline function](forceinline.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.forceinline -->
+- [x] [Device inline function](forceinline.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.forceinline -->
   - A force-inline device function is usable from a kernel; the result checks its function semantics.
   - 先修 [thread_index](thread_index.cu)
-- [ ] [Host/device/kernel function qualifiers](function_qualifiers.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.function_qualifiers -->
+- [x] [Host/device/kernel function qualifiers](function_qualifiers.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.function_qualifiers -->
   - A host-device function returns the same value on both sides; a global function executes on device and invokes a device function.
   - 先修 [thread_index](thread_index.cu)
-- [ ] [Multidimensional launches](dim3.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.dim3 -->
+- [x] [Multidimensional launches](dim3.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.dim3 -->
   - dim3 describes 3D grid and block sizes; x is the fastest-varying thread dimension.
   - 先修 [thread_index](thread_index.cu), [grid_dim](grid_dim.cu)
 - [ ] [Device-side kernel launch](device_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_launch -->

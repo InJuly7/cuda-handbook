@@ -1,18 +1,18 @@
 # Ampere / SM80 / ptx / memory
 
-已学习 0 / 7
+已学习 4 / 7
 
-- [ ] [Global load](ld_global.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global -->
-  - ld.global reads aligned global memory by its 64-bit address.
+- [x] [Global load](ld_global.cu) - `sm_80` 12-21 11:08 <!-- lesson: sm80.ptx.memory.ld_global -->
+  - ld.global reads aligned global memory by its 64-bit address, with each lane loading a distinct input element using its thread index.
   - 先修 [memcpy](../../cuda/runtime/memcpy.cu)
-- [ ] [Global store](st_global.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.st_global -->
-  - st.global writes to an address in global memory.
+- [x] [Global store](st_global.cu) - `sm_80` 12-21 11:30 <!-- lesson: sm80.ptx.memory.st_global -->
+  - st.global writes a 32-bit value to an aligned global-memory address, with each lane storing its input value at the corresponding output index.
   - 先修 [ld_global](ld_global.cu)
-- [ ] [Shared load](ld_shared.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_shared -->
-  - ld.shared accesses a shared-memory byte address.
+- [x] [Shared load](ld_shared.cu) - `sm_80` 12-21 11:30 <!-- lesson: sm80.ptx.memory.ld_shared -->
+  - ld.shared reads a 32-bit value from a shared-memory byte address, with each lane loading its staged input element and writing it to the corresponding output index.
   - 先修 [cvta_generic_to_shared](../../cuda/memory/cvta_generic_to_shared.cu), [syncwarp](../../cuda/synchronization/syncwarp.cu)
-- [ ] [Shared store](st_shared.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.st_shared -->
-  - st.shared writes to a shared-memory byte address.
+- [x] [Shared store](st_shared.cu) - `sm_80` 12-21 11:30 <!-- lesson: sm80.ptx.memory.st_shared -->
+  - st.shared writes a 32-bit input value to a shared-memory byte address selected by the thread index, then adjacent lanes exchange the stored values and write them to global memory.
   - 先修 [ld_shared](ld_shared.cu)
 - [ ] [Volatile vector global load](ld_global_volatile.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global_volatile -->
   - An aligned vector volatile load preserves four input words in order.

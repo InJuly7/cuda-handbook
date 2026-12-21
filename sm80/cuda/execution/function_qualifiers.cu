@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__host__",
     "__device__",
@@ -40,12 +40,15 @@
         }                                                                                                   \
     } while (0)
 
-// __host__ __device__ 分别生成 host 版本和 device 版本的函数.
+// __host__ __device__ 修饰同一个函数时, 分别生成 CPU 版本和 GPU 版本, 两侧都可调用.
 __host__ __device__ int twice(int val) { return 2 * val; }
-// __device__ 定义可在 device 代码中调用的函数.
+// __device__ 函数在 GPU 上执行, 可由 device 代码或 kernel 调用.
 __device__ int next(int val) { return val + 1; }
-// __global__ 定义在 device 上执行的 kernel 入口.
-__global__ void function_qualifiers_kernel(int* output) { output[threadIdx.x] = next(twice(threadIdx.x)); }
+__global__ void function_qualifiers_kernel(int* output) {
+    // __global__ 定义在 GPU 上执行的 kernel 入口, 返回类型为 void, Host 通过 <<<grid, block>>> 启动.
+    // kernel 内调用 twice 的 device 版本和 next, 输出 2 * threadIdx.x + 1.
+    output[threadIdx.x] = next(twice(threadIdx.x));
+}
 int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
@@ -53,6 +56,7 @@ int main() {
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    // Host 调用 twice 的 host 版本计算参考结果, 验证 CPU 和 GPU 版本的行为一致.
     verify::generated(host, [&](int i) { return twice(i) + 1; });
     CUDA_CHECK(cudaFree(device));
 }

@@ -44,13 +44,17 @@
     } while (0)
 
 namespace cg = cooperative_groups;
-// this_thread_block() 表示当前 block 的全体线程, sync() 对它们的内存访问建立顺序.
 __global__ void cooperative_block_kernel(int* out) {
     __shared__ int tile[32];
+    // cg::this_thread_block() 返回当前 block 的 cooperative group, 包含 T0~T31.
     auto block = cg::this_thread_block();
+    // thread_rank() 返回线程在 group 内的线性编号, size() 返回 group 的线程总数 32.
     unsigned rank = block.thread_rank();
+    // 各线程写入自己的 shared memory 元素, tile = {1, 2, ..., 32}.
     tile[rank] = rank + 1;
+    // block.sync() 等待 group 内全部线程到达, 保证之前的 shared memory 写入对所有线程可见.
     block.sync();
+    // T0 读取 T1 写入的 tile[1]=2, T30 读取 tile[31]=32, T31 通过 %32 回到 tile[0]=1.
     out[rank] = tile[(rank + 1) % block.size()];
 }
 int main() {

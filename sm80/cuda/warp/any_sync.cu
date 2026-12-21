@@ -43,7 +43,7 @@ __global__ void any_sync_kernel(int* out) {
     // mask: 参与投票的 lane 掩码, 0xffffffff 表示全部 32 个 lane.
     // mask 中每一位对应一个 lane, 被选中且未退出的 lane 必须以相同 mask 参与调用.
     // predicate: 当前 lane 提供的判断条件, 每个 lane 都独立计算.
-    // 本例只有 lane 17 满足 threadIdx.x == 17, 所有参与 lane 均返回 1 (true).
+    // 只有 lane 17 满足 threadIdx.x == 17, 所有参与 lane 均返回 1 (true).
     // 如果所有参与 lane 的 predicate 均为 false, 则返回 0 (false).
     out[threadIdx.x] = __any_sync(0xffffffff, threadIdx.x == 17);
 }

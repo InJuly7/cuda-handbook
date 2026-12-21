@@ -45,8 +45,12 @@
         }                                                                                                   \
     } while (0)
 
-// __sinf 计算弧度参数的快速近似正弦.
-__global__ void sinf_kernel(float* out) { out[threadIdx.x] = __sinf(0.5f); }
+__global__ void sinf_kernel(float* out) {
+    // __sinf(x): CUDA device 快速近似正弦函数, x 和返回值均为 float, x 的单位为弧度.
+    // 每个 lane 传入 x=0.5f, sin(0.5) 约为 0.47942554, T0~T31 均得到相同结果.
+    // 快速近似函数可能存在微小舍入误差, host 使用 std::sin(0.5f) 和 1e-6f 容差验证.
+    out[threadIdx.x] = __sinf(0.5f);
+}
 int main() {
     float host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));

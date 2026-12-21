@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__managed__"
   ],
@@ -43,13 +43,18 @@
         }                                                                                                   \
     } while (0)
 
-// host 和 device 代码都可以直接使用 managed symbol 的变量名访问它.
+// __managed__ 声明统一内存中的全局变量, host 和 device 可以直接使用同一个变量名访问它.
 __managed__ int value;
-__global__ void managed_symbol_kernel() { atomicAdd(&value, 1); }
+__global__ void managed_symbol_kernel() {
+    // 32 个线程共享 value, 每个线程原子累加 1, 最终增加 32.
+    atomicAdd(&value, 1);
+}
 int main() {
+    // CPU 直接给 managed 全局变量赋值, 无需 cudaMemcpyToSymbol.
     value = 3;
     managed_symbol_kernel<<<1, 32>>>();
     CUDA_CHECK(cudaGetLastError());
+    // GPU 完成更新后 CPU 直接读取 value, 得到 3 + 32 = 35.
     CUDA_CHECK(cudaDeviceSynchronize());
     verify::require(value == 35);
 }

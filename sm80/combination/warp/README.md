@@ -1,8 +1,8 @@
 # Ampere / SM80 / combination / warp
 
-已学习 0 / 5
+已学习 1 / 5
 
-- [ ] [Warp shuffle reduction](warp_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.warp_reduce -->
+- [x] [Warp shuffle reduction](warp_reduce.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.warp.warp_reduce -->
   - XOR shuffle tree sums one value from each lane; all 32 lanes receive the same sum.
   - 先修 [shfl_xor_sync](../../cuda/warp/shfl_xor_sync.cu)
 - [ ] [Divergent and converged warp branches](warp_divergence.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.warp_divergence -->

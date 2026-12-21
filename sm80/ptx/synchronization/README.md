@@ -1,14 +1,14 @@
 # Ampere / SM80 / ptx / synchronization
 
-已学习 0 / 5
+已学习 3 / 5
 
-- [ ] [Named CTA barrier](bar_sync.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.bar_sync -->
-  - bar.sync waits for its specified participating threads and orders their shared writes.
+- [x] [Named CTA barrier](bar_sync.cu) - `sm_80` 12-21 14:31 <!-- lesson: sm80.ptx.synchronization.bar_sync -->
+  - Two disjoint pairs of warps synchronize using separate named barriers with a count of 64, then all four warps synchronize using a count of 128. Shared-memory exchange is verified at both scopes.
   - 先修 [syncthreads](../../cuda/synchronization/syncthreads.cu)
-- [ ] [mbarrier arrival and state](mbarrier_arrive.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.mbarrier_arrive -->
+- [x] [mbarrier arrival and state](mbarrier_arrive.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.synchronization.mbarrier_arrive -->
   - One arrival per lane completes the phase; test_wait on the state waits for all shared writes.
   - 先修 [bar_sync](bar_sync.cu), [cvta_generic_to_shared](../../cuda/memory/cvta_generic_to_shared.cu)
-- [ ] [Split CTA named barrier](bar_arrive.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.bar_arrive -->
+- [x] [Split CTA named barrier](bar_arrive.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.synchronization.bar_arrive -->
   - A producer warp arrives without waiting; consumer warp waits for both warps before reading shared payload.
   - 先修 [bar_sync](bar_sync.cu)
 - [ ] [System-scope CAS memory ordering](atom_cas_memory_order.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.atom_cas_memory_order -->

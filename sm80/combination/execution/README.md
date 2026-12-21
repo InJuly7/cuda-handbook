@@ -1,11 +1,11 @@
 # Ampere / SM80 / combination / execution
 
-已学习 0 / 7
+已学习 2 / 7
 
-- [ ] [Bounds checked launch](predicated_tail.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.predicated_tail -->
+- [x] [Bounds checked launch](predicated_tail.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.execution.predicated_tail -->
   - A ceiling-divided launch covers all logical elements and guards surplus threads.
   - 先修 [thread_index](../../cuda/execution/thread_index.cu)
-- [ ] [Vector addition over a partial final block](vector_add.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.vector_add -->
+- [x] [Vector addition over a partial final block](vector_add.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.execution.vector_add -->
   - Independent output elements are calculated by parallel threads; ceil division covers all elements and the final block guards excess lanes.
   - 先修 [predicated_tail](predicated_tail.cu), [memcpy](../../cuda/runtime/memcpy.cu)
 - [ ] [Grid-stride loop](grid_stride.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.grid_stride -->

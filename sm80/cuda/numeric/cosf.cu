@@ -45,8 +45,12 @@
         }                                                                                                   \
     } while (0)
 
-// __cosf 计算弧度参数的快速近似余弦.
-__global__ void cosf_kernel(float* out) { out[threadIdx.x] = __cosf(0.5f); }
+__global__ void cosf_kernel(float* out) {
+    // __cosf(x): CUDA device 快速近似余弦函数, x 和返回值均为 float, x 的单位为弧度.
+    // 每个 lane 传入 x=0.5f, cos(0.5) 约为 0.87758256, T0~T31 均得到相同结果.
+    // host 使用 std::cos(0.5f) 和 1e-6f 容差验证近似结果.
+    out[threadIdx.x] = __cosf(0.5f);
+}
 int main() {
     float host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));

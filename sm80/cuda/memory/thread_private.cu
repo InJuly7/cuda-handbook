@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "automatic device variables"
   ],
@@ -42,10 +42,12 @@
         }                                                                                                   \
     } while (0)
 
-// 这些自动变量属于各个线程, 编译器可以将其放在寄存器或 local memory 中.
 __global__ void thread_private_kernel(int* out) {
+    // values 是每个线程独有的局部变量(自动存储期), 编译器可以将其放在寄存器或 local memory 中.
     int values[4];
+    // T0: values = {0, 1, 2, 3}, T1: values = {1, 2, 3, 4}.
     for (int j = 0; j < 4; ++j) values[j] = int(threadIdx.x) + j;
+    // T0 写入 out[0] = values[0] = 0, T1 写入 out[1] = values[1] = 2.
     out[threadIdx.x] = values[threadIdx.x % 4];
 }
 int main() {

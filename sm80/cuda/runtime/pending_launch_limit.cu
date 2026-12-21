@@ -47,10 +47,13 @@
 
 int main() {
     size_t old = 0, actual = 0;
-    // pending-launch count 限制 runtime 中尚未完成的 device 端 launch 数量.
+    // cudaDeviceGetLimit(pValue, limit): 返回当前设备指定 runtime 限额的实际值.
+    // cudaLimitDevRuntimePendingLaunchCount 代表尚未完成的 device 端 kernel launch 数量的上限.
     CUDA_CHECK(cudaDeviceGetLimit(&old, cudaLimitDevRuntimePendingLaunchCount));
     verify::require(old > 0);
+    // cudaDeviceSetLimit(limit, value): 请求设置限额, 这里使用刚查询的 old, 保持原有请求值.
     CUDA_CHECK(cudaDeviceSetLimit(cudaLimitDevRuntimePendingLaunchCount, old));
+    // CUDA runtime 可能根据设备要求调整请求值, 再次查询实际限额并验证 actual >= old.
     CUDA_CHECK(cudaDeviceGetLimit(&actual, cudaLimitDevRuntimePendingLaunchCount));
     verify::require(actual >= old);
 }

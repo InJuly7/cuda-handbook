@@ -1,8 +1,8 @@
 # Ampere / SM80 / ptx / numeric
 
-已学习 0 / 8
+已学习 1 / 8
 
-- [ ] [Bitwise register move](mov_b32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.mov_b32 -->
+- [x] [Bitwise register move](mov_b32.cu) - `sm_80` 12-21 10:56 <!-- lesson: sm80.ptx.numeric.mov_b32 -->
   - mov.b32 preserves an exact bit pattern.
   - 先修 [laneid](../execution/laneid.cu)
 - [ ] [ex2.approx.ftz.f32](ex2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.ex2_approx -->

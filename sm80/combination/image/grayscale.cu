@@ -44,14 +44,21 @@
     } while (0)
 
 __global__ void grayscale_kernel(const int* in, int* out) {
+    // 输入图像宽 7, 高 5, 使用 2 个 4x8 的 block 覆盖 8x8 个像素坐标.
+    // x 和 y 分别为全局列坐标和行坐标, 每个有效线程处理一个像素.
     int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
+    // x=7 或 y>=5 的线程越界, 不读取或写入图像.
     if (x < 7 && y < 5) {
-        // 将像素坐标展开为线性索引, 混合该像素交错存储的三个颜色通道.
+        // pixel=y*7+x, RGB 交错存储在 in[3*pixel], in[3*pixel+1], in[3*pixel+2].
         int pixel = y * 7 + x;
+        // 加权灰度值=(R+2*G+B)/4, 使用 int 除法, 小数部分舍去.
+        // (x,y)=(0,0): R=0,G=1,B=2, out[0]=(0+2*1+2)/4=1.
+        // (x,y)=(1,0): R=3,G=4,B=5, out[1]=(3+2*4+5)/4=4.
         out[pixel] = (in[3 * pixel] + 2 * in[3 * pixel + 1] + in[3 * pixel + 2]) / 4;
     }
 }
 int main() {
+    // 7*5 个 RGB 像素需要 105 个 int, 灰度图只需每像素 1 个 int, 共 35 个.
     int source[105]{}, result[35]{};
     int *input = nullptr, *output = nullptr;
     for (int i = 0; i < 105; ++i) source[i] = i % 23;

@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "synchronization",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "bar.arrive"
   ],
@@ -39,18 +39,27 @@
         }                                                                                                   \
     } while (0)
 
+// bar.arrive id, threads: 到达指定 CTA barrier 后继续执行, id 为 barrier 编号, threads 为参与线程总数.
 #define BAR_ARRIVE(id, threads) asm volatile("bar.arrive %0, %1;" ::"n"(id), "n"(threads) : "memory")
+
+// bar.sync id, threads: 到达并等待指定 CTA barrier 完成, 两个参数与 bar.arrive 的含义相同.
 #define BAR_SYNC(id, threads) asm volatile("bar.sync %0, %1;" ::"n"(id), "n"(threads) : "memory")
 
 __global__ void bar_arrive_kernel(int* out) {
     __shared__ int s[32];
+    // 每个 CTA 有 16 个 named barrier, 编号为 0~15.
+    // BAR_ARRIVE(1, 64) 和 BAR_SYNC(1, 64)
+    // 第一个参数选中 barrier 编号 1,
+    // 第二个参数 64 指定本轮同步需要 64 个线程到达 (两个 warp).
     if (threadIdx.x < 32) {
+        // producer warp (T0~T31) 写入 shared memory, 之后到达 barrier 发布数据.
         s[threadIdx.x] = threadIdx.x + 1;
-        // 第一个 warp 到达 barrier 1 后直接继续执行, 不等待其他线程.
+        // BAR_ARRIVE(1, 64): 第一个 warp 贡献 32 个到达, 到达后无需等待 consumer warp.
         BAR_ARRIVE(1, 64);
     } else {
-        // consumer warp 等待所有 64 个参与线程到达该 barrier.
+        // consumer warp (T32~T63) 贡献另外 32 个到达, BAR_SYNC 等待总数达到 64 后才返回.
         BAR_SYNC(1, 64);
+        // barrier 为生产者写入与消费者读取建立顺序, T32 读取 T0 写入的 1, T63 读取 T31 写入的 32.
         out[threadIdx.x - 32] = s[threadIdx.x - 32];
     }
 }

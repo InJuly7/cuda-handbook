@@ -45,7 +45,7 @@ __global__ void bfloat16_conversion_kernel(float* out) {
     // 它保留 FP32 的指数位宽度, 因此数值范围接近 FP32, 但有效精度更低.
     // __float2bfloat16(a): a 为 FP32 值, 返回按最近偶数舍入的 __nv_bfloat16.
     // __bfloat162float(h): 将 BF16 值精确扩展为 FP32.
-    // 本例 1.5 可以精确表示, 来回转换后仍为 1.5.
+    // 1.5 可以精确表示, 来回转换后仍为 1.5.
     out[threadIdx.x] = __bfloat162float(__float2bfloat16(1.5f));
 }
 

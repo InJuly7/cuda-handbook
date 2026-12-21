@@ -41,7 +41,7 @@
 
 __global__ void atomic_exch_kernel(int* out) {
     // atomicExch(address, val) 原子地将 *address 替换为 val.
-    // address: 目标设备内存地址, val: 新值, 本例为 9.
+    // address: 目标设备内存地址, val: 新值 (9).
     // 返回值为本次操作前的旧值 *out, 32 个线程均写入 9, 最终值为 9.
     // 可用于原子交换状态值, 例如设置标记或获取旧状态.
     atomicExch(out, 9);

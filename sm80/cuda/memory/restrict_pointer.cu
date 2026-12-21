@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__restrict__"
   ],
@@ -38,14 +38,19 @@
         }                                                                                                   \
     } while (0)
 
-// restrict 修饰的指针承诺相关访问不会发生别名重叠, 便于编译器独立优化 load 和 store.
 __global__ void restrict_pointer_kernel(const int* __restrict__ input, int* __restrict__ output) {
+    // __restrict__ 用于向编译器声明指针的别名约束, input 和 output 访问的内存区域彼此独立.
+    // const 表示通过 input 只读,
+    // __restrict__ 使编译器能够排除 output 写入影响 input 读取的可能性, 即 output 不会写入到 input 空间
+    // 编译器据此可以复用已加载的值, 调整访存指令调度, 或进行其他合法的访存优化.
+    // 如果调用时 input 和 output 的访问区域重叠并违反约束, 可能导致未定义行为.
     int i = threadIdx.x;
     output[i] = input[i] + 1;
 }
 int main() {
     int src[32], dst[32]{}, *a = nullptr, *b = nullptr;
     for (int i = 0; i < 32; ++i) src[i] = i;
+    // 分别分配两个设备数组, 实际满足 kernel 对 input 和 output 的别名约束.
     CUDA_CHECK(cudaMalloc(&a, sizeof(src)));
     CUDA_CHECK(cudaMalloc(&b, sizeof(dst)));
     CUDA_CHECK(cudaMemcpy(a, src, sizeof(src), cudaMemcpyHostToDevice));

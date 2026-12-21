@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__fdividef"
   ],
@@ -40,9 +40,9 @@
 
 __global__ void fdividef_kernel(float* out) {
     // __fdividef(x, y) 快速计算 FP32 除法 x / y, 返回 float.
-    // x: 被除数, 本例为 3.0f. y: 除数, 本例为 2.0f.
+    // x: 被除数 (3.0f). y: 除数 (2.0f).
     // 采用快速近似除法, 一般输入的结果存在精度限制.
-    // 本例 3.0 / 2.0 = 1.5f, 可精确表示.
+    // 3.0 / 2.0 = 1.5f, 可精确表示.
     out[threadIdx.x] = __fdividef(3.0f, 2.0f);
 }
 
