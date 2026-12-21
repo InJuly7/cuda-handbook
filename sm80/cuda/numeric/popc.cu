@@ -43,8 +43,11 @@
     } while (0)
 
 __global__ void popc_kernel(int* out) {
+    // 1u << threadIdx.x 将单个 1 左移, 减 1 后形成低 threadIdx.x 位为 1 的 mask.
     unsigned mask = (1u << threadIdx.x) - 1u;
-    // Population count 返回 mask 中置为 1 的 bit 数量.
+    // __popc(mask): 统计 32 位整数中值为 1 的 bit 数量.
+    // T0: mask=0x00000000, 返回 0. T1: mask=0x00000001, 返回 1.
+    // T4: mask=0x0000000f, 返回 4. T31: mask=0x7fffffff, 返回 31.
     out[threadIdx.x] = __popc(mask);
 }
 int main() {

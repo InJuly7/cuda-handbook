@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__float_as_uint",
     "__uint_as_float",

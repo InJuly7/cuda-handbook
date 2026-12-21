@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__hgt"
   ],
@@ -42,7 +42,7 @@
 __global__ void half_compare_kernel(float* out) {
     // __hgt(a, b) 比较两个 half 操作数, 判断 a > b, 返回 bool.
     // hgt = Half Greater Than (half 大于比较), a 为左操作数, b 为右操作数.
-    // 本例 2.0 > 1.5, 返回 true, 再由 float(true) 转换为 1.0f.
+    // 2.0 > 1.5, 返回 true, 再由 float(true) 转换为 1.0f.
     // 若 a <= b 或任一操作数为 NaN, 该有序比较返回 false.
     out[threadIdx.x] = float(__hgt(__float2half(2.0f), __float2half(1.5f)));
 }

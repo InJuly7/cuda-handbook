@@ -1085,7 +1085,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hmin"
     ],
@@ -1108,7 +1108,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hgt"
     ],
@@ -1131,13 +1131,13 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hadd2"
     ],
     "variants": [],
     "knowledge_points": [
-      "Packed half2 addition is componentwise."
+      "Packed half2 addition independently adds the x and y components, and both results are verified."
     ],
     "prerequisites": [
       "sm80.cuda.numeric.half_conversion"
@@ -1154,13 +1154,13 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hmul2"
     ],
     "variants": [],
     "knowledge_points": [
-      "Packed half2 multiplication is componentwise."
+      "Packed half2 multiplication independently multiplies the x and y components, and both results are verified."
     ],
     "prerequisites": [
       "sm80.cuda.numeric.half_conversion"
@@ -1177,13 +1177,13 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__hmax2"
     ],
     "variants": [],
     "knowledge_points": [
-      "Packed half2 maximum is componentwise."
+      "Packed half2 maximum independently selects the larger x and y components, and both results are verified."
     ],
     "prerequisites": [
       "sm80.cuda.numeric.half_conversion"
@@ -1200,7 +1200,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__fmaf_rn"
     ],
@@ -1223,7 +1223,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__expf"
     ],
@@ -1246,7 +1246,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__frcp_rn"
     ],
@@ -1269,7 +1269,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__fdividef"
     ],
@@ -1292,19 +1292,19 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__float_to_tf32"
     ],
     "variants": [],
     "knowledge_points": [
-      "TF32 conversion preserves an exactly representable input."
+      "WMMA TF32 conversion reduces FP32 precision while retaining float storage; two inputs round to adjacent TF32 values."
     ],
     "prerequisites": [
       "sm80.cuda.execution.thread_index"
     ],
     "references": [
-      "https://docs.nvidia.com/cuda/cuda-math-api/"
+      "https://docs.nvidia.com/cuda/archive/12.8.2/cuda-c-programming-guide/index.html#alternate-floating-point"
     ],
     "path": "sm80/cuda/numeric/float_to_tf32.cu"
   },
@@ -1315,7 +1315,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__float_as_uint",
       "__uint_as_float",
@@ -1341,7 +1341,7 @@
     "kind": "ptx",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mov",
       "%laneid"
@@ -1350,7 +1350,7 @@
       "mov.u32"
     ],
     "knowledge_points": [
-      "The laneid special register identifies each lane within a warp."
+      "The laneid special register identifies each lane within a warp; two warps in the same 64-thread block each report lane IDs 0 through 31."
     ],
     "prerequisites": [
       "sm80.cuda.execution.warp_size"
@@ -1367,7 +1367,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mov.b32"
     ],
@@ -1390,7 +1390,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "ld.global"
     ],
@@ -1398,7 +1398,7 @@
       "ld.global.u32"
     ],
     "knowledge_points": [
-      "ld.global reads aligned global memory by its 64-bit address."
+      "ld.global reads aligned global memory by its 64-bit address, with each lane loading a distinct input element using its thread index."
     ],
     "prerequisites": [
       "sm80.cuda.runtime.memcpy"
@@ -1415,7 +1415,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "st.global"
     ],
@@ -1423,7 +1423,7 @@
       "st.global.u32"
     ],
     "knowledge_points": [
-      "st.global writes to an address in global memory."
+      "st.global writes a 32-bit value to an aligned global-memory address, with each lane storing its input value at the corresponding output index."
     ],
     "prerequisites": [
       "sm80.ptx.memory.ld_global"
@@ -1440,7 +1440,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "ld.shared"
     ],
@@ -1448,7 +1448,7 @@
       "ld.shared.u32"
     ],
     "knowledge_points": [
-      "ld.shared accesses a shared-memory byte address."
+      "ld.shared reads a 32-bit value from a shared-memory byte address, with each lane loading its staged input element and writing it to the corresponding output index."
     ],
     "prerequisites": [
       "sm80.cuda.memory.cvta_generic_to_shared",
@@ -1466,7 +1466,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "st.shared"
     ],
@@ -1474,7 +1474,7 @@
       "st.shared.u32"
     ],
     "knowledge_points": [
-      "st.shared writes to a shared-memory byte address."
+      "st.shared writes a 32-bit input value to a shared-memory byte address selected by the thread index, then adjacent lanes exchange the stored values and write them to global memory."
     ],
     "prerequisites": [
       "sm80.ptx.memory.ld_shared"
@@ -1491,13 +1491,15 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "bar.sync"
     ],
-    "variants": [],
+    "variants": [
+      "barrier.sync"
+    ],
     "knowledge_points": [
-      "bar.sync waits for its specified participating threads and orders their shared writes."
+      "Two disjoint pairs of warps synchronize using separate named barriers with a count of 64, then all four warps synchronize using a count of 128. Shared-memory exchange is verified at both scopes."
     ],
     "prerequisites": [
       "sm80.cuda.synchronization.syncthreads"
@@ -1505,7 +1507,7 @@
     "references": [
       "https://docs.nvidia.com/cuda/archive/12.9.0/parallel-thread-execution/"
     ],
-    "warp_reason": "Two warps participate in one named barrier.",
+    "warp_reason": "Four warps form two independent two-warp groups in one CTA.",
     "path": "sm80/ptx/synchronization/bar_sync.cu"
   },
   {
@@ -1515,7 +1517,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async",
       "cp.async.commit_group",
@@ -1547,7 +1549,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async.wait_all"
     ],
@@ -1573,7 +1575,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "ldmatrix"
     ],
@@ -1601,7 +1603,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "ldmatrix.trans"
     ],
@@ -1628,7 +1630,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mma.sync.f32"
     ],
@@ -1654,7 +1656,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mma.sync.f16"
     ],
@@ -1680,7 +1682,7 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mbarrier.init",
       "mbarrier.arrive",
@@ -1711,7 +1713,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__launch_bounds__"
     ],
@@ -1734,7 +1736,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__align__"
     ],
@@ -1757,7 +1759,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__forceinline__"
     ],
@@ -1780,7 +1782,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "float4",
       "int4"
@@ -1805,7 +1807,7 @@
     "kind": "combination",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -1826,7 +1828,7 @@
     "kind": "combination",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [
       "atomicMaxFloat"
@@ -1850,7 +1852,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__host__",
       "__device__",
@@ -1875,7 +1877,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__restrict__"
     ],
@@ -1898,7 +1900,7 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "bar.arrive"
     ],
@@ -1922,7 +1924,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "dim3"
     ],
@@ -1950,7 +1952,7 @@
     "kind": "combination",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -1975,7 +1977,7 @@
     "kind": "combination",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -2001,7 +2003,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "automatic device variables"
     ],
@@ -2028,7 +2030,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__device__ variable",
       "cudaMemcpyToSymbol",
@@ -2059,7 +2061,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__constant__",
       "cudaGetSymbolSize"
@@ -2094,7 +2096,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaHostAlloc"
     ],
@@ -2124,7 +2126,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaHostGetDevicePointer"
     ],
@@ -2155,7 +2157,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaPointerGetAttributes",
       "cudaMemcpyDefault"
@@ -2184,7 +2186,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaMallocManaged"
     ],
@@ -2213,7 +2215,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__managed__"
     ],

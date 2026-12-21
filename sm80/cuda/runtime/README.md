@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / runtime
 
-已学习 11 / 20
+已学习 13 / 20
 
 - [x] [Device allocation and free](malloc.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.malloc -->
   - cudaMalloc allocates device storage; cudaFree releases it.
@@ -33,10 +33,10 @@
 - [x] [Active blocks per multiprocessor](occupancy.cu) - `sm_80` 12-20 17:52 <!-- lesson: sm80.cuda.runtime.occupancy -->
   - Occupancy API reports a positive bound for a valid block size.
   - 先修 [function_attributes](function_attributes.cu)
-- [ ] [Page-locked host allocation](pinned_host_alloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.pinned_host_alloc -->
+- [x] [Page-locked host allocation](pinned_host_alloc.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.runtime.pinned_host_alloc -->
   - cudaHostAlloc allocates page-locked host storage for asynchronous transfers; cudaFreeHost releases it.
   - 先修 [stream](stream.cu)
-- [ ] [Unified virtual addresses](unified_addressing.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.unified_addressing -->
+- [x] [Unified virtual addresses](unified_addressing.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.runtime.unified_addressing -->
   - cudaPointerGetAttributes classifies allocated device and host pointers; cudaMemcpyDefault infers the transfer direction.
   - 先修 [memcpy](memcpy.cu), [pinned_host_alloc](pinned_host_alloc.cu)
 - [ ] [Peer-access capability](peer_access_query.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.peer_access_query -->

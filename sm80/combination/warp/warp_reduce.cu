@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "warp",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -38,7 +38,13 @@
 
 __global__ void warp_reduce_kernel(int* out) {
     int value = threadIdx.x + 1;
-    // 每轮 XOR 使用不同的 lane bit 交换部分和, 最终所有 lane 得到整个 warp 的和.
+    // 初始 value 为每个 lane 的输入值 1~32,
+    // __shfl_xor_sync(0xffffffff, value, mask) 读取同伴的当前部分和.
+    // 第一个参数 0xffffffff 是参与线程掩码,
+    // 第三个参数 mask 是用于计算源 lane ID 的 XOR 掩码.
+    // mask = 16: lane 0 <=> 16, lane 1 <=> 17 等, 每个 lane 累加 2 个输入值. lane 0 此时为 1 + 17 = 18.
+    // mask = 8, 4, 2, 1: 依次合并此前互不重叠的部分和, 每轮覆盖的输入数量翻倍 (4, 8, 16, 32).
+    // 五轮完成后所有 32 个 lane 均得到完整 warp 总和 1 + 2 + ... + 32 = 528.
     for (int mask = 16; mask > 0; mask /= 2) value += __shfl_xor_sync(0xffffffff, value, mask);
     out[threadIdx.x] = value;
 }

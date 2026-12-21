@@ -6,13 +6,13 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__hmax2"
   ],
   "variants": [],
   "knowledge_points": [
-    "Packed half2 maximum is componentwise."
+    "Packed half2 maximum independently selects the larger x and y components, and both results are verified."
   ],
   "prerequisites": [
     "sm80.cuda.numeric.half_conversion"
@@ -39,17 +39,27 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half2_max_kernel(float* out) {
-    // __hmax2(a, b) 比较两个 half2 操作数的对应分量, 分别返回较大的 half 值.
-    // __float22half2_rn 将两个 float2 的分量分别舍入为 half2.
-    // 本例 a = (1.0, 3.0), b = (2.0, 1.0), 逐分量比较得到 (2.0, 3.0).
-    // __half22float2 将结果转换为 float2, .y 取第二个分量 3.0.
-    out[threadIdx.x] = __half22float2(__hmax2(__float22half2_rn(make_float2(1.0f, 3.0f)), __float22half2_rn(make_float2(2.0f, 1.0f)))).y;
+__global__ void half2_max_kernel(float2* out) {
+    // half2 由两个 FP16 分量 x 和 y 组成, 共 32 位.
+    // 直接初始化 a.x = 1.0, a.y = 3.0.
+    half2 a{__float2half(1.0f), __float2half(3.0f)};
+
+    // 空列表初始化 b 后, 分别给 x 和 y 赋值.
+    half2 b{};
+    b.x = __float2half(2.0f);
+    b.y = __float2half(1.0f);
+
+    // __hmax2(a, b) 分别比较两个对应分量, 返回各自的较大值.
+    // maximum.x = max(a.x, b.x) = max(1.0, 2.0) = 2.0.
+    // maximum.y = max(a.y, b.y) = max(3.0, 1.0) = 3.0.
+    half2 maximum = __hmax2(a, b);
+    out[threadIdx.x].x = __half2float(maximum.x);
+    out[threadIdx.x].y = __half2float(maximum.y);
 }
 
 int main() {
-    float* device = nullptr;
-    float host[32]{};
+    float2* device = nullptr;
+    float2 host[32]{};
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
@@ -57,6 +67,6 @@ int main() {
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    verify::all_equal(host, 3.0f);
+    verify::all_of(host, [](const float2& value) { return value.x == 2.0f && value.y == 3.0f; });
     CUDA_CHECK(cudaFree(device));
 }

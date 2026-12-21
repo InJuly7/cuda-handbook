@@ -42,8 +42,8 @@ __global__ void reduce_add_sync_kernel(const unsigned* in, unsigned* out) {
     // __reduce_add_sync(mask, value) 对 warp 内参与 lane 的整数值求和 (SM80 起支持).
     // mask: 参与归约的 lane 掩码, 0xffffffff 表示全部 32 个 lane.
     // mask 中每一位对应一个 lane, 被选中且未退出的 lane 必须以相同 mask 参与调用.
-    // value: 当前 lane 提供的 int 或 unsigned int 值, 本例从 in[threadIdx.x] 读取.
-    // 返回值是所有参与 lane 的整数和, 本例为 0 + 1 + ... + 31 = 496.
+    // value: 当前 lane 提供的 int 或 unsigned int 值, 从 in[threadIdx.x] 读取.
+    // 返回值是所有参与 lane 的整数和, 即 0 + 1 + ... + 31 = 496.
     // 可直接用于 warp 内的整数求和归约.
     out[threadIdx.x] = __reduce_add_sync(0xffffffff, in[threadIdx.x]);
 }

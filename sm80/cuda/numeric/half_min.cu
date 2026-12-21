@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__hmin"
   ],
@@ -41,9 +41,9 @@
 
 __global__ void half_min_kernel(float* out) {
     // __hmin(a, b) 比较两个 half 操作数, 返回较小的 half 值.
-    // a 和 b 为候选值, 本例为 1.5 和 2.0.
+    // a 和 b 为候选值, 分别取 1.5 和 2.0.
     // 当仅有一项为 NaN 时返回另一个值, 此处演示两个有限数的比较.
-    // 本例 min(1.5, 2.0) = 1.5, 通过 __half2float 输出 FP32 结果.
+    // min(1.5, 2.0) = 1.5, 通过 __half2float 输出 FP32 结果.
     out[threadIdx.x] = __half2float(__hmin(__float2half(1.5f), __float2half(2.0f)));
 }
 

@@ -1,10 +1,10 @@
 # 学习进度
 
-已学习 45 / 346
+已学习 90 / 346
 
-<details><summary>Ampere / SM80 (45 / 285)</summary>
+<details><summary>Ampere / SM80 (90 / 285)</summary>
 
-<details><summary>cuda/runtime (11 / 20)</summary>
+<details><summary>cuda/runtime (13 / 20)</summary>
 
 - [x] 001. [Device allocation and free](sm80/cuda/runtime/malloc.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.malloc -->
 - [x] 002. [Host and device copies](sm80/cuda/runtime/memcpy.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.memcpy -->
@@ -17,8 +17,8 @@
 - [x] 012. [CUDA event timing](sm80/cuda/runtime/event.cu) - `sm_80` 12-20 17:34 <!-- lesson: sm80.cuda.runtime.event -->
 - [x] 013. [Kernel function attributes](sm80/cuda/runtime/function_attributes.cu) - `sm_80` 12-20 17:52 <!-- lesson: sm80.cuda.runtime.function_attributes -->
 - [x] 014. [Active blocks per multiprocessor](sm80/cuda/runtime/occupancy.cu) - `sm_80` 12-20 17:52 <!-- lesson: sm80.cuda.runtime.occupancy -->
-- [ ] 086. [Page-locked host allocation](sm80/cuda/runtime/pinned_host_alloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.pinned_host_alloc -->
-- [ ] 088. [Unified virtual addresses](sm80/cuda/runtime/unified_addressing.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.unified_addressing -->
+- [x] 086. [Page-locked host allocation](sm80/cuda/runtime/pinned_host_alloc.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.runtime.pinned_host_alloc -->
+- [x] 088. [Unified virtual addresses](sm80/cuda/runtime/unified_addressing.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.runtime.unified_addressing -->
 - [ ] 091. [Peer-access capability](sm80/cuda/runtime/peer_access_query.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.peer_access_query -->
 - [ ] 092. [Non-blocking stream](sm80/cuda/runtime/stream_flags.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_flags -->
 - [ ] 093. [Cross-stream event dependency](sm80/cuda/runtime/stream_wait_event.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
@@ -29,15 +29,15 @@
 
 </details>
 
-<details><summary>cuda/execution (3 / 16)</summary>
+<details><summary>cuda/execution (7 / 16)</summary>
 
 - [x] 007. [Thread and block indices](sm80/cuda/execution/thread_index.cu) - `sm_80` 12-20 17:31 <!-- lesson: sm80.cuda.execution.thread_index -->
 - [x] 008. [Grid and block dimensions](sm80/cuda/execution/grid_dim.cu) - `sm_80` 12-20 17:31 <!-- lesson: sm80.cuda.execution.grid_dim -->
 - [x] 009. [Warp size](sm80/cuda/execution/warp_size.cu) - `sm_80` 12-20 17:31 <!-- lesson: sm80.cuda.execution.warp_size -->
-- [ ] 071. [Kernel launch bounds](sm80/cuda/execution/launch_bounds.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.launch_bounds -->
-- [ ] 073. [Device inline function](sm80/cuda/execution/forceinline.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.forceinline -->
-- [ ] 077. [Host/device/kernel function qualifiers](sm80/cuda/execution/function_qualifiers.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.function_qualifiers -->
-- [ ] 080. [Multidimensional launches](sm80/cuda/execution/dim3.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.dim3 -->
+- [x] 071. [Kernel launch bounds](sm80/cuda/execution/launch_bounds.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.launch_bounds -->
+- [x] 073. [Device inline function](sm80/cuda/execution/forceinline.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.forceinline -->
+- [x] 077. [Host/device/kernel function qualifiers](sm80/cuda/execution/function_qualifiers.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.function_qualifiers -->
+- [x] 080. [Multidimensional launches](sm80/cuda/execution/dim3.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.dim3 -->
 - [ ] 098. [Device-side kernel launch](sm80/cuda/execution/device_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_launch -->
 - [ ] 099. [CDP2 tail launch](sm80/cuda/execution/device_tail_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_tail_launch -->
 - [ ] 164. [Independent device child streams](sm80/cuda/execution/device_fire_forget.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_fire_forget -->
@@ -50,7 +50,7 @@
 
 </details>
 
-<details><summary>cuda/memory (8 / 25)</summary>
+<details><summary>cuda/memory (17 / 25)</summary>
 
 - [x] 015. [Shared memory](sm80/cuda/memory/shared_memory.cu) - `sm_80` 12-20 18:08 <!-- lesson: sm80.cuda.memory.shared_memory -->
 - [x] 016. [Dynamic shared memory](sm80/cuda/memory/dynamic_shared.cu) - `sm_80` 12-20 18:31 <!-- lesson: sm80.cuda.memory.dynamic_shared -->
@@ -60,15 +60,15 @@
 - [x] 031. [atomicMin](sm80/cuda/memory/atomic_min.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_min -->
 - [x] 032. [atomicCAS](sm80/cuda/memory/atomic_cas.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_cas -->
 - [x] 033. [atomicExch](sm80/cuda/memory/atomic_exch.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_exch -->
-- [ ] 072. [CUDA data alignment](sm80/cuda/memory/alignment.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.alignment -->
-- [ ] 074. [Vectorized memory access](sm80/cuda/memory/vector_load.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vector_load -->
-- [ ] 078. [Restrict-qualified pointers](sm80/cuda/memory/restrict_pointer.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.restrict_pointer -->
-- [ ] 083. [Automatic thread-private variables](sm80/cuda/memory/thread_private.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.thread_private -->
-- [ ] 084. [Device global symbol](sm80/cuda/memory/device_symbol.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.device_symbol -->
-- [ ] 085. [Constant memory](sm80/cuda/memory/constant_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.constant_memory -->
-- [ ] 087. [Mapped host memory](sm80/cuda/memory/mapped_host_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.mapped_host_memory -->
-- [ ] 089. [Managed memory](sm80/cuda/memory/managed_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.managed_memory -->
-- [ ] 090. [Managed global symbol](sm80/cuda/memory/managed_symbol.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.managed_symbol -->
+- [x] 072. [CUDA data alignment](sm80/cuda/memory/alignment.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.alignment -->
+- [x] 074. [Vectorized memory access](sm80/cuda/memory/vector_load.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.vector_load -->
+- [x] 078. [Restrict-qualified pointers](sm80/cuda/memory/restrict_pointer.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.restrict_pointer -->
+- [x] 083. [Automatic thread-private variables](sm80/cuda/memory/thread_private.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.thread_private -->
+- [x] 084. [Device global symbol](sm80/cuda/memory/device_symbol.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.device_symbol -->
+- [x] 085. [Constant memory](sm80/cuda/memory/constant_memory.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.constant_memory -->
+- [x] 087. [Mapped host memory](sm80/cuda/memory/mapped_host_memory.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.mapped_host_memory -->
+- [x] 089. [Managed memory](sm80/cuda/memory/managed_memory.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.managed_memory -->
+- [x] 090. [Managed global symbol](sm80/cuda/memory/managed_symbol.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.managed_symbol -->
 - [ ] 166. [Reserve GPU virtual address space](sm80/cuda/memory/vmm_reserve.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_reserve -->
 - [ ] 167. [Create physical allocation handle](sm80/cuda/memory/vmm_physical.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_physical -->
 - [ ] 168. [Map physical memory into a virtual range](sm80/cuda/memory/vmm_mapping.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_mapping -->
@@ -105,7 +105,7 @@
 
 </details>
 
-<details><summary>cuda/numeric (11 / 38)</summary>
+<details><summary>cuda/numeric (22 / 38)</summary>
 
 - [x] 035. [half conversion](sm80/cuda/numeric/half_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_conversion -->
 - [x] 036. [half2 conversion](sm80/cuda/numeric/half2_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half2_conversion -->
@@ -118,17 +118,17 @@
 - [x] 043. [half neg](sm80/cuda/numeric/half_neg.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_neg -->
 - [x] 044. [half fma](sm80/cuda/numeric/half_fma.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_fma -->
 - [x] 045. [half max](sm80/cuda/numeric/half_max.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_max -->
-- [ ] 046. [half min](sm80/cuda/numeric/half_min.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_min -->
-- [ ] 047. [half compare](sm80/cuda/numeric/half_compare.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_compare -->
-- [ ] 048. [half2 add](sm80/cuda/numeric/half2_add.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_add -->
-- [ ] 049. [half2 mul](sm80/cuda/numeric/half2_mul.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_mul -->
-- [ ] 050. [half2 max](sm80/cuda/numeric/half2_max.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_max -->
-- [ ] 051. [fmaf rn](sm80/cuda/numeric/fmaf_rn.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.fmaf_rn -->
-- [ ] 052. [expf](sm80/cuda/numeric/expf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.expf -->
-- [ ] 053. [frcp rn](sm80/cuda/numeric/frcp_rn.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.frcp_rn -->
-- [ ] 054. [fdividef](sm80/cuda/numeric/fdividef.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.fdividef -->
-- [ ] 055. [float to tf32](sm80/cuda/numeric/float_to_tf32.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.float_to_tf32 -->
-- [ ] 056. [Float integer bit interpretation](sm80/cuda/numeric/bitcast.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bitcast -->
+- [x] 046. [half min](sm80/cuda/numeric/half_min.cu) - `sm_80` 12-21 09:35 <!-- lesson: sm80.cuda.numeric.half_min -->
+- [x] 047. [half compare](sm80/cuda/numeric/half_compare.cu) - `sm_80` 12-21 09:35 <!-- lesson: sm80.cuda.numeric.half_compare -->
+- [x] 048. [half2 add](sm80/cuda/numeric/half2_add.cu) - `sm_80` 12-21 09:54 <!-- lesson: sm80.cuda.numeric.half2_add -->
+- [x] 049. [half2 mul](sm80/cuda/numeric/half2_mul.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.half2_mul -->
+- [x] 050. [half2 max](sm80/cuda/numeric/half2_max.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.half2_max -->
+- [x] 051. [fmaf rn](sm80/cuda/numeric/fmaf_rn.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.fmaf_rn -->
+- [x] 052. [expf](sm80/cuda/numeric/expf.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.expf -->
+- [x] 053. [frcp rn](sm80/cuda/numeric/frcp_rn.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.frcp_rn -->
+- [x] 054. [fdividef](sm80/cuda/numeric/fdividef.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.fdividef -->
+- [x] 055. [float to tf32](sm80/cuda/numeric/float_to_tf32.cu) - `sm_80` 12-21 10:47 <!-- lesson: sm80.cuda.numeric.float_to_tf32 -->
+- [x] 056. [Float integer bit interpretation](sm80/cuda/numeric/bitcast.cu) - `sm_80` 12-21 10:47 <!-- lesson: sm80.cuda.numeric.bitcast -->
 - [ ] 101. [__sinf](sm80/cuda/numeric/sinf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sinf -->
 - [ ] 102. [__cosf](sm80/cuda/numeric/cosf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.cosf -->
 - [ ] 103. [rsqrtf](sm80/cuda/numeric/rsqrtf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.rsqrtf -->
@@ -148,15 +148,15 @@
 
 </details>
 
-<details><summary>ptx/execution (0 / 1)</summary>
+<details><summary>ptx/execution (1 / 1)</summary>
 
-- [ ] 057. [PTX lane index](sm80/ptx/execution/laneid.cu) - `sm_80`  <!-- lesson: sm80.ptx.execution.laneid -->
+- [x] 057. [PTX lane index](sm80/ptx/execution/laneid.cu) - `sm_80` 12-21 10:56 <!-- lesson: sm80.ptx.execution.laneid -->
 
 </details>
 
-<details><summary>ptx/numeric (0 / 8)</summary>
+<details><summary>ptx/numeric (1 / 8)</summary>
 
-- [ ] 058. [Bitwise register move](sm80/ptx/numeric/mov_b32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.mov_b32 -->
+- [x] 058. [Bitwise register move](sm80/ptx/numeric/mov_b32.cu) - `sm_80` 12-21 10:56 <!-- lesson: sm80.ptx.numeric.mov_b32 -->
 - [ ] 188. [ex2.approx.ftz.f32](sm80/ptx/numeric/ex2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.ex2_approx -->
 - [ ] 189. [lg2.approx.ftz.f32](sm80/ptx/numeric/lg2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.lg2_approx -->
 - [ ] 190. [rcp.approx.ftz.f32](sm80/ptx/numeric/rcp_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.rcp_approx -->
@@ -167,50 +167,50 @@
 
 </details>
 
-<details><summary>ptx/memory (0 / 7)</summary>
+<details><summary>ptx/memory (4 / 7)</summary>
 
-- [ ] 059. [Global load](sm80/ptx/memory/ld_global.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global -->
-- [ ] 060. [Global store](sm80/ptx/memory/st_global.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.st_global -->
-- [ ] 061. [Shared load](sm80/ptx/memory/ld_shared.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_shared -->
-- [ ] 062. [Shared store](sm80/ptx/memory/st_shared.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.st_shared -->
+- [x] 059. [Global load](sm80/ptx/memory/ld_global.cu) - `sm_80` 12-21 11:08 <!-- lesson: sm80.ptx.memory.ld_global -->
+- [x] 060. [Global store](sm80/ptx/memory/st_global.cu) - `sm_80` 12-21 11:30 <!-- lesson: sm80.ptx.memory.st_global -->
+- [x] 061. [Shared load](sm80/ptx/memory/ld_shared.cu) - `sm_80` 12-21 11:30 <!-- lesson: sm80.ptx.memory.ld_shared -->
+- [x] 062. [Shared store](sm80/ptx/memory/st_shared.cu) - `sm_80` 12-21 11:30 <!-- lesson: sm80.ptx.memory.st_shared -->
 - [ ] 201. [Volatile vector global load](sm80/ptx/memory/ld_global_volatile.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global_volatile -->
 - [ ] 202. [Cache-global vector load](sm80/ptx/memory/ld_global_cg_vector.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global_cg_vector -->
 - [ ] 265. [Release reduction counter](sm80/ptx/memory/red_release_counter.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.red_release_counter -->
 
 </details>
 
-<details><summary>ptx/synchronization (0 / 5)</summary>
+<details><summary>ptx/synchronization (3 / 5)</summary>
 
-- [ ] 063. [Named CTA barrier](sm80/ptx/synchronization/bar_sync.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.bar_sync -->
-- [ ] 070. [mbarrier arrival and state](sm80/ptx/synchronization/mbarrier_arrive.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.mbarrier_arrive -->
-- [ ] 079. [Split CTA named barrier](sm80/ptx/synchronization/bar_arrive.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.bar_arrive -->
+- [x] 063. [Named CTA barrier](sm80/ptx/synchronization/bar_sync.cu) - `sm_80` 12-21 14:31 <!-- lesson: sm80.ptx.synchronization.bar_sync -->
+- [x] 070. [mbarrier arrival and state](sm80/ptx/synchronization/mbarrier_arrive.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.synchronization.mbarrier_arrive -->
+- [x] 079. [Split CTA named barrier](sm80/ptx/synchronization/bar_arrive.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.synchronization.bar_arrive -->
 - [ ] 204. [System-scope CAS memory ordering](sm80/ptx/synchronization/atom_cas_memory_order.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.atom_cas_memory_order -->
 - [ ] 263. [Runtime named warpgroup barrier](sm80/ptx/synchronization/named_warpgroup_barrier.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.named_warpgroup_barrier -->
 
 </details>
 
-<details><summary>ptx/async (0 / 5)</summary>
+<details><summary>ptx/async (2 / 5)</summary>
 
-- [ ] 064. [cp.async](sm80/ptx/async/cp_async.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async -->
-- [ ] 065. [cp.async.cg](sm80/ptx/async/cp_async_cg.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_cg -->
+- [x] 064. [cp.async](sm80/ptx/async/cp_async.cu) - `sm_80` 12-21 14:42 <!-- lesson: sm80.ptx.async.cp_async -->
+- [x] 065. [cp.async.cg](sm80/ptx/async/cp_async_cg.cu) - `sm_80` 12-21 14:54 <!-- lesson: sm80.ptx.async.cp_async_cg -->
 - [ ] 203. [cp.async source-size zero fill](sm80/ptx/async/cp_async_zero_fill.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_zero_fill -->
 - [ ] 261. [cp.async with explicit L2 policy](sm80/ptx/async/cp_async_cache_policy.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_cache_policy -->
 - [ ] 262. [4-byte cp.async zero fill](sm80/ptx/async/cp_async_ca_zero_fill.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_ca_zero_fill -->
 
 </details>
 
-<details><summary>ptx/matrix (0 / 4)</summary>
+<details><summary>ptx/matrix (4 / 4)</summary>
 
-- [ ] 066. [ldmatrix](sm80/ptx/matrix/ldmatrix.cu) - `sm_80`  <!-- lesson: sm80.ptx.matrix.ldmatrix -->
-- [ ] 067. [ldmatrix transpose](sm80/ptx/matrix/ldmatrix_trans.cu) - `sm_80`  <!-- lesson: sm80.ptx.matrix.ldmatrix_trans -->
-- [ ] 068. [mma.sync f32 accumulator](sm80/ptx/matrix/mma_sync_f32.cu) - `sm_80`  <!-- lesson: sm80.ptx.matrix.mma_sync_f32 -->
-- [ ] 069. [mma.sync f16 accumulator](sm80/ptx/matrix/mma_sync_f16.cu) - `sm_80`  <!-- lesson: sm80.ptx.matrix.mma_sync_f16 -->
+- [x] 066. [ldmatrix](sm80/ptx/matrix/ldmatrix.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.matrix.ldmatrix -->
+- [x] 067. [ldmatrix transpose](sm80/ptx/matrix/ldmatrix_trans.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.matrix.ldmatrix_trans -->
+- [x] 068. [mma.sync f32 accumulator](sm80/ptx/matrix/mma_sync_f32.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.matrix.mma_sync_f32 -->
+- [x] 069. [mma.sync f16 accumulator](sm80/ptx/matrix/mma_sync_f16.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.ptx.matrix.mma_sync_f16 -->
 
 </details>
 
-<details><summary>combination/warp (0 / 5)</summary>
+<details><summary>combination/warp (1 / 5)</summary>
 
-- [ ] 075. [Warp shuffle reduction](sm80/combination/warp/warp_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.warp_reduce -->
+- [x] 075. [Warp shuffle reduction](sm80/combination/warp/warp_reduce.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.warp.warp_reduce -->
 - [ ] 117. [Divergent and converged warp branches](sm80/combination/warp/warp_divergence.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.warp_divergence -->
 - [ ] 165. [Warp predicate compaction](sm80/combination/warp/warp_compaction.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.warp_compaction -->
 - [ ] 199. [Contiguous and strided subwarp reduction](sm80/combination/warp/subwarp_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.subwarp_reduce -->
@@ -218,9 +218,9 @@
 
 </details>
 
-<details><summary>combination/memory (0 / 13)</summary>
+<details><summary>combination/memory (1 / 13)</summary>
 
-- [ ] 076. [Float maximum via CAS](sm80/combination/memory/atomic_max_float.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.atomic_max_float -->
+- [x] 076. [Float maximum via CAS](sm80/combination/memory/atomic_max_float.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.memory.atomic_max_float -->
 - [ ] 115. [Coalesced tiled transpose](sm80/combination/memory/transpose_tiled.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.transpose_tiled -->
 - [ ] 157. [Chunked constant-memory staging](sm80/combination/memory/constant_chunking.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.constant_chunking -->
 - [ ] 159. [Array of structures and structure of arrays](sm80/combination/memory/aos_soa.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.aos_soa -->
@@ -236,10 +236,10 @@
 
 </details>
 
-<details><summary>combination/execution (0 / 7)</summary>
+<details><summary>combination/execution (2 / 7)</summary>
 
-- [ ] 081. [Bounds checked launch](sm80/combination/execution/predicated_tail.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.predicated_tail -->
-- [ ] 082. [Vector addition over a partial final block](sm80/combination/execution/vector_add.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.vector_add -->
+- [x] 081. [Bounds checked launch](sm80/combination/execution/predicated_tail.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.execution.predicated_tail -->
+- [x] 082. [Vector addition over a partial final block](sm80/combination/execution/vector_add.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.execution.vector_add -->
 - [ ] 109. [Grid-stride loop](sm80/combination/execution/grid_stride.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.grid_stride -->
 - [ ] 116. [Linearization of multidimensional lanes](sm80/combination/execution/warp_linearization.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.warp_linearization -->
 - [ ] 163. [Recursive device work decomposition](sm80/combination/execution/recursive_device_launch.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.recursive_device_launch -->

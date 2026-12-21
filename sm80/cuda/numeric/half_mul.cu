@@ -41,9 +41,9 @@
 
 __global__ void half_mul_kernel(float* out) {
     // __hmul(a, b) 接收两个 half 操作数, 计算 a * b, 返回按最近偶数舍入的 half 结果.
-    // a 和 b 为待乘的 half 值, 本例输入为 1.5 和 2.0.
+    // a 和 b 为待乘的 half 值, 分别取 1.5 和 2.0.
     // __float2half 转换操作数, __half2float 将 half 乘积扩展到 FP32.
-    // 本例结果为 3.0, 更一般的输入可能产生 FP16 舍入或范围溢出.
+    // 结果为 3.0, 更一般的输入可能产生 FP16 舍入或范围溢出.
     out[threadIdx.x] = __half2float(__hmul(__float2half(1.5f), __float2half(2.0f)));
 }
 

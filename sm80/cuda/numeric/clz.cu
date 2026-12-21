@@ -42,8 +42,12 @@
         }                                                                                                   \
     } while (0)
 
-// __clz 从 32 位 word 的最高位开始统计连续的 0.
-__global__ void clz_kernel(int* out) { out[threadIdx.x] = __clz(1u << threadIdx.x); }
+__global__ void clz_kernel(int* out) {
+    // __clz(x): 从 32 位整数最高位起统计连续的 0, 遇到第一个 1 即停止, x=0 时返回 32.
+    // 1u << threadIdx.x 将唯一的 1 移到 bit threadIdx.x, 前面的 0 有 31-threadIdx.x 个.
+    // T0: 0x00000001 -> 31. T1: 0x00000002 -> 30. T31: 0x80000000 -> 0.
+    out[threadIdx.x] = __clz(1u << threadIdx.x);
+}
 int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));

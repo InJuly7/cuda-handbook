@@ -44,9 +44,13 @@
     } while (0)
 
 namespace cg = cooperative_groups;
-// tiled_partition<8> 划分为四个独立的 8 线程 group, 每组拥有自己的 rank.
 __global__ void tiled_partition_kernel(int* out) {
+    // cg::tiled_partition<8>(parent): 把 32 线程的 block 划分为四个 8 线程的 tile.
+    // Tile 0 = T0~T7, Tile 1 = T8~T15, Tile 2 = T16~T23, Tile 3 = T24~T31.
+    // 每个 tile 中的 thread_rank() 都从 0 开始, 范围为 0~7.
     auto tile = cg::tiled_partition<8>(cg::this_thread_block());
+    // tile.shfl(value, src_rank): 从当前 tile 中 rank=src_rank 的线程读取 value.
+    // src_rank=0, 所以 T0~T7 读到 0, T8~T15 读到 8, T16~T23 读到 16, T24~T31 读到 24.
     out[threadIdx.x] = tile.shfl(int(threadIdx.x), 0);
 }
 int main() {

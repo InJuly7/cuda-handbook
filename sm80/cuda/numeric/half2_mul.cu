@@ -6,13 +6,13 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__hmul2"
   ],
   "variants": [],
   "knowledge_points": [
-    "Packed half2 multiplication is componentwise."
+    "Packed half2 multiplication independently multiplies the x and y components, and both results are verified."
   ],
   "prerequisites": [
     "sm80.cuda.numeric.half_conversion"
@@ -39,17 +39,27 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half2_mul_kernel(float* out) {
-    // __hmul2(a, b) 接收两个 half2 操作数, 分别对 x 和 y 分量做 half 乘法.
-    // __float2half2_rn(v): 将一个 FP32 标量按最近偶数舍入为 half, 复制到两个分量.
-    // 本例 a = (1.5, 1.5), b = (2.0, 2.0), 逐分量相乘结果为 (3.0, 3.0).
-    // __half22float2 将结果转换为 float2, .y 取其第二个分量 3.0.
-    out[threadIdx.x] = __half22float2(__hmul2(__float2half2_rn(1.5f), __float2half2_rn(2.0f))).y;
+__global__ void half2_mul_kernel(float2* out) {
+    // half2 由两个 FP16 分量 x 和 y 组成, 共 32 位.
+    // 直接初始化 a.x = 1.5, a.y = 2.5.
+    half2 a{__float2half(1.5f), __float2half(2.5f)};
+
+    // 空列表初始化 b 后, 分别给 x 和 y 赋值.
+    half2 b{};
+    b.x = __float2half(2.0f);
+    b.y = __float2half(3.0f);
+
+    // __hmul2(a, b) 分别对两个对应分量执行 FP16 乘法.
+    // product.x = a.x * b.x = 1.5 * 2.0 = 3.0.
+    // product.y = a.y * b.y = 2.5 * 3.0 = 7.5.
+    half2 product = __hmul2(a, b);
+    out[threadIdx.x].x = __half2float(product.x);
+    out[threadIdx.x].y = __half2float(product.y);
 }
 
 int main() {
-    float* device = nullptr;
-    float host[32]{};
+    float2* device = nullptr;
+    float2 host[32]{};
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
@@ -57,6 +67,6 @@ int main() {
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    verify::all_equal(host, 3.0f);
+    verify::all_of(host, [](const float2& value) { return value.x == 3.0f && value.y == 7.5f; });
     CUDA_CHECK(cudaFree(device));
 }

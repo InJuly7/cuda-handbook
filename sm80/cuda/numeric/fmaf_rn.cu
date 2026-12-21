@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__fmaf_rn"
   ],
@@ -42,7 +42,7 @@ __global__ void fmaf_rn_kernel(float* out) {
     // FMA = Fused Multiply-Add (融合乘加), _rn 表示最近偶数舍入.
     // __fmaf_rn(a, b, c) 接收三个 FP32 参数, 计算 a * b + c 后只舍入一次.
     // a 和 b 为乘数, c 为加数, 中间乘积保留所需精度直到完成加法.
-    // 本例 1.5 * 2.0 + 1.0 = 4.0, 返回 float.
+    // 1.5 * 2.0 + 1.0 = 4.0, 返回 float.
     // 常用于 dot product, 矩阵乘法等乘加计算.
     out[threadIdx.x] = __fmaf_rn(1.5f, 2.0f, 1.0f);
 }

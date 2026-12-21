@@ -46,8 +46,13 @@
     } while (0)
 
 __global__ void rounding_modes_kernel(int* out) {
+    // FP32 在 [1,2) 的相邻数值间隔为 2^-23, a=1.0f, b=0x1p-24f=2^-24.
     float a = 1.0f, b = 0x1p-24f;
-    // _rn 取最近值且中点取偶, _ru 向正无穷, _rd 向负无穷, _rz 向零舍入.
+    // 精确和 1+2^-24 位于两个可表示值 1.0f (0x3f800000) 和 1+2^-23 (0x3f800001) 的正中间.
+    // __fadd_rn(a,b): 最近偶数舍入, 中点取最低尾数位为 0 的 1.0f.
+    // __fadd_ru(a,b): 向正无穷舍入, 得到 1+2^-23, 十六进制浮点字面量为 0x1.000002p0f.
+    // __fadd_rd(a,b): 向负无穷舍入, 得到 1.0f. __fadd_rz(a,b): 向零舍入, 也得到 1.0f.
+    // 四个比较条件均成立, 每个 lane 将 true 转为 int 1 写入 out.
     out[threadIdx.x] = __fadd_rn(a, b) == 1.0f && __fadd_ru(a, b) == 0x1.000002p0f && __fadd_rd(a, b) == 1.0f && __fadd_rz(a, b) == 1.0f;
 }
 int main() {

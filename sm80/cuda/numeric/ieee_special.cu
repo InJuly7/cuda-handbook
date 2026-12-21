@@ -45,11 +45,17 @@
     } while (0)
 
 __global__ void ieee_special_kernel(int* out) {
-    // FP32 最小的正 subnormal 数位模式为 0x00000001.
+    // FP32 的 32 位由 1 位符号, 8 位指数和 23 位尾数构成.
+    // __uint_as_float(x) 保留 x 的 32 位二进制内容, 按 FP32 解释.
+    // 0x00000001 的指数位为 0, 尾数仅最低位为 1, 数值是最小正 subnormal 2^-149.
     float tiny = __uint_as_float(1u);
     // 指数位全为 1 时, 尾数为 0 表示无穷大, 非零尾数表示 NaN.
+    // 0x7f800000 的符号位为 0, 指数为 255, 尾数为 0, 表示 +inf.
+    // 0x7fc00000 的符号位为 0, 指数为 255, 尾数最高位为 1, 表示 quiet NaN.
     float inf = __uint_as_float(0x7f800000u);
     float nan = __uint_as_float(0x7fc00000u);
+    // -0.0f 的符号位为 1, 指数和尾数均为 0, 即 0x80000000.
+    // isinf(inf) 和 isnan(nan) 均为 true, 所有位表示和数值检查成立时输出 int 1.
     out[threadIdx.x] = tiny > 0 && __float_as_uint(tiny) == 1u && isinf(inf) && isnan(nan) && __float_as_uint(-0.0f) == 0x80000000u;
 }
 int main() {

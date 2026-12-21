@@ -45,12 +45,22 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void device_tail_launch_produce_kernel(int* p) { p[threadIdx.x] = threadIdx.x + 1; }
-__global__ void device_tail_launch_consume_kernel(int* p) { p[32 + threadIdx.x] = p[threadIdx.x] * 3; }
+__global__ void device_tail_launch_produce_kernel(int* p) {
+    // producer 写入 p[0~31] = {1, 2, ..., 32}.
+    p[threadIdx.x] = threadIdx.x + 1;
+}
+__global__ void device_tail_launch_consume_kernel(int* p) {
+    // consumer 读取 producer 结果, 写入 p[32~63] = {3, 6, ..., 96}.
+    // T0 读 p[0]=1, 写 p[32]=3. T31 读 p[31]=32, 写 p[63]=96.
+    p[32 + threadIdx.x] = p[threadIdx.x] * 3;
+}
 __global__ void device_tail_launch_parent_kernel(int* p) {
     if (threadIdx.x == 0) {
+        // 仅 parent 的 T0 提交 producer 子 grid, 该 launch 是异步的.
         device_tail_launch_produce_kernel<<<1, 32>>>(p);
-        // tail 子 kernel 在 parent 及此前的子任务完成后执行.
+        // <<<gridDim, blockDim, sharedMem, stream>>> 的第四个参数选中 CDP2 的尾部启动 stream.
+        // cudaStreamTailLaunch 使 consumer 等待 parent 自身工作及其普通 stream 中的子任务全部完成.
+        // producer -> consumer 的读写依赖由 tail launch 保证, parent 无需在 device 端阻塞等待.
         device_tail_launch_consume_kernel<<<1, 32, 0, cudaStreamTailLaunch>>>(p);
     }
 }
@@ -59,6 +69,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     device_tail_launch_parent_kernel<<<1, 32>>>(p);
     CUDA_CHECK(cudaGetLastError());
+    // host 等待 parent 及 producer/consumer 全部完成, 才复制 64 个 int 回 CPU.
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(32, [&](int i) { return host[i] == i + 1 && host[32 + i] == 3 * (i + 1); });

@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / numeric
 
-已学习 11 / 38
+已学习 22 / 38
 
 - [x] [half conversion](half_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_conversion -->
   - FP32 midpoint values round to the binary16 neighbor with an even least significant significand bit and are converted back to FP32.
@@ -35,37 +35,37 @@
 - [x] [half max](half_max.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_max -->
   - Half maximum selects the larger finite operand.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half min](half_min.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_min -->
+- [x] [half min](half_min.cu) - `sm_80` 12-21 09:35 <!-- lesson: sm80.cuda.numeric.half_min -->
   - Half minimum selects the smaller finite operand.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half compare](half_compare.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half_compare -->
+- [x] [half compare](half_compare.cu) - `sm_80` 12-21 09:35 <!-- lesson: sm80.cuda.numeric.half_compare -->
   - Half comparison yields a boolean.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half2 add](half2_add.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_add -->
-  - Packed half2 addition is componentwise.
+- [x] [half2 add](half2_add.cu) - `sm_80` 12-21 09:54 <!-- lesson: sm80.cuda.numeric.half2_add -->
+  - Packed half2 addition independently adds the x and y components, and both results are verified.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half2 mul](half2_mul.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_mul -->
-  - Packed half2 multiplication is componentwise.
+- [x] [half2 mul](half2_mul.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.half2_mul -->
+  - Packed half2 multiplication independently multiplies the x and y components, and both results are verified.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [half2 max](half2_max.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.half2_max -->
-  - Packed half2 maximum is componentwise.
+- [x] [half2 max](half2_max.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.half2_max -->
+  - Packed half2 maximum independently selects the larger x and y components, and both results are verified.
   - 先修 [half_conversion](half_conversion.cu)
-- [ ] [fmaf rn](fmaf_rn.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.fmaf_rn -->
+- [x] [fmaf rn](fmaf_rn.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.fmaf_rn -->
   - Explicit round-to-nearest float FMA.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [expf](expf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.expf -->
+- [x] [expf](expf.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.expf -->
   - Fast exponential maps zero to one.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [frcp rn](frcp_rn.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.frcp_rn -->
+- [x] [frcp rn](frcp_rn.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.frcp_rn -->
   - Round-to-nearest reciprocal.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [fdividef](fdividef.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.fdividef -->
+- [x] [fdividef](fdividef.cu) - `sm_80` 12-21 10:11 <!-- lesson: sm80.cuda.numeric.fdividef -->
   - Fast division returns exact representable results for these inputs.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [float to tf32](float_to_tf32.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.float_to_tf32 -->
-  - TF32 conversion preserves an exactly representable input.
+- [x] [float to tf32](float_to_tf32.cu) - `sm_80` 12-21 10:47 <!-- lesson: sm80.cuda.numeric.float_to_tf32 -->
+  - WMMA TF32 conversion reduces FP32 precision while retaining float storage; two inputs round to adjacent TF32 values.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [Float integer bit interpretation](bitcast.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bitcast -->
+- [x] [Float integer bit interpretation](bitcast.cu) - `sm_80` 12-21 10:47 <!-- lesson: sm80.cuda.numeric.bitcast -->
   - Float-to-integer bit casts preserve the underlying IEEE 754 bits.
   - 先修 [thread_index](../execution/thread_index.cu)
 - [ ] [__sinf](sinf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sinf -->

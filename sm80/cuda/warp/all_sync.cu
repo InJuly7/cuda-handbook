@@ -43,7 +43,7 @@ __global__ void all_sync_kernel(int* out) {
     // mask: 参与投票的 lane 掩码, 0xffffffff 表示全部 32 个 lane.
     // mask 中每一位对应一个 lane, 被选中且未退出的 lane 必须以相同 mask 参与调用.
     // predicate: 当前 lane 提供的判断条件, 每个 lane 都独立计算.
-    // 本例 lane 0~30 满足 threadIdx.x < 31, 但 lane 31 不满足, 所有参与 lane 返回 0.
+    // lane 0~30 满足 threadIdx.x < 31, 但 lane 31 不满足, 所有参与 lane 返回 0.
     // 只有所有参与 lane 的 predicate 都为 true, 才返回非 0 (true).
     out[threadIdx.x] = __all_sync(0xffffffff, threadIdx.x < 31);
 }

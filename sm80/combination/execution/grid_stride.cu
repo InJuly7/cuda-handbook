@@ -44,7 +44,12 @@
     } while (0)
 
 __global__ void grid_stride_kernel(const int* in, int* out) {
-    // 以整个 grid 的线程数为步长, 使每个线程处理互不重叠的索引序列.
+    // 输入有 103 个元素, grid 启动 2 个 block, 每个 block 32 个线程, 总共 64 个线程.
+    // 初始 i=blockIdx.x*blockDim.x+threadIdx.x, 得到线程在整个 grid 中的线性编号.
+    // 步长 gridDim.x*blockDim.x=64, 每个线程处理 i, i+64, i+128, ... 中小于 103 的索引.
+    // block 0 的 T0 处理 0 和 64, block 1 的 T0 处理 32 和 96.
+    // block 1 的 T6 处理 38 和 102, T7 只处理 39, 因为下一索引 103 已越界.
+    // in[i]=i-50, out[i]=in[i]+2. block 0 的 T0 写入 out[0]=-48, out[64]=16.
     for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < 103; i += gridDim.x * blockDim.x) out[i] = in[i] + 2;
 }
 int main() {

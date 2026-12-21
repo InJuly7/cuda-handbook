@@ -48,9 +48,12 @@
 
 int main() {
     cudaStream_t stream{};
-    // cudaStreamNonBlocking 避免与 legacy default stream 发生隐式同步.
+    // cudaStreamCreateWithFlags(pStream, flags): pStream 接收新的 stream 句柄, flags 指定同步行为.
+    // cudaStreamNonBlocking 使新 stream 与 legacy default stream (stream 0) 无隐式等待关系.
+    // 同一 stream 内的任务仍按提交顺序执行, 不同 stream 的任务可以并发执行.
     CUDA_CHECK(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
     unsigned flags = 0;
+    // cudaStreamGetFlags(stream, flags): 将 stream 的创建标志写入 flags, 应返回 cudaStreamNonBlocking.
     CUDA_CHECK(cudaStreamGetFlags(stream, &flags));
     verify::require(flags == cudaStreamNonBlocking);
     CUDA_CHECK(cudaStreamDestroy(stream));

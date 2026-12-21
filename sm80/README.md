@@ -2,23 +2,23 @@
 
 SM80 支持的基础 CUDA C++ 与 PTX 原语, 包括前代已引入的能力.
 
-已学习 45 / 285
+已学习 90 / 285
 
-- [cuda/runtime](cuda/runtime/README.md) (11 / 20)
-- [cuda/execution](cuda/execution/README.md) (3 / 16)
-- [cuda/memory](cuda/memory/README.md) (8 / 25)
+- [cuda/runtime](cuda/runtime/README.md) (13 / 20)
+- [cuda/execution](cuda/execution/README.md) (7 / 16)
+- [cuda/memory](cuda/memory/README.md) (17 / 25)
 - [cuda/synchronization](cuda/synchronization/README.md) (3 / 5)
 - [cuda/warp](cuda/warp/README.md) (9 / 10)
-- [cuda/numeric](cuda/numeric/README.md) (11 / 38)
-- [ptx/execution](ptx/execution/README.md) (0 / 1)
-- [ptx/numeric](ptx/numeric/README.md) (0 / 8)
-- [ptx/memory](ptx/memory/README.md) (0 / 7)
-- [ptx/synchronization](ptx/synchronization/README.md) (0 / 5)
-- [ptx/async](ptx/async/README.md) (0 / 5)
-- [ptx/matrix](ptx/matrix/README.md) (0 / 4)
-- [combination/warp](combination/warp/README.md) (0 / 5)
-- [combination/memory](combination/memory/README.md) (0 / 13)
-- [combination/execution](combination/execution/README.md) (0 / 7)
+- [cuda/numeric](cuda/numeric/README.md) (22 / 38)
+- [ptx/execution](ptx/execution/README.md) (1 / 1)
+- [ptx/numeric](ptx/numeric/README.md) (1 / 8)
+- [ptx/memory](ptx/memory/README.md) (4 / 7)
+- [ptx/synchronization](ptx/synchronization/README.md) (3 / 5)
+- [ptx/async](ptx/async/README.md) (2 / 5)
+- [ptx/matrix](ptx/matrix/README.md) (4 / 4)
+- [combination/warp](combination/warp/README.md) (1 / 5)
+- [combination/memory](combination/memory/README.md) (1 / 13)
+- [combination/execution](combination/execution/README.md) (2 / 7)
 - [combination/image](combination/image/README.md) (0 / 9)
 - [combination/matrix](combination/matrix/README.md) (0 / 22)
 - [combination/stencil](combination/stencil/README.md) (0 / 3)

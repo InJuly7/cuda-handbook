@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / memory
 
-已学习 8 / 25
+已学习 17 / 25
 
 - [x] [Shared memory](shared_memory.cu) - `sm_80` 12-20 18:08 <!-- lesson: sm80.cuda.memory.shared_memory -->
   - Each block has its own shared array; each lane reads its initialized element. / All threads in a block can access the same shared memory during the block's lifetime; cross-thread communication requires appropriate synchronization. / On-chip shared memory generally offers lower latency and higher bandwidth than global memory without bank conflicts, enabling data reuse and fewer global memory accesses (conceptual).
@@ -26,31 +26,31 @@
 - [x] [atomicExch](atomic_exch.cu) - `sm_80` 12-20 20:35 <!-- lesson: sm80.cuda.memory.atomic_exch -->
   - Atomic exchange stores a new value.
   - 先修 [memset](../runtime/memset.cu), [thread_index](../execution/thread_index.cu)
-- [ ] [CUDA data alignment](alignment.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.alignment -->
+- [x] [CUDA data alignment](alignment.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.alignment -->
   - Explicit alignment ensures a vector-sized structure has the expected size and alignment.
   - 先修 [shared_memory](shared_memory.cu)
-- [ ] [Vectorized memory access](vector_load.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vector_load -->
+- [x] [Vectorized memory access](vector_load.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.vector_load -->
   - Aligned vector loads and stores preserve all four components.
   - 先修 [alignment](alignment.cu), [memcpy](../runtime/memcpy.cu)
-- [ ] [Restrict-qualified pointers](restrict_pointer.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.restrict_pointer -->
+- [x] [Restrict-qualified pointers](restrict_pointer.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.restrict_pointer -->
   - Independent input and output allocations meet the no-alias contract; kernel results agree with an ordinary reference.
   - 先修 [memcpy](../runtime/memcpy.cu)
-- [ ] [Automatic thread-private variables](thread_private.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.thread_private -->
+- [x] [Automatic thread-private variables](thread_private.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.thread_private -->
   - Local scalar and array values are private to each thread; the experiment does not require a specific physical placement.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [Device global symbol](device_symbol.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.device_symbol -->
+- [x] [Device global symbol](device_symbol.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.device_symbol -->
   - A device-scope symbol is shared across kernel launches and can be updated and read through the symbol copy APIs.
   - 先修 [atomic_add](atomic_add.cu), [memcpy](../runtime/memcpy.cu)
-- [ ] [Constant memory](constant_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.constant_memory -->
+- [x] [Constant memory](constant_memory.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.constant_memory -->
   - A host symbol copy initializes a read-only device constant array; lanes may read the same or different positions.
   - 先修 [device_symbol](device_symbol.cu)
-- [ ] [Mapped host memory](mapped_host_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.mapped_host_memory -->
+- [x] [Mapped host memory](mapped_host_memory.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.mapped_host_memory -->
   - A mapped pinned allocation is accessible through a device pointer; host reads after synchronization.
   - 先修 [pinned_host_alloc](../runtime/pinned_host_alloc.cu), [device_synchronize](../runtime/device_synchronize.cu)
-- [ ] [Managed memory](managed_memory.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.managed_memory -->
+- [x] [Managed memory](managed_memory.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.managed_memory -->
   - CPU and GPU access the same allocation with one pointer; device synchronization is required before CPU consumes the output.
   - 先修 [unified_addressing](../runtime/unified_addressing.cu), [device_synchronize](../runtime/device_synchronize.cu)
-- [ ] [Managed global symbol](managed_symbol.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.managed_symbol -->
+- [x] [Managed global symbol](managed_symbol.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.managed_symbol -->
   - A __managed__ variable can be named on host and device, with synchronization before the host reads device writes.
   - 先修 [managed_memory](managed_memory.cu), [device_symbol](device_symbol.cu)
 - [ ] [Reserve GPU virtual address space](vmm_reserve.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_reserve -->

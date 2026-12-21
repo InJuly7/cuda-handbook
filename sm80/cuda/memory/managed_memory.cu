@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaMallocManaged"
   ],
@@ -44,14 +44,20 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void managed_memory_kernel(int* values) { values[threadIdx.x] *= 2; }
+__global__ void managed_memory_kernel(int* values) {
+    // 每个线程直接访问 managed 数组, T1 将 values[1] 从 1 改为 2, T31 从 31 改为 62.
+    values[threadIdx.x] *= 2;
+}
 int main() {
     int* values = nullptr;
-    // host 和 device 都可以使用同一个指针访问 managed memory.
+    // cudaMallocManaged(ptr, size, flags = cudaMemAttachGlobal) 分配统一内存, ptr 接收可供 CPU/GPU 使用的地址.
+    // CPU 和 GPU 使用同一个 values 指针访问 32 个 int, CUDA 负责数据的访问和必要迁移.
     CUDA_CHECK(cudaMallocManaged(&values, 32 * sizeof(int)));
+    // CPU 直接写入 0~31, 无需显式执行 H2D 拷贝.
     for (int i = 0; i < 32; ++i) values[i] = i;
     managed_memory_kernel<<<1, 32>>>(values);
     CUDA_CHECK(cudaGetLastError());
+    // 等待 kernel 将每个元素乘以 2, CPU 随后可直接读取 0, 2, ..., 62.
     CUDA_CHECK(cudaDeviceSynchronize());
     verify::generated(values, 32, [&](int i) { return 2 * i; });
     CUDA_CHECK(cudaFree(values));
