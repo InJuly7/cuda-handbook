@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / runtime
 
-已学习 13 / 20
+已学习 18 / 20
 
 - [x] [Device allocation and free](malloc.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.malloc -->
   - cudaMalloc allocates device storage; cudaFree releases it.
@@ -39,19 +39,19 @@
 - [x] [Unified virtual addresses](unified_addressing.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.runtime.unified_addressing -->
   - cudaPointerGetAttributes classifies allocated device and host pointers; cudaMemcpyDefault infers the transfer direction.
   - 先修 [memcpy](memcpy.cu), [pinned_host_alloc](pinned_host_alloc.cu)
-- [ ] [Peer-access capability](peer_access_query.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.peer_access_query -->
+- [x] [Peer-access capability](peer_access_query.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.peer_access_query -->
   - Peer-access support is queried per device pair; single-device systems have no distinct pairs to query.
   - 先修 [get_device](get_device.cu)
-- [ ] [Non-blocking stream](stream_flags.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_flags -->
+- [x] [Non-blocking stream](stream_flags.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.stream_flags -->
   - cudaStreamCreateWithFlags constructs a stream with explicitly selected default-stream interaction; query flags confirm it.
   - 先修 [stream](stream.cu)
-- [ ] [Cross-stream event dependency](stream_wait_event.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
+- [x] [Cross-stream event dependency](stream_wait_event.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
   - A wait recorded in a consumer stream delays its copy until the producer stream event completes.
   - 先修 [stream_flags](stream_flags.cu), [event](event.cu), [pinned_host_alloc](pinned_host_alloc.cu)
-- [ ] [Stream priorities](stream_priority.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_priority -->
+- [x] [Stream priorities](stream_priority.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.stream_priority -->
   - The runtime reports supported priority bounds and the priority assigned to a new stream.
   - 先修 [stream_flags](stream_flags.cu)
-- [ ] [Device launch pool limit](pending_launch_limit.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
+- [x] [Device launch pool limit](pending_launch_limit.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
   - The pending-launch limit is configurable from the host; reading back confirms the runtime accepted at least the requested value.
   - 先修 [device_launch](../execution/device_launch.cu)
 - [ ] [Shared-memory occupancy limits](occupancy_shared.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy_shared -->

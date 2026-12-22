@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaStreamTailLaunch"
   ],
@@ -59,7 +59,7 @@ __global__ void device_tail_launch_parent_kernel(int* p) {
         // 仅 parent 的 T0 提交 producer 子 grid, 该 launch 是异步的.
         device_tail_launch_produce_kernel<<<1, 32>>>(p);
         // <<<gridDim, blockDim, sharedMem, stream>>> 的第四个参数选中 CDP2 的尾部启动 stream.
-        // cudaStreamTailLaunch 使 consumer 等待 parent 自身工作及其普通 stream 中的子任务全部完成.
+        // cudaStreamTailLaunch 会等待当前 parent grid 的所有普通 stream 中的子任务, 以及 parent 自身的工作完成, 才启动 consumer.
         // producer -> consumer 的读写依赖由 tail launch 保证, parent 无需在 device 端阻塞等待.
         device_tail_launch_consume_kernel<<<1, 32, 0, cudaStreamTailLaunch>>>(p);
     }
@@ -67,6 +67,25 @@ __global__ void device_tail_launch_parent_kernel(int* p) {
 int main() {
     int host[64]{}, *p = nullptr;
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
+    // Host 默认 stream
+    //   |
+    //   +-- 启动 parent kernel
+    //   |       |
+    //   |       +-- T0 提交 producer 到 device 默认 stream
+    //   |       +-- T0 提交 consumer 到 tail stream
+    //   |       |
+    //   |       +-- parent 所有线程执行结束 ----+
+    //   |                                       |
+    //   |           producer 写入 p[0~31]       |
+    //   |           producer 执行结束 ----------+
+    //   |                                       |
+    //   |                                       v
+    //   |                             consumer 开始执行
+    //   |                             读取 p[0~31]
+    //   |                             写入 p[32~63]
+    //   |                                       |
+    //   +-- cudaDeviceSynchronize() 返回 <------+
+    // PS: parent 自身的线程与 producer kernel 的执行完成顺序没有保证.
     device_tail_launch_parent_kernel<<<1, 32>>>(p);
     CUDA_CHECK(cudaGetLastError());
     // host 等待 parent 及 producer/consumer 全部完成, 才复制 64 个 int 回 CPU.

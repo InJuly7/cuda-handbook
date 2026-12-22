@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "synchronization",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cooperative_groups::this_thread_block",
     "thread_block::sync"

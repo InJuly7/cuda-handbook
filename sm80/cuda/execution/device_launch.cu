@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "device-side kernel launch"
   ],

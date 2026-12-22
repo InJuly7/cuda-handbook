@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "runtime",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaDeviceCanAccessPeer"
   ],

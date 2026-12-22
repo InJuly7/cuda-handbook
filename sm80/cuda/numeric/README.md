@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / numeric
 
-已学习 22 / 38
+已学习 30 / 38
 
 - [x] [half conversion](half_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_conversion -->
   - FP32 midpoint values round to the binary16 neighbor with an even least significant significand bit and are converted back to FP32.
@@ -68,28 +68,28 @@
 - [x] [Float integer bit interpretation](bitcast.cu) - `sm_80` 12-21 10:47 <!-- lesson: sm80.cuda.numeric.bitcast -->
   - Float-to-integer bit casts preserve the underlying IEEE 754 bits.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [__sinf](sinf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sinf -->
+- [x] [__sinf](sinf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.sinf -->
   - Approximate sine intrinsic is checked against a host reference within a tolerance.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [__cosf](cosf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.cosf -->
+- [x] [__cosf](cosf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.cosf -->
   - Approximate cosine intrinsic is checked against a host reference within a tolerance.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [rsqrtf](rsqrtf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.rsqrtf -->
+- [x] [rsqrtf](rsqrtf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.rsqrtf -->
   - Reciprocal square root is useful in distance calculations.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [sqrtf](sqrtf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sqrtf -->
+- [x] [sqrtf](sqrtf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.sqrtf -->
   - Square root of an exactly representable square returns its root.
   - 先修 [thread_index](../execution/thread_index.cu)
-- [ ] [Explicit addition rounding](rounding_modes.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.rounding_modes -->
+- [x] [Explicit addition rounding](rounding_modes.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.rounding_modes -->
   - At half an ULP, round-nearest ties to even; round-up reaches the next representable float.
   - 先修 [bitcast](bitcast.cu)
-- [ ] [Floating-point special values](ieee_special.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.ieee_special -->
+- [x] [Floating-point special values](ieee_special.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.ieee_special -->
   - CUDA FP32 supports signed zero, infinity, quiet NaN and subnormal values with default non-FTZ compilation.
   - 先修 [bitcast](bitcast.cu)
-- [ ] [Population count](popc.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.popc -->
+- [x] [Population count](popc.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.popc -->
   - Population count returns the number of set bits; the mask derived from the lane contains exactly lane low bits.
   - 先修 [ballot_sync](../warp/ballot_sync.cu)
-- [ ] [Count leading zero bits](clz.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.clz -->
+- [x] [Count leading zero bits](clz.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.clz -->
   - A single set bit in position lane has 31-lane leading zero bits.
   - 先修 [popc](popc.cu)
 - [ ] [Two-component CUDA vector](float2_vector.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.float2_vector -->

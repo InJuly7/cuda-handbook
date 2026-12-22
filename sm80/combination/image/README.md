@@ -1,11 +1,11 @@
 # Ampere / SM80 / combination / image
 
-已学习 0 / 9
+已学习 2 / 9
 
-- [ ] [Independent pixel conversion](grayscale.cu) - `sm_80`  <!-- lesson: sm80.combination.image.grayscale -->
+- [x] [Independent pixel conversion](grayscale.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.combination.image.grayscale -->
   - Channels are combined independently per pixel; two-dimensional indexing maps each valid pixel once.
   - 先修 [dim3](../../cuda/execution/dim3.cu), [predicated_tail](../execution/predicated_tail.cu)
-- [ ] [Neighborhood average with boundary checks](image_blur.cu) - `sm_80`  <!-- lesson: sm80.combination.image.image_blur -->
+- [x] [Neighborhood average with boundary checks](image_blur.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.combination.image.image_blur -->
   - Every valid neighboring pixel contributes; borders divide by the number of present neighbors.
   - 先修 [grayscale](grayscale.cu)
 - [ ] [Direct convolution with zero padding](convolution_direct.cu) - `sm_80`  <!-- lesson: sm80.combination.image.convolution_direct -->

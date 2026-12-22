@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "image",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [

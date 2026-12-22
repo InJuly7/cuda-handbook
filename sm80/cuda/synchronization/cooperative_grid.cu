@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "synchronization",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaLaunchCooperativeKernel",
     "cooperative_groups::this_grid",
@@ -52,13 +52,16 @@ namespace cg = cooperative_groups;
 __global__ void cooperative_grid_kernel(int* out) {
     // cg::this_grid() 返回当前 cooperative grid 的线程 group, 包含两个 block 的全部 64 个线程.
     auto grid = cg::this_grid();
-    // block 0 的 i=0~31, block 1 的 i=32~63, 各线程向 global memory 的 out[i] 写入 i+1.
+    // block 0 的 i=0~31,
+    // block 1 的 i=32~63,
+    // 各线程向 global memory 的 out[i] 写入 i+1.
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     out[i] = i + 1;
     // grid.sync() 等待两个 block 的所有线程到达, 并使前面的 global memory 写入对 grid 可见.
     grid.sync();
     // (i+32)%64 读取另一个 block 写入的值, 写入 out[64~127].
-    // block 0 的 T0: out[64]=out[32]=33, block 1 的 T0: out[96]=out[0]=1.
+    // block 0 的 T0: out[64]=out[32]=33,
+    // block 1 的 T0: out[96]=out[0]=1.
     out[64 + i] = out[(i + 32) % 64];
 }
 int main() {
