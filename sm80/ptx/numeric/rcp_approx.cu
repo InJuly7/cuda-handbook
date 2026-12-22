@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "rcp.approx.ftz.f32"
   ],
@@ -37,11 +37,19 @@
         }                                                                                                   \
     } while (0)
 
+// rcp.approx.ftz.f32 dst, src: 计算 dst=1/src 的近似值 (倒数).
+// .f32 表示单精度, .approx 允许近似计算.
+// .ftz (flush-to-zero) 将非规格化数 (0< |x| <2^-126) 的输入或结果置为同符号的零.
+// 例如 +2^-127 被当作 +0.0, 计算 1/(+0.0) 得到 +Inf.
+// %0=dst, %1=src, "=f" 指定只写的 FP32 输出寄存器, "f" 指定 FP32 输入寄存器.
 #define RCP_APPROX_FTZ(dst, src) asm volatile("rcp.approx.ftz.f32 %0, %1;" : "=f"(dst) : "f"(src))
 __global__ void rcp_approx_kernel(float* out) {
     float x = float(1 << (threadIdx.x % 5));
     float result;
-    // 计算 x 的近似倒数, .ftz 表示 flush-to-zero.
+    // lane:  T0   T1   T2    T3     T4     (每 5 个 lane 重复)
+    // x:      1    2    4     8     16
+    // 1/x:   1.0  0.5  0.25  0.125  0.0625
+    // 本例输入和结果均无非规格化数, host 验证与 1/x 的绝对误差小于 1e-5.
     RCP_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__isShared",
     "__isGlobal"
@@ -44,14 +44,19 @@
         }                                                                                                   \
     } while (0)
 
-// generic pointer 可以指向不同 device 地址空间, 此函数同时接收 shared 和 global 指针.
+// CUDA 的 generic pointer (通用指针) 可以保存不同 GPU 地址空间中的地址.
+// 同一个 const int* p 参数可以接收 shared memory 或 global memory 地址, *p 读取该地址对应的数据.
 __device__ __noinline__ int read_value(const int* p) { return *p; }
 __global__ void generic_pointer_kernel(int* out) {
     __shared__ int tile[32];
     int t = threadIdx.x;
     tile[t] = t + 1;
     out[t] = t + 2;
+    // 例如 T3: tile[3]=4 (shared), out[3]=5 (global), 两次调用同一 read_value 分别返回 4,5.
+    // 每个 lane 仅访问自己写入的元素, 因此这里不需要等待其他 lane 写入.
     int a = read_value(tile + t), b = read_value(out + t);
+    // __isShared(tile+t) 和 __isGlobal(out+t) 判断指针所属地址空间, 匹配时返回非零.
+    // 最后把地址空间判断和读数检查合并成布尔结果, out[t]=1 表示全部通过.
     out[t] = __isShared(tile + t) && __isGlobal(out + t) && a == t + 1 && b == t + 2;
 }
 int main() {

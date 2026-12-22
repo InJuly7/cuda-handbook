@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "lg2.approx.ftz.f32"
   ],
@@ -37,11 +37,19 @@
         }                                                                                                   \
     } while (0)
 
+// lg2.approx.ftz.f32 dst, src: 计算 dst=log2(src) 的近似值, 正常输入为正数.
+// .f32 表示单精度, .approx 允许近似计算.
+// .ftz (flush-to-zero) 将非规格化数 (0 < |x| <2^-126) 的输入或结果置为同符号的零.
+// 例如 +2^-149 被当作 +0.0, 此时 log2(+0.0) 返回 -Inf.
+// %0=dst, %1=src, "=f" 指定只写的 FP32 输出寄存器, "f" 指定 FP32 输入寄存器.
 #define LG2_APPROX_FTZ(dst, src) asm volatile("lg2.approx.ftz.f32 %0, %1;" : "=f"(dst) : "f"(src))
 __global__ void lg2_approx_kernel(float* out) {
     float x = float(1 << (threadIdx.x % 5));
     float result;
-    // 计算以 2 为底的近似对数. 输入为正的 2 的幂.
+    // lane:     T0 T1 T2 T3 T4  (每 5 个 lane 重复)
+    // x=1<<k:    1  2  4  8 16
+    // log2(x):   0  1  2  3  4
+    // k = threadIdx.x % 5, 无非规格化数, host 验证结果与 k 的绝对误差小于 1e-5.
     LG2_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

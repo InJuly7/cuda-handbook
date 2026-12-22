@@ -38,8 +38,10 @@
 
 __global__ void attention_splitk_combine_kernel(float* out) {
     int i = threadIdx.x;
+    // 每个 split 产出局部最大值 m_j, 局部指数和 s_j 和已归一化的输出向量 y_j.
     float m0 = 2, m1 = 5, s0 = 3, s1 = 4;
     // 先将各 split 的指数和调整到同一个最大值基准, 再合并已经归一化的输出向量.
+    // 全局 M=max(m0,m1)=5; w_j=s_j*exp(m_j-M) 表示各 split 在全局 softmax 分母中的贡献.
     float w0 = s0 * expf(m0 - m1), w1 = s1;
     float y0 = float(i), y1 = float(i + 8);
     out[i] = (w0 * y0 + w1 * y1) / (w0 + w1);

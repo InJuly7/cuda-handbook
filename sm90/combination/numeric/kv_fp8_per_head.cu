@@ -40,8 +40,10 @@
 __global__ void kv_fp8_per_head_kernel(float* out) {
     int i = threadIdx.x;
     float x = float(i + 1);
+    // 本例一个 warp 处理一个 head, 输入均为正数, 因此 max 即 absmax; 一般 KV 数据需先取绝对值.
     float m = x;
     for (int d = 16; d; d /= 2) m = fmaxf(m, __shfl_xor_sync(0xffffffff, m, d));
+    // per-head dequant scale=absmax/448, head 内所有元素共用该 scale; T0 额外保存 scale 供反量化.
     float s = m / 448.f;
     out[i] = float(__nv_fp8_e4m3(x / s)) * s;
     if (i == 0) out[32] = s;

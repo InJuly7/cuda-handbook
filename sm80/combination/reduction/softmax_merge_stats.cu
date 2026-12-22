@@ -38,6 +38,7 @@
 __global__ void softmax_merge_stats_kernel(float* out) {
     __shared__ float maxima[2], sums[2];
     int lane = threadIdx.x;
+    // 分别处理两个 32 元素 segment; 每段保存稳定 softmax 的统计量 (m, s), s=sum(exp(v-m)).
     for (int part = 0; part < 2; ++part) {
         float v = float(lane % 8 + part * 11), m = v;
         for (int d = 16; d; d /= 2) m = fmaxf(m, __shfl_xor_sync(0xffffffff, m, d));
@@ -51,6 +52,7 @@ __global__ void softmax_merge_stats_kernel(float* out) {
     __syncwarp();
     float m = fmaxf(maxima[0], maxima[1]);
     // 先将各 segment 的指数和转换到全局最大值基准, 再合并分母.
+    // 合并公式 M=max(m0,m1), S=s0*exp(m0-M)+s1*exp(m1-M); 后续每个元素统一以 M,S 归一化.
     float total = sums[0] * expf(maxima[0] - m) + sums[1] * expf(maxima[1] - m);
     out[lane] = expf(float(lane % 8) - m) / total;
     out[32 + lane] = expf(float(lane % 8 + 11) - m) / total;

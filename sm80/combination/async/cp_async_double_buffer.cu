@@ -35,7 +35,11 @@
         }                                                                                                   \
     } while (0)
 
+// cp.async.ca.shared.global [dst],[src],4: 以 4 字节粒度从 global 异步拷贝到 shared, 使用 L1/L2 缓存.
+// "r"/"l" 对应 32 位 shared 和 64 位 global 地址.
 #define CP_ASYNC_CA(dst, src) asm volatile("cp.async.ca.shared.global [%0],[%1],4;" ::"r"(dst), "l"(src) : "memory")
+// commit_group 将此前未提交拷贝组成线程私有的 group; wait_group N 允许最近 N 组仍 pending.
+// "n" 指定立即数 N, memory clobber 约束编译器的内存访问排序.
 #define CP_ASYNC_COMMIT() asm volatile("cp.async.commit_group;" ::: "memory")
 #define CP_ASYNC_WAIT(n) asm volatile("cp.async.wait_group %0;" ::"n"(n) : "memory")
 __global__ void cp_async_double_buffer_kernel(int* out) {
@@ -45,6 +49,7 @@ __global__ void cp_async_double_buffer_kernel(int* out) {
     out[96 + i] = 3 * i + 1;
     unsigned a = static_cast<unsigned>(__cvta_generic_to_shared(&tile[0][i]));
     unsigned b = static_cast<unsigned>(__cvta_generic_to_shared(&tile[1][i]));
+    // 先提交 tile[0] 再提交 tile[1], 本例两个 group 分别对应两个独立 shared buffer.
     CP_ASYNC_CA(a, out + 64 + i);
     CP_ASYNC_COMMIT();
     CP_ASYNC_CA(b, out + 96 + i);

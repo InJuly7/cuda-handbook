@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / memory
 
-已学习 17 / 25
+已学习 24 / 25
 
 - [x] [Shared memory](shared_memory.cu) - `sm_80` 12-20 18:08 <!-- lesson: sm80.cuda.memory.shared_memory -->
   - Each block has its own shared array; each lane reads its initialized element. / All threads in a block can access the same shared memory during the block's lifetime; cross-thread communication requires appropriate synchronization. / On-chip shared memory generally offers lower latency and higher bandwidth than global memory without bank conflicts, enabling data reuse and fewer global memory accesses (conceptual).
@@ -53,25 +53,25 @@
 - [x] [Managed global symbol](managed_symbol.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.managed_symbol -->
   - A __managed__ variable can be named on host and device, with synchronization before the host reads device writes.
   - 先修 [managed_memory](managed_memory.cu), [device_symbol](device_symbol.cu)
-- [ ] [Reserve GPU virtual address space](vmm_reserve.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_reserve -->
+- [x] [Reserve GPU virtual address space](vmm_reserve.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.vmm_reserve -->
   - Virtual address reservation alone creates an address range, without attaching a physical allocation. Release the range with cuMemAddressFree.
   - 先修 [unified_addressing](../runtime/unified_addressing.cu)
-- [ ] [Create physical allocation handle](vmm_physical.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_physical -->
+- [x] [Create physical allocation handle](vmm_physical.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.vmm_physical -->
   - cuMemCreate reserves physical device memory as a shareable handle. cuMemRelease frees the handle reference.
   - 先修 [vmm_reserve](vmm_reserve.cu)
-- [ ] [Map physical memory into a virtual range](vmm_mapping.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_mapping -->
+- [x] [Map physical memory into a virtual range](vmm_mapping.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.vmm_mapping -->
   - Map a physical handle into reserved virtual memory, grant read-write access, use it in a kernel, then unmap and release all resources.
   - 先修 [vmm_reserve](vmm_reserve.cu), [vmm_physical](vmm_physical.cu)
-- [ ] [Device heap allocation](device_malloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.device_malloc -->
+- [x] [Device heap allocation](device_malloc.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.device_malloc -->
   - Device malloc/free allocate and release per-thread storage; each lane preserves its own initialized values.
   - 先修 [thread_private](thread_private.cu), [function_qualifiers](../execution/function_qualifiers.cu)
-- [ ] [Double precision atomic sum](atomic_add_double.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_add_double -->
+- [x] [Double precision atomic sum](atomic_add_double.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.atomic_add_double -->
   - SM80 supports atomic addition for double; exact small integer increments have deterministic final sum.
   - 先修 [atomic_add](atomic_add.cu), [double_precision](../numeric/double_precision.cu)
-- [ ] [Generic device address space](generic_pointer.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.generic_pointer -->
+- [x] [Generic device address space](generic_pointer.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.generic_pointer -->
   - The same device function consumes either global or shared pointers; address-space predicates identify the originating memory.
   - 先修 [shared_memory](shared_memory.cu), [device_recursion](../execution/device_recursion.cu)
-- [ ] [atomicOr](atomic_or.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_or -->
+- [x] [atomicOr](atomic_or.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.atomic_or -->
   - Concurrent lanes set disjoint bits of one mask without lost updates.
   - 先修 [atomic_add](atomic_add.cu)
 - [ ] [Export and import a VMM handle](vmm_shareable_handle.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_shareable_handle -->

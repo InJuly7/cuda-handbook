@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "reduction",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -44,9 +44,12 @@
 __global__ void block_reduction_kernel(const int* in, int* out) {
     __shared__ int s[32];
     int t = threadIdx.x;
+    // 32 个线程各自加载间隔 32 的两个元素, 每次加载的相邻 lane 地址连续.
     s[t] = in[t] + in[t + 32];
     __syncthreads();
     // 树形归约每一层累加相邻部分结果, 将参与的线程数减半.
+    // stride 依次为 16, 8, 4, 2, 1; 前 stride 个 lane 更新结果.
+    // 每层的 __syncthreads() 都由整个 block 执行, 即使部分 lane 已不参与加法.
     for (int stride = 16; stride > 0; stride /= 2) {
         if (t < stride) s[t] += s[t + stride];
         __syncthreads();

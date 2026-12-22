@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "float2",
     "make_float2"
@@ -46,6 +46,7 @@
     } while (0)
 
 // make_float2 构造两个分量的向量, 通过 x 和 y 访问各分量.
+// float2 由两个 FP32 分量组成, 大小为 8 字节且要求 8 字节对齐; make_float2(x, y) 负责构造.
 __global__ void float2_vector_kernel(float2* out) { out[threadIdx.x] = make_float2(float(threadIdx.x), float(2 * threadIdx.x + 1)); }
 int main() {
     float2 host[32]{}, *p = nullptr;

@@ -44,17 +44,23 @@
         }                                                                                                   \
     } while (0)
 
+// setmaxnreg.{dec,inc}.sync.aligned.u32 count 在 warpgroup 内调整每线程寄存器上限.
+// count 必须为 24~256 之间 8 的倍数, "n" 为立即数; 同一 warpgroup 的所有 warp 必须执行同类操作.
+// dec 向 CTA 寄存器池返还资源, inc 可能等待池中有足够寄存器.
 #define SETMAXNREG_DEC(count) asm volatile("setmaxnreg.dec.sync.aligned.u32 %0;" ::"n"(count) : "memory")
 #define SETMAXNREG_INC(count) asm volatile("setmaxnreg.inc.sync.aligned.u32 %0;" ::"n"(count) : "memory")
 #define COMPILER_KEEP_REGISTER(R) asm volatile("" : "+f"(R))
 
 __global__ __launch_bounds__(256, 2) void setmaxnreg_kernel(float* out) {
     unsigned lane = threadIdx.x;
+    // 256 个线程组成两个 warpgroup, 前 128 个线程降到 32 regs/thread, 后 128 个线程升到 192.
+    // __launch_bounds__(256,2) 约束编译器分配初始寄存器数, 为动态调配保留空间.
     if (lane < 128) {
         SETMAXNREG_DEC(32);
         out[lane] = float(lane);
     } else {
         SETMAXNREG_INC(192);
+        // 让 consumer 同时保有 128 个 float 寄存器值; 空 asm 的读写约束防止编译器消掉这些值.
         float r[128];
 #pragma unroll
         for (int i = 0; i < 128; ++i) r[i] = float(lane + i);

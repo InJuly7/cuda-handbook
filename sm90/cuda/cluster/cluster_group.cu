@@ -45,12 +45,16 @@
     } while (0)
 
 namespace cg = cooperative_groups;
+// __cluster_dims__(2,1,1) 在编译时指定每个 cluster 包含两个 CTA; cluster 内支持 distributed shared memory.
 __global__ void __cluster_dims__(2, 1, 1) cluster_group_kernel(int* out) {
     __shared__ int shared[32];
+    // this_cluster() 获取当前 cluster, block_rank() 返回 CTA 在 cluster 内的 rank.
     auto cluster = cg::this_cluster();
     unsigned rank = cluster.block_rank();
     shared[threadIdx.x] = rank * 100 + threadIdx.x;
     cluster.sync();
+    // map_shared_rank(local_ptr, rank) 返回目标 CTA 中同偏移 shared memory 的可访问指针.
+    // 第一次 cluster.sync() 保证 peer 已初始化, 最后一次保证所有远端 shared 读完成才退出.
     int* peer = cluster.map_shared_rank(shared, rank ^ 1);
     out[rank * 32 + threadIdx.x] = peer[threadIdx.x];
     cluster.sync();

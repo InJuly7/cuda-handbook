@@ -46,6 +46,8 @@ __global__ void cub_radix_sort_kernel(int* out) {
     int i = threadIdx.x;
     float keys[2] = {float((2 * i * 17) % 64), float(((2 * i + 1) * 17) % 64)};
     int ids[2] = {2 * i, 2 * i + 1};
+    // BlockRadixSort<KeyT,BLOCK_DIM_X,ITEMS_PER_THREAD,ValueT> 以 blocked 布局接收 key/value.
+    // SortDescending 原地降序排列 keys 并同步移动 ids, 输出仍为 blocked (T0 持有前两个元素).
     Sort(scratch).SortDescending(keys, ids);
     out[2 * i] = ids[0];
     out[2 * i + 1] = ids[1];

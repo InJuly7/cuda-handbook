@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / numeric
 
-已学习 30 / 38
+已学习 37 / 38
 
 - [x] [half conversion](half_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_conversion -->
   - FP32 midpoint values round to the binary16 neighbor with an even least significant significand bit and are converted back to FP32.
@@ -92,24 +92,24 @@
 - [x] [Count leading zero bits](clz.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.clz -->
   - A single set bit in position lane has 31-lane leading zero bits.
   - 先修 [popc](popc.cu)
-- [ ] [Two-component CUDA vector](float2_vector.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.float2_vector -->
+- [x] [Two-component CUDA vector](float2_vector.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.float2_vector -->
   - make_float2 constructs a vector with independently accessible x and y components.
   - 先修 [vector_load](../memory/vector_load.cu)
-- [ ] [Double precision and FP32 spacing](double_precision.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.double_precision -->
+- [x] [Double precision and FP32 spacing](double_precision.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.double_precision -->
   - 1+2^-30 is indistinguishable from 1 in FP32 and exactly representable in FP64.
   - 先修 [rounding_modes](rounding_modes.cu)
-- [ ] [__byte_perm](byte_perm.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.byte_perm -->
+- [x] [__byte_perm](byte_perm.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.byte_perm -->
   - Selector nibbles select bytes from two 32-bit input words.
   - 先修 [bitcast](bitcast.cu)
-- [ ] [__ffs](ffs.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.ffs -->
+- [x] [__ffs](ffs.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.ffs -->
   - First-set-bit is one-based and returns zero for an empty mask.
   - 先修 [popc](popc.cu)
-- [ ] [__umulhi](umulhi.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.umulhi -->
+- [x] [__umulhi](umulhi.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.umulhi -->
   - Unsigned multiply-high returns the upper 32 bits of the full product.
-- [ ] [Packed BF16 pair conversion](bfloat162_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bfloat162_conversion -->
+- [x] [Packed BF16 pair conversion](bfloat162_conversion.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.bfloat162_conversion -->
   - Two BF16 values can be converted together and unpacked without changing exactly representable inputs.
   - 先修 [bfloat16_conversion](bfloat16_conversion.cu)
-- [ ] [FP16/BF16 bit reinterpretation](low_precision_bitcast.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.low_precision_bitcast -->
+- [x] [FP16/BF16 bit reinterpretation](low_precision_bitcast.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.low_precision_bitcast -->
   - Raw half and BF16 bit patterns preserve their encodings through reinterpretation.
   - 先修 [half_conversion](half_conversion.cu), [bfloat16_conversion](bfloat16_conversion.cu)
 - [ ] [Philox device RNG](philox_uniform.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.philox_uniform -->

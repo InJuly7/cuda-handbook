@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__float22bfloat162_rn",
     "__bfloat1622float2",
@@ -43,7 +43,10 @@
 __global__ void bfloat162_conversion_kernel(float* out) {
     float2 x = make_float2(float(threadIdx.x), -float(threadIdx.x));
     // 将两个 FP32 分量封装为一对 BF16, 分别进行最近舍入.
+    // __float22bfloat162_rn(float2) 和 __floats2bfloat162_rn(float, float) 都按 nearest-even 舍入,
+    // 分别把 x/y 放入 packed 32 位值的低/高 16 位.
     __nv_bfloat162 pair = (threadIdx.x % 2) ? __float22bfloat162_rn(x) : __floats2bfloat162_rn(x.x, x.y);
+    // __bfloat1622float2 将两个 BF16 分量各自扩展为 FP32; 这里 -31~31 的整数均可精确表示.
     float2 y = __bfloat1622float2(pair);
     out[2 * threadIdx.x] = y.x;
     out[2 * threadIdx.x + 1] = y.y;

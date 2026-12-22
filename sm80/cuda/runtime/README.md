@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / runtime
 
-已学习 18 / 20
+已学习 19 / 20
 
 - [x] [Device allocation and free](malloc.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.malloc -->
   - cudaMalloc allocates device storage; cudaFree releases it.
@@ -54,7 +54,7 @@
 - [x] [Device launch pool limit](pending_launch_limit.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
   - The pending-launch limit is configurable from the host; reading back confirms the runtime accepted at least the requested value.
   - 先修 [device_launch](../execution/device_launch.cu)
-- [ ] [Shared-memory occupancy limits](occupancy_shared.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
+- [x] [Shared-memory occupancy limits](occupancy_shared.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
   - Querying occupancy with different dynamic shared-memory requirements shows that allocating more shared memory cannot increase the residency bound for the same kernel and block size.
   - 先修 [occupancy](occupancy.cu), [dynamic_shared](../memory/dynamic_shared.cu), [syncthreads](../synchronization/syncthreads.cu)
 - [ ] [Stream-ordered allocation](async_alloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.async_alloc -->

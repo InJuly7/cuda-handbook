@@ -2846,7 +2846,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -2872,7 +2872,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -2898,7 +2898,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -2924,7 +2924,7 @@
     "kind": "combination",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -2977,7 +2977,7 @@
     "kind": "combination",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3267,7 +3267,7 @@
     "kind": "combination",
     "topic": "reduction",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3293,7 +3293,7 @@
     "kind": "combination",
     "topic": "reduction",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3320,7 +3320,7 @@
     "kind": "combination",
     "topic": "scan",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3370,7 +3370,7 @@
     "kind": "combination",
     "topic": "scan",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3396,7 +3396,7 @@
     "kind": "combination",
     "topic": "scan",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3422,7 +3422,7 @@
     "kind": "combination",
     "topic": "scan",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3448,7 +3448,7 @@
     "kind": "combination",
     "topic": "scan",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3552,7 +3552,7 @@
     "kind": "combination",
     "topic": "sorting",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -3579,7 +3579,7 @@
     "kind": "combination",
     "topic": "sorting",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -4053,7 +4053,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "float2",
       "make_float2"
@@ -4083,7 +4083,7 @@
     "kind": "combination",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -4167,7 +4167,7 @@
     "kind": "combination",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -4221,7 +4221,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaStreamFireAndForget"
     ],
@@ -4250,7 +4250,7 @@
     "kind": "combination",
     "topic": "warp",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -4277,7 +4277,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cuMemAddressReserve",
       "cuMemAddressFree"
@@ -4307,7 +4307,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cuMemCreate",
       "cuMemRelease"
@@ -4337,7 +4337,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cuMemMap",
       "cuMemSetAccess",
@@ -4367,7 +4367,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__noinline__",
       "device recursion"
@@ -4394,7 +4394,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "device malloc",
       "device free"
@@ -4422,7 +4422,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "device printf"
     ],
@@ -4448,7 +4448,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "extended device lambda"
     ],
@@ -4475,7 +4475,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__dadd_rn"
     ],
@@ -4503,7 +4503,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atomicAdd(double*)"
     ],
@@ -4662,7 +4662,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "device cudaStreamCreateWithFlags",
       "device cudaStreamDestroy"
@@ -4692,7 +4692,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__isShared",
       "__isGlobal"
@@ -4721,7 +4721,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "device new",
       "device delete"
@@ -4749,7 +4749,7 @@
     "kind": "cuda",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "device virtual function"
     ],
@@ -4860,7 +4860,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "dynamic shared memory occupancy"
     ],
@@ -4891,7 +4891,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "ex2.approx.ftz.f32"
     ],
@@ -4914,7 +4914,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "lg2.approx.ftz.f32"
     ],
@@ -4937,7 +4937,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "rcp.approx.ftz.f32"
     ],
@@ -4960,7 +4960,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "sqrt.approx.ftz.f32"
     ],
@@ -4983,7 +4983,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "rsqrt.approx.ftz.f32"
     ],
@@ -5006,7 +5006,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__byte_perm"
     ],
@@ -5029,7 +5029,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__ffs"
     ],
@@ -5052,7 +5052,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__umulhi"
     ],
@@ -5073,7 +5073,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__float22bfloat162_rn",
       "__bfloat1622float2",
@@ -5098,7 +5098,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__ushort_as_half",
       "__half_as_ushort",
@@ -5124,7 +5124,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atomicOr"
     ],
@@ -5189,7 +5189,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "ld.volatile.global"
     ],
@@ -5212,7 +5212,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "ld.global.cg.v4"
     ],
@@ -5236,7 +5236,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async.cg source-size"
     ],

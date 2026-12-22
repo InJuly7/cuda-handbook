@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "device cudaStreamCreateWithFlags",
     "device cudaStreamDestroy"
@@ -50,7 +50,11 @@ __global__ void device_named_stream_multiply_kernel(int* out) { out[threadIdx.x]
 __global__ void device_named_stream_parent_kernel(int* out, int* status) {
     if (threadIdx.x != 0) return;
     cudaStream_t stream{};
-    // 创建 device 端 stream, 保证操作同一个 out 的两个子 kernel 按提交顺序执行.
+    // 父 kernel 的 T0 在 GPU 上创建一个命名 stream (cudaStreamNonBlocking 为 device 端创建时使用的 flag).
+    // 两个 child 对同一 out[0..31] 执行有数据依赖的操作, 因此提交到同一条 stream.
+    // 第一个 child: out = [1,2,3,...,32]
+    // 第二个 child: out = [3,6,9,...,96] (每项乘 3)
+    // 同一 stream 按提交顺序执行, 第一个 child 完成后第二个才能读取这些值.
     cudaError_t error = cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking);
     if (error == cudaSuccess) {
         device_named_stream_set_values_kernel<<<1, 32, 0, stream>>>(out);
@@ -59,10 +63,13 @@ __global__ void device_named_stream_parent_kernel(int* out, int* status) {
             device_named_stream_multiply_kernel<<<1, 32, 0, stream>>>(out);
             error = cudaGetLastError();
         }
+        // cudaStreamDestroy 销毁句柄, 已提交的 child 继续执行, 待其完成后回收 stream 资源.
         cudaError_t destroy = cudaStreamDestroy(stream);
         if (error == cudaSuccess) error = destroy;
     }
+    // 把创建 stream, 提交 child 或销毁 stream 的错误码返回 host, 供同步后检查.
     *status = error;
+    // parent 与 child 的线程完成顺序未定义
 }
 int main() {
     int host[32]{}, status = -1, *p = nullptr, *d_status = nullptr;
@@ -70,6 +77,9 @@ int main() {
     CUDA_CHECK(cudaMalloc(&d_status, sizeof(int)));
     device_named_stream_parent_kernel<<<1, 32>>>(p, d_status);
     CUDA_CHECK(cudaGetLastError());
+    // cudaDeviceSynchronize() 在 host 等待此前提交的 GPU 工作完成, 包括 parent grid.
+    // CUDA Dynamic Parallelism 保证 parent 自身的线程和全部 child grid 都完成后, parent grid 才算完成 (隐式同步).
+    // 因此此调用成功返回时, 两个 child 均已完成, 可以从 device 回传最终结果.
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(&status, d_status, sizeof(status), cudaMemcpyDeviceToHost));
     verify::require(status == cudaSuccess);

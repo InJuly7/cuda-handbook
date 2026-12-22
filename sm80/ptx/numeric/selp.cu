@@ -38,6 +38,8 @@
         }                                                                                                   \
     } while (0)
 
+// setp.lt.u32 p,lane,16 将无符号比较结果写入谓词 p; selp.u32 dst,a,b,p 在 p 为 true 时取 a, 否则取 b.
+// 局部 {} 作用域内声明 .pred 寄存器, "=r"/"r" 分别为 32 位输出/输入.
 #define SELP_BY_LANE(dst, lane, a, b) asm volatile("{.reg .pred p; setp.lt.u32 p,%1,16;selp.u32 %0,%2,%3,p;}" : "=r"(dst) : "r"(lane), "r"(a), "r"(b))
 __global__ void selp_kernel(int* out) {
     int i = threadIdx.x;

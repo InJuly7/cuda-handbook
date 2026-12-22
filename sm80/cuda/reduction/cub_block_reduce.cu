@@ -43,6 +43,7 @@ __global__ void cub_block_reduce_kernel(int* out) {
     // 将 BlockReduce 特化为 64 个线程的 collective, Sum 合并两个 warp 的值.
     using Reduce = cub::BlockReduce<int, 64>;
     __shared__ typename Reduce::TempStorage scratch;
+    // BlockReduce<T,BLOCK_DIM_X> 的 Sum 对 block 内每线程一个输入归约; 只有 T0 的返回值有效.
     int x = Reduce(scratch).Sum(int(threadIdx.x + 1));
     if (threadIdx.x == 0) out[0] = x;
 }

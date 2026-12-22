@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / execution
 
-已学习 9 / 16
+已学习 16 / 16
 
 - [x] [Thread and block indices](thread_index.cu) - `sm_80` 12-20 17:31 <!-- lesson: sm80.cuda.execution.thread_index -->
   - threadIdx.x ranges from 0 to blockDim.x - 1; blockIdx.x ranges from 0 to gridDim.x - 1. / blockIdx.x * blockDim.x + threadIdx.x gives the global index in a 1D launch.
@@ -28,24 +28,24 @@
 - [x] [CDP2 tail launch](device_tail_launch.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.execution.device_tail_launch -->
   - A tail-launch child executes after prior child work completes; it can safely consume global memory written by those children.
   - 先修 [device_launch](device_launch.cu)
-- [ ] [Independent device child streams](device_fire_forget.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_fire_forget -->
+- [x] [Independent device child streams](device_fire_forget.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_fire_forget -->
   - CDP2 fire-and-forget child launches do not impose ordering on other work; distinct children therefore write disjoint ranges.
   - 先修 [device_launch](device_launch.cu)
-- [ ] [Recursive device function](device_recursion.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_recursion -->
+- [x] [Recursive device function](device_recursion.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_recursion -->
   - A bounded recursive device call computes a triangular number for each lane.
   - 先修 [function_qualifiers](function_qualifiers.cu)
-- [ ] [Device printf](device_printf.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_printf -->
+- [x] [Device printf](device_printf.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_printf -->
   - A device thread emits a diagnostic; device synchronization flushes output and the return value counts processed arguments.
   - 先修 [device_synchronize](../runtime/device_synchronize.cu)
-- [ ] [CUDA extended lambda](extended_lambda.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.extended_lambda -->
+- [x] [CUDA extended lambda](extended_lambda.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.extended_lambda -->
   - A host-created device lambda captures an integer by value and is passed as a callable to a kernel template.
   - 先修 [function_qualifiers](function_qualifiers.cu)
-- [ ] [Device-created named stream](device_named_stream.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_named_stream -->
+- [x] [Device-created named stream](device_named_stream.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_named_stream -->
   - A parent creates a nonblocking device stream and submits two ordered children to it; host synchronization observes their composed result.
   - 先修 [device_launch](device_launch.cu), [stream_flags](../runtime/stream_flags.cu)
-- [ ] [Device C++ allocation and lifetime](device_new_delete.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_new_delete -->
+- [x] [Device C++ allocation and lifetime](device_new_delete.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_new_delete -->
   - Device new constructs an object and device delete invokes its destructor and releases its allocation.
   - 先修 [device_malloc](../memory/device_malloc.cu), [function_qualifiers](function_qualifiers.cu)
-- [ ] [Device virtual dispatch](device_virtual.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_virtual -->
+- [x] [Device virtual dispatch](device_virtual.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_virtual -->
   - Virtual dispatch is performed on objects constructed on device; one call site selects different derived implementations.
   - 先修 [device_recursion](device_recursion.cu), [device_new_delete](device_new_delete.cu)

@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "scan",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -45,12 +45,14 @@ __global__ void kogge_stone_kernel(const int* in, int* out) {
     int t = threadIdx.x, current = 0;
     buffers[current][t] = in[t];
     __syncthreads();
+    // 第 k 轮融合距离 2^k 的前缀, 5 轮后每个 lane 得到 [0, t] 的和.
     for (int stride = 1; stride < 32; stride *= 2) {
         int sum = buffers[current][t];
         if (t >= stride) sum += buffers[current][t - stride];
         // 每轮将结果写入另一块 buffer, 确保读取仍然使用上一轮的数据.
         buffers[current ^ 1][t] = sum;
         __syncthreads();
+        // 同步后所有 lane 才交换读写 buffer, 防止下一轮覆盖仍在读取的数据.
         current ^= 1;
     }
     out[t] = buffers[current][t];

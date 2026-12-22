@@ -37,6 +37,8 @@
         }                                                                                                   \
     } while (0)
 
+// cvt.u64.u32 dst,src 指定无符号目的和源类型, 将 32 位源零扩展到 64 位.
+// "=l" 对应 64 位输出, "r" 对应 32 位输入; 本例高 32 位为 0, 低 32 位保留原编码.
 #define CVT_U64_U32(dst, src) asm volatile("cvt.u64.u32 %0,%1;" : "=l"(dst) : "r"(src))
 __global__ void cvt_u64_u32_kernel(unsigned long long* out) {
     unsigned v = 0xfffffff0u + threadIdx.x % 16;

@@ -44,10 +44,13 @@ __global__ void philox_uniform_kernel(int* out) {
     int i = threadIdx.x;
     curandStatePhilox4_32_10_t a, b, c;
     // seed, sequence 和 offset 共同确定 Philox 随机序列, 初始状态相同会生成相同结果.
+    // curand_init(seed, subsequence, offset, state) 初始化 Philox 生成状态, 每个 lane 选择独立 subsequence.
+    // offset 跳过序列中的位置, 本例第三个 state 跳过 128, 用于验证序列推进.
     curand_init(123, i, 0, &a);
     curand_init(123, i, 0, &b);
     curand_init(123, i, 128, &c);
     // curand_uniform4 一次生成四个均匀分布的随机数, 并推进各生成器的状态.
+    // curand_uniform4(state) 返回 float4, 各分量均匀分布于 (0,1], 调用后更新 state.
     float4 x = curand_uniform4(&a), y = curand_uniform4(&b), z = curand_uniform4(&c);
     out[i] = (x.x == y.x && x.y == y.y && x.z == y.z && x.w == y.w && x.x > 0 && x.x <= 1 && (x.x != z.x || x.y != z.y));
 }

@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "matrix",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [

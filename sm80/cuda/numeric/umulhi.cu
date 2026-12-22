@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__umulhi"
   ],
@@ -36,6 +36,14 @@
     } while (0)
 
 // __umulhi 返回两个无符号整数完整 64 位乘积的高 32 位.
+// __umulhi(unsigned x, unsigned y) 等价于 (static_cast<unsigned long long>(x) * y) >> 32.
+// n = lane + 1 (1~32), 0xffffffff=2^32-1, (2^32 - 1) * n = (n<<32) - n (必须先将 n 扩展到 64 位).
+// n 左移 32 位后, 高 32 位为 n, 低 32 位为 0. 减去 n 时向高 32 位借 1, 所以高位变为 n - 1 = lane.
+// 以 T2 为例, n=3, 用十六进制表示 64 位数据 (| 分隔高/低 32 位):
+//  3ull << 32 = 0x00000003 | 00000000
+//  减去 3     = 0x00000000 | 00000003
+//  乘积       = 0x00000002 | fffffffd
+//  乘积 >> 32 = 0x00000002, 即 __umulhi(0xffffffffu, 3u) = 2.
 __global__ void umulhi_kernel(unsigned* out) { out[threadIdx.x] = __umulhi(0xffffffffu, threadIdx.x + 1); }
 int main() {
     unsigned host[32]{}, *device = nullptr;

@@ -39,6 +39,9 @@
         }                                                                                                   \
     } while (0)
 
+// atom.global.{release,acquire,relaxed}.sys.cas.b32 old,[addr],cmp,val: 原子比较旧值与 cmp, 相等时写入 val, 并返回旧值.
+// .sys 指 system scope; release 发布此前的访问, acquire 获取同步发布的数据, relaxed 只提供原子性等基本约束.
+// "=r"/"r" 为 32 位 old/cmp/val, "l" 为 64 位地址, memory clobber 约束编译器重排.
 #define ATOM_CAS_RELEASE(old, addr, cmp, val) \
     asm volatile("atom.global.release.sys.cas.b32 %0,[%1],%2,%3;" : "=r"(old) : "l"(addr), "r"(cmp), "r"(val) : "memory")
 #define ATOM_CAS_ACQUIRE(old, addr, cmp, val) \

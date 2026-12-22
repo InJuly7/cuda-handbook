@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -46,6 +46,9 @@
 __global__ void aos_soa_kernel(const float2* in, float* x, float* y) {
     int i = threadIdx.x;
     // 将交错存储的结构体拆成连续字段数组, 使同一字段的访问可以合并.
+    // AoS (Array of Structures, 结构体数组): x0,y0,x1,y1,... .
+    // SoA (Structure of Arrays, 数组的结构体): x0,x1,... 和 y0,y1,... .
+    // 以 SoA 单独访问 x 时, warp 的相邻 lane 访问相邻 4 字节元素.
     x[i] = in[i].x;
     y[i] = in[i].y;
 }

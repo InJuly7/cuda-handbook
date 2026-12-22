@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "__noinline__",
     "device recursion"
@@ -42,9 +42,12 @@
         }                                                                                                   \
     } while (0)
 
-// 递归 device 调用在 n == 0 时停止, 递归深度随输入 n 增长.
+// sum_to(n) 在 GPU 的当前线程中计算 1+2+...+n, n=0 时结束递归.
+// 例如 sum_to(3) -> 3+sum_to(2) -> 3+2+sum_to(1) -> 3+2+1+0 = 6.
+// __noinline__ 禁止将函数展开到调用处, 递归调用消耗线程自己的调用栈.
 __device__ __noinline__ int sum_to(int n) { return n == 0 ? 0 : n + sum_to(n - 1); }
 
+// T0..T31 分别从 n=0..31 开始递归, 返回 0,1,3,6,10,...,496.
 __global__ void device_recursion_kernel(int* out) { out[threadIdx.x] = sum_to(int(threadIdx.x)); }
 int main() {
     int host[32]{}, *device = nullptr;

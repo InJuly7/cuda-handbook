@@ -37,6 +37,8 @@
 
 __global__ void online_softmax_kernel(float* out) {
     int lane = threadIdx.x;
+    // 运行状态 m 为已处理 score 的最大值, s 为以 m 为基准的指数和, y 为未归一化的加权值和.
+    // 初始状态为空集 (m=-inf, s=0, y=0).
     float m = -INFINITY, s = 0, y = 0;
     for (int tile = 0; tile < 2; ++tile) {
         float score = float(lane + tile * 17) / 8;
@@ -50,11 +52,14 @@ __global__ void online_softmax_kernel(float* out) {
             ty += __shfl_xor_sync(0xffffffff, ty, d);
         }
         // 旧分子和分母先按新的最大值重新缩放, 再累加当前 tile 的贡献.
+        // FA 的 online softmax 递推: m_new=max(m_old,m_tile), alpha=exp(m_old-m_new).
+        // S_new=alpha*S_old+sum(exp(score-m_new)), Y_new=alpha*Y_old+sum(exp(score-m_new)*v).
         float old = expf(m - nm);
         s = s * old + ts;
         y = y * old + ty;
         m = nm;
     }
+    // 所有 tile 处理结束才除以累积指数和, 得到完整 softmax(score)*V, 无需保存全部 score 或概率.
     out[lane] = y / s;
 }
 int main() {

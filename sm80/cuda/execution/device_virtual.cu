@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "device virtual function"
   ],
@@ -52,12 +52,18 @@ struct Add : Base {
 struct Multiply : Base {
     __device__ int apply(int x) override { return 2 * x; }
 };
-// 通过 Base* 调用虚函数, 根据 device 上构造的实际对象类型分派到对应实现.
+// Base::apply 声明为 virtual, 因此通过 Base* 调用 apply 时, 由实际指向的派生类对象重载实现.
+// 指向 Add 时计算 x+3, 指向 Multiply 时计算 2*x, 使用同一个 invoke 函数即可调用两种实现.
 __device__ __noinline__ int invoke(Base* fun, int x) { return fun->apply(x); }
 
 __global__ void device_virtual_kernel(int* out) {
     Add a;
     Multiply b;
+    // threadIdx.x % 2 为 0 时选 b (Multiply), 为 1 时选 a (Add).
+    // lane:    T0       T1     T2       T3     ...
+    // fun:     &b       &a     &b       &a     ...
+    // apply:   2*0=0    1+3=4  2*2=4    3+3=6  ...
+    // CUDA device 虚函数调用必须使用在 device 上构造的对象, 这里 a,b 都在 kernel 内构造.
     Base* fun = threadIdx.x % 2 ? static_cast<Base*>(&a) : static_cast<Base*>(&b);
     out[threadIdx.x] = invoke(fun, threadIdx.x);
 }

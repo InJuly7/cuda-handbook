@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / sorting
 
-已学习 0 / 18
+已学习 2 / 18
 
 - [ ] [Stable parallel merge using co-rank](merge_corank.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.merge_corank -->
   - Binary-search co-rank identifies the next item from two sorted arrays; equality favors the left input.
@@ -11,10 +11,10 @@
 - [ ] [Circular shared-memory merge buffers](merge_ring_buffer.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.merge_ring_buffer -->
   - Four-output chunks load bounded input windows into shared ring slots indexed modulo capacity; co-rank locates each next record.
   - 先修 [merge_tiled](merge_tiled.cu), [syncwarp](../../cuda/synchronization/syncwarp.cu)
-- [ ] [Stable radix bit partition](radix_partition.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.radix_partition -->
+- [x] [Stable radix bit partition](radix_partition.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.sorting.radix_partition -->
   - Ballot and popcount compute a stable destination rank within zero and one buckets, without atomics.
   - 先修 [ballot_sync](../../cuda/warp/ballot_sync.cu), [popc](../../cuda/numeric/popc.cu), [scan_exclusive](../scan/scan_exclusive.cu)
-- [ ] [Stable two-bit radix sort](radix_sort.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.radix_sort -->
+- [x] [Stable two-bit radix sort](radix_sort.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.sorting.radix_sort -->
   - Each two-bit pass uses four stable bucket ballots and a shared-memory reorder; the final index order sorts all key bits.
   - 先修 [radix_partition](radix_partition.cu), [syncwarp](../../cuda/synchronization/syncwarp.cu)
 - [ ] [Parallel bottom-up merge sort](merge_sort.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.merge_sort -->

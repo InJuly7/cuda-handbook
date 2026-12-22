@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "scan",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -44,6 +44,8 @@
 __global__ void scan_exclusive_kernel(const int* in, int* out) {
     int t = threadIdx.x, original = in[t], sum = original;
     for (int stride = 1; stride < 32; stride *= 2) {
+        // __shfl_up_sync(mask, value, delta) 从 lane t-delta 读取上一轮的寄存器值.
+        // 所有 32 个 lane 调用 shuffle, 只有 t >= stride 的 lane 才将返回值加入 sum.
         int prior = __shfl_up_sync(0xffffffff, sum, stride);
         if (t >= stride) sum += prior;
     }

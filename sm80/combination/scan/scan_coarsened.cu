@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "scan",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -47,13 +47,15 @@ __global__ void scan_coarsened_kernel(const int* in, int* out) {
     int p[3] = {in[3 * t], 0, 0};
     p[1] = p[0] + in[3 * t + 1];
     p[2] = p[1] + in[3 * t + 2];
+    // 第二阶段只扫描每组的 total, 32 个 lane 并行处理 96 个元素.
     int sum = p[2];
     for (int stride = 1; stride < 32; stride *= 2) {
         int prior = __shfl_up_sync(0xffffffff, sum, stride);
         if (t >= stride) sum += prior;
     }
-    // 从组间 inclusive scan 中减去当前组总和, 得到该组的 exclusive 偏移.
+    // 从组间 inclusive scan 中减去当前组总和, 得到该组的 exclusive offsets.
     int offset = sum - p[2];
+    // 第三阶段将此前所有组的总和加到本组每个前缀结果上.
     for (int j = 0; j < 3; ++j) out[t * 3 + j] = offset + p[j];
 }
 int main() {

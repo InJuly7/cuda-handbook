@@ -43,10 +43,12 @@
 
 __global__ void pdl_produce(int* p) {
     p[threadIdx.x] = threadIdx.x + 7;
+    // primary kernel 的线程声明可触发后续 dependent launch; 全部 block 触发或退出后 successor 可提前启动.
     cudaTriggerProgrammaticLaunchCompletion();
 }
 __global__ void pdl_consume(int* p) {
     int lane = threadIdx.x;
+    // secondary kernel 可先执行独立工作, 在读取 primary 结果前调用此同步等待依赖 kernel 完成.
     cudaGridDependencySynchronize();
     p[lane] *= 3;
 }
@@ -56,6 +58,8 @@ int main() {
     CUDA_CHECK(cudaStreamCreate(&s));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     cudaLaunchAttribute attr{};
+    // cudaLaunchAttributeProgrammaticStreamSerialization 是 enable PDL 的 launch attribute.
+    // 将 programmaticStreamSerializationAllowed 置 1, 后续 kernel 通过 cudaLaunchKernelEx 使用配置.
     attr.id = cudaLaunchAttributeProgrammaticStreamSerialization;
     attr.val.programmaticStreamSerializationAllowed = 1;
     cudaLaunchConfig_t config{};

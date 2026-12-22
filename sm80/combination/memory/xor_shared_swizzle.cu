@@ -37,11 +37,19 @@
 
 __global__ void xor_shared_swizzle_kernel(int* out) {
     __shared__ int tile[4][8];
-    int i = threadIdx.x, r = i / 8, col = i % 8;
+    int i = threadIdx.x;
+    int st_gmem_O_r = i / 8;
+    int st_gmem_O_c = i % 8;
     // 按行使用不同 mask 对列索引做 XOR 置换, 连续执行两次相同 XOR 可恢复原索引.
-    tile[r][col ^ (2 * r)] = i + 1;
+    // 对于 4x8 tile, 各行的列置换 mask 为 0,2,4,6.
+    // 例如 r=2,c=1 映射到物理列 1^4=5; 读写使用同一映射, 各行内部仍是一一对应.
+    int st_smem_A_r = st_gmem_O_r;
+    int st_smem_A_c = st_gmem_O_c ^ (2 * st_smem_A_r);
+    tile[st_smem_A_r][st_smem_A_c] = i + 1;
     __syncwarp();
-    out[i] = tile[r][col ^ (2 * r)];
+    int ld_smem_A_r = st_gmem_O_r;
+    int ld_smem_A_c = st_gmem_O_c ^ (2 * ld_smem_A_r);
+    out[st_gmem_O_r * 8 + st_gmem_O_c] = tile[ld_smem_A_r][ld_smem_A_c];
 }
 int main() {
     int host[32]{}, *device = nullptr;
