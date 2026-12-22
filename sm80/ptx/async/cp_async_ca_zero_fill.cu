@@ -37,6 +37,8 @@
         }                                                                                                   \
     } while (0)
 
+// cp.async.ca.shared.global [dst],[src],4,src-size: .ca 可使用 L1/L2, 拷贝粒度支持 4/8/16 字节.
+// 有效源字节数 src-size 小于拷贝粒度时将剩余字节填零; "r" 为 shared 地址和字节数, "l" 为 global 地址.
 #define CP_ASYNC_CA_ZFILL(dst, src, bytes) asm volatile("cp.async.ca.shared.global [%0], [%1], 4, %2;" ::"r"(dst), "l"(src), "r"(bytes) : "memory")
 #define CP_ASYNC_WAIT_ALL() asm volatile("cp.async.wait_all;" ::: "memory")
 __global__ void cp_async_ca_zero_fill_kernel(unsigned* out) {

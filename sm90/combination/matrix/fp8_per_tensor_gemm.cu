@@ -39,14 +39,19 @@
     } while (0)
 
 __global__ void fp8_per_tensor_gemm_kernel(float* out) {
-    int i = threadIdx.x, r = i / 8, col = i % 8;
+    int i = threadIdx.x;
+    int st_gmem_C_r = i / 8;
+    int st_gmem_C_c = i % 8;
+    // 一 warp 计算 4x8 的 C, 每 lane 负责一个输出元素, K=4; 先在 FP32 中累加量化域的 A*B.
     float sum = 0;
     for (int k = 0; k < 4; ++k) {
-        float a = float(__nv_fp8_e4m3(float(r + k + 1)));
-        float b = float(__nv_fp8_e4m3(float(col % 4 + k + 1)));
+        float a = float(__nv_fp8_e4m3(float(st_gmem_C_r + k + 1)));
+        float b = float(__nv_fp8_e4m3(float(st_gmem_C_c % 4 + k + 1)));
         sum += a * b;
     }
-    out[i] = __bfloat162float(__float2bfloat16(sum * .5f * .25f));
+    // A/B 使用 per-tensor 反量化 scale 0.5 和 0.25, 可将乘积 scale 合并到 GEMM epilogue.
+    // 累加值乘 0.125 后舍入到 BF16, 再转 FP32 供 host 验证.
+    out[st_gmem_C_r * 8 + st_gmem_C_c] = __bfloat162float(__float2bfloat16(sum * .5f * .25f));
 }
 int main() {
     float host[32]{}, *device = nullptr;

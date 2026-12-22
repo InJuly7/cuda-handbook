@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaStreamFireAndForget"
   ],
@@ -47,7 +47,12 @@
 __global__ void device_fire_forget_child_kernel(int* p, int offset) { p[offset + threadIdx.x] = offset + threadIdx.x + 1; }
 __global__ void device_fire_forget_parent_kernel(int* p) {
     if (threadIdx.x == 0) {
-        // Fire-and-forget 子 kernel 的执行顺序没有保证, 因此让它们写入不同的输出区间.
+        // 父 kernel 的 T0 在 GPU 上启动两个子 kernel (CUDA Dynamic Parallelism, CDP2).
+        // cudaStreamFireAndForget 是 device 专用 stream 句柄, 每次提交都独立调度.
+        // offset=0 : child 写 p[0..31]  = 1..32
+        // offset=32: child 写 p[32..63] = 33..64
+        // 两个 child 的先后顺序没有保证, 但写入区间互不重叠, 所以结果与顺序无关.
+        // 父 grid 整体完成时所有 child 也已完成, host 同步后可以读取全部 64 项.
         device_fire_forget_child_kernel<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 0);
         device_fire_forget_child_kernel<<<1, 32, 0, cudaStreamFireAndForget>>>(p, 32);
     }

@@ -42,11 +42,14 @@ __global__ void fp8_scale_tail_kernel(float* out) {
     __shared__ __align__(4) __nv_fp8_e4m3 q[20];
     if (i < 20) q[i] = __nv_fp8_e4m3(-1.f);
     __syncwarp();
+    // 19 个有效元素分为 16 个向量主体和 3 个 scalar tail, 4 个 lane 每次写 4 个 FP8.
+    // __nv_fp8x4_e4m3 占 4 字节, shared q 使用 4 字节对齐以支持 packed store.
     if (i < 4) {
         float x = 4 * i + 1;
         __nv_fp8x4_e4m3 v(make_float4(x * .5f, (x + 1) * .5f, (x + 2) * .5f, (x + 3) * .5f));
         reinterpret_cast<__nv_fp8x4_e4m3*>(q)[i] = v;
     }
+    // tail 只写 q[16..18], 保留 q[19] 的 -1 哨兵值以验证没有覆盖边界.
     if (i < 3) q[16 + i] = __nv_fp8_e4m3((17 + i) * .5f);
     __syncwarp();
     if (i < 20) out[i] = float(q[i]);

@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "sqrt.approx.ftz.f32"
   ],
@@ -37,11 +37,19 @@
         }                                                                                                   \
     } while (0)
 
+// sqrt.approx.ftz.f32 dst, src: 计算 dst=sqrt(src) 的近似值 (平方根), 正常输入为非负数.
+// .f32 表示单精度, .approx 允许近似计算.
+// .ftz (flush-to-zero) 将非规格化数 (0<|x|<2^-126) 的输入或结果置为同符号的零.
+// 例如 +2^-148 被当作 +0.0, 计算 sqrt(+0.0) 得到 +0.0.
+// %0=dst, %1=src, "=f" 指定只写的 FP32 输出寄存器, "f" 指定 FP32 输入寄存器.
 #define SQRT_APPROX_FTZ(dst, src) asm volatile("sqrt.approx.ftz.f32 %0, %1;" : "=f"(dst) : "f"(src))
 __global__ void sqrt_approx_kernel(float* out) {
     float x = float((threadIdx.x % 5 + 1) * (threadIdx.x % 5 + 1));
     float result;
-    // 使用 .approx.ftz 变体计算近似的单精度平方根.
+    // lane:     T0 T1 T2 T3 T4  (每 5 个 lane 重复)
+    // x=k*k:     1  4  9 16 25
+    // sqrt(x):   1  2  3  4  5
+    // k=threadIdx.x%5+1, 本例无非规格化数, host 验证结果与 k 的绝对误差小于 1e-5.
     SQRT_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

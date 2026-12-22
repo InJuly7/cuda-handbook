@@ -41,7 +41,10 @@ __global__ void fp8_block_quant_kernel(float* out) {
     int i = threadIdx.x;
     float x = (i % 16 + 1) * (i < 16 ? 1.f : 2.f);
     float a = fabsf(x);
+    // shuffle 的 width=16 将 warp 分成 T0~15 与 T16~31 两个独立量化组, 分别得到组内 absmax.
     for (int delta = 8; delta; delta /= 2) a = fmaxf(a, __shfl_xor_sync(0xffffffff, a, delta, 16));
+    // E4M3 最大有限值为 448, 反量化 scale=absmax/448; q=FP8(x/scale), x_hat=float(q)*scale.
+    // 两组 absmax 分别为 16 和 32, 对应不同 scale; 实际量化器还需处理 absmax=0.
     float scale = a / 448.f;
     __nv_fp8_e4m3 q(x / scale);
     out[i] = float(q) * scale;

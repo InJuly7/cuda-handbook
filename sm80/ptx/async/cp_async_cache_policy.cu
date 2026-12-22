@@ -38,7 +38,11 @@
         }                                                                                                   \
     } while (0)
 
+// createpolicy.fractional.L2::evict_last.L2::evict_unchanged.b64 policy, fraction 生成 64 位 L2 缓存策略.
+// fraction=1.0 表示使用 primary eviction priority 的比例为 100%, evict_last 提示尽量晚驱逐; "=l" 为 64 位输出.
 #define CREATE_L2_POLICY(policy) asm volatile("createpolicy.fractional.L2::evict_last.L2::evict_unchanged.b64 %0, 1.0;" : "=l"(policy))
+// cp.async.cg.shared.global.L2::cache_hint [dst],[src],16,policy 引用该策略作为缓存提示.
+// "r" 为 shared 32 位地址, 两个 "l" 分别为 global 64 位地址和 64 位 policy; 提示不改变数据语义.
 #define CP_ASYNC_HINT(dst, src, policy) \
     asm volatile("cp.async.cg.shared.global.L2::cache_hint [%0], [%1], 16, %2;" ::"r"(dst), "l"(src), "l"(policy) : "memory")
 #define CP_ASYNC_WAIT_ALL() asm volatile("cp.async.wait_all;" ::: "memory")

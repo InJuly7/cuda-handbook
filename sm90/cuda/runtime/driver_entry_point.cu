@@ -42,6 +42,8 @@
 int main() {
     void* pointer = nullptr;
     cudaDriverEntryPointQueryResult query{};
+    // cudaGetDriverEntryPointByVersion(symbol,&funcPtr,cudaVersion,flags,&status) 查询指定版本的 Driver API 函数地址.
+    // 12000 表示 CUDA 12.0 接口, flags=0 使用默认行为; 除 cudaError_t 外还需检查 query result 和指针.
     CUDA_CHECK(cudaGetDriverEntryPointByVersion("cuTensorMapEncodeTiled", &pointer, 12000, 0, &query));
     verify::require(query == cudaDriverEntryPointSuccess && pointer != nullptr);
 }

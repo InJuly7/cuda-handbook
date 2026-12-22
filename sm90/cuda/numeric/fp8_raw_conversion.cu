@@ -42,7 +42,10 @@
     } while (0)
 
 __global__ void fp8_raw_conversion_kernel(int* out) {
+    // __nv_cvt_float_to_fp8(x, saturation, interpretation) 返回 8 位编码, __NV_SATFINITE 将溢出饱和到最大有限值.
+    // __NV_E4M3 指定 E4M3 格式, 1.0 的编码为 0x38.
     __nv_fp8_storage_t bits = __nv_cvt_float_to_fp8(1.0f, __NV_SATFINITE, __NV_E4M3);
+    // __nv_cvt_fp8_to_halfraw(bits, format) 返回 FP16 原始表示, __half(raw) 构造 half 后可转换到 FP32.
     __half_raw raw = __nv_cvt_fp8_to_halfraw(bits, __NV_E4M3);
     __half value(raw);
     out[threadIdx.x] = bits == 0x38 && __half2float(value) == 1.0f;

@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "warp",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -43,8 +43,11 @@
 
 __global__ void warp_divergence_kernel(int* out) {
     int t = threadIdx.x;
+    // SIMT warp 内 lane 可以依据各自条件选择不同路径; 同一 warp 内的分歧可能降低执行效率.
+    // 这里偶数 lane 和奇数 lane 分别取不同表达式, 随后在共同路径上执行 collective.
     int value = t % 2 == 0 ? t + 10 : t - 10;
     // 各 lane 计算完分支对应的值后, 再共同执行完整 warp 的 shuffle.
+    // 所有 lane 都读取 T1 的 value, 也就是 -9.
     out[t] = __shfl_sync(0xffffffff, value, 1) + value;
 }
 int main() {

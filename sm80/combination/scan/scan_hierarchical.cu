@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "scan",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -44,6 +44,7 @@
 // 阶段 1: 计算各 block 内的前缀和并写出局部总和.
 __global__ void scan_hierarchical_local_scan_kernel(const int* in, int* out, int* totals) {
     int t = threadIdx.x, i = blockIdx.x * 32 + t;
+    // 最后一个 block 只有 5 个有效输入, 其余 lane 用加法单位元 0 补齐, 仍参与 shuffle.
     int sum = i < 101 ? in[i] : 0;
     for (int stride = 1; stride < 32; stride *= 2) {
         int p = __shfl_up_sync(0xffffffff, sum, stride);
@@ -72,6 +73,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&out, sizeof(result)));
     CUDA_CHECK(cudaMalloc(&totals, 4 * sizeof(int)));
     CUDA_CHECK(cudaMemcpy(in, source, sizeof(source), cudaMemcpyHostToDevice));
+    // 三个 kernel 提交到同一 stream, 后一个阶段在前一个阶段完成后执行, 因而可跨 block 使用 totals.
     scan_hierarchical_local_scan_kernel<<<4, 32>>>(in, out, totals);
     CUDA_CHECK(cudaGetLastError());
     scan_hierarchical_totals_scan_kernel<<<1, 1>>>(totals);

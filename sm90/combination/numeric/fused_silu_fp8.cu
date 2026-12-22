@@ -40,6 +40,8 @@
 __global__ void fused_silu_fp8_kernel(float* out) {
     int i = threadIdx.x;
     float gate = float(i % 8 - 4) / 2, up = float(i % 3 + 1);
+    // 融合 SiLU(gate)=gate/(1+exp(-gate)), 再乘 up 和量化乘数 2, 最后只舍入一次为 FP8.
+    // 结果转回 FP32 用于误差验证, 这里保留的是量化域的数值.
     __nv_fp8_e4m3 q((gate / (1 + expf(-gate)) * up) * 2);
     out[i] = float(q);
 }

@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "device printf"
   ],
@@ -42,7 +42,9 @@
     } while (0)
 
 __global__ void device_printf_kernel(int* out) {
-    // device printf 返回处理的参数个数, host 同步操作会刷新缓冲的输出.
+    // 仅 T0 调用 printf, 输出一行 lane=0. GPU printf 先把输出信息写入缓冲区.
+    // 返回值为成功处理的格式参数个数, 此处只有 int(threadIdx.x) 一个参数, 所以 out[0]=1.
+    // 多线程同时 printf 时, 输出行的顺序由 GPU 调度决定.
     if (threadIdx.x == 0) out[0] = printf("lane=%d\n", int(threadIdx.x));
 }
 int main() {
@@ -51,6 +53,7 @@ int main() {
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
     device_printf_kernel<<<1, 32>>>(device);
     CUDA_CHECK(cudaGetLastError());
+    // host 同步等待 kernel 完成, 并刷新 device printf 的缓冲输出.
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 1);

@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "ex2.approx.ftz.f32"
   ],
@@ -37,11 +37,19 @@
         }                                                                                                   \
     } while (0)
 
+// ex2.approx.ftz.f32 dst, src: 计算 dst=2^src 的近似值 (2 为底的指数函数).
+// .f32 表示单精度, .approx 允许近似计算.
+// .ftz (flush-to-zero) 将非规格化数 (0<|x|<2^-126) 的输入或结果置为同符号的零.
+// 例如 +2^-149 被当作 +0.0, 计算 2^0 得到 1.0.
+// %0=dst, %1=src, "=f" 指定只写的 FP32 输出寄存器, "f" 指定 FP32 输入寄存器.
 #define EX2_APPROX_FTZ(dst, src) asm volatile("ex2.approx.ftz.f32 %0, %1;" : "=f"(dst) : "f"(src))
 __global__ void ex2_approx_kernel(float* out) {
     float x = float(threadIdx.x % 5 - 2.0f);
     float result;
-    // 计算以 2 为底的近似指数函数, .ftz 将 subnormal 值冲刷为 0.
+    // lane:  T0     T1     T2     T3     T4   (每 5 个 lane 重复)
+    // x:     -2     -1      0      1      2
+    // 2^x:   0.25   0.5    1.0    2.0    4.0
+    // 输入和结果均无非规格化数, host 使用 exp2 参考值验证绝对误差小于 1e-5.
     EX2_APPROX_FTZ(result, x);
     out[threadIdx.x] = result;
 }

@@ -39,6 +39,8 @@
 __global__ void attention_fp8_probability_kernel(float* out) {
     int i = threadIdx.x;
     float p = float(i % 4 + 1) / 128.f;
+    // softmax 概率通常较小, 先乘 64 再转换为 E4M3, 提高有效表示范围.
+    // 实际 q=FP8(p*64), PV 累加完成后除以 64 恢复概率的比例.
     float q = float(__nv_fp8_e4m3(p * 64));
     float v = float(i % 3 + 1);
     float sum = q * v;

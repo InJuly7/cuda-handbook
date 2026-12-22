@@ -40,9 +40,12 @@
 __global__ void attention_fp8_scales_kernel(float* out) {
     int lane = threadIdx.x;
     float q = float(__nv_fp8_e4m3(2.f)), k = float(__nv_fp8_e4m3(float(lane % 4 + 1)));
+    // q_real=q_fp8*s_q, k_real=k_fp8*s_k; 在 softmax 前对 QK 乘积应用两侧 scale.
+    // 这里 Q scale=0.5, K scale 按 token 取 0.25 或 0.5.
     float score = q * k * .5f * (lane % 2 ? .25f : .5f);
     float m = score;
     for (int d = 16; d; d /= 2) m = fmaxf(m, __shfl_xor_sync(0xffffffff, m, d));
+    // 用 score 的全行最大值稳定 softmax, V 按 head 共用反量化 scale=2, 加权值和与指数和独立归约.
     float s = expf(score - m), y = s * float(__nv_fp8_e4m3(float(lane % 3 + 1))) * 2;
     for (int d = 16; d; d /= 2) {
         s += __shfl_xor_sync(0xffffffff, s, d);

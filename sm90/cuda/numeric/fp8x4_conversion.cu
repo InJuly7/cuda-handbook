@@ -41,8 +41,11 @@
 
 __global__ void fp8x4_conversion_kernel(float* out) {
     float x = float(threadIdx.x % 4);
+    // __nv_fp8x4_e4m3 是四个 E4M3 分量打包的 32 位类型; 可从 float4 或两组 __nv_bfloat162 构造.
+    // 这里奇数 lane 走 FP32 路径, 偶数 lane 走 BF16 pair 路径.
     __nv_fp8x4_e4m3 p = threadIdx.x % 2 ? __nv_fp8x4_e4m3(make_float4(x, x + 1, -x, x + 2))
                                         : __nv_fp8x4_e4m3(__floats2bfloat162_rn(x, x + 1), __floats2bfloat162_rn(-x, x + 2));
+    // 转换运算符将四个 FP8 分量按原顺序解包和扩展回 float4(x,y,z,w).
     float4 y = static_cast<float4>(p);
     out[4 * threadIdx.x] = y.x;
     out[4 * threadIdx.x + 1] = y.y;

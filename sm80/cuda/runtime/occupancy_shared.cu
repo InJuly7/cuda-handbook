@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "runtime",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "dynamic shared memory occupancy"
   ],
@@ -47,19 +47,29 @@
     } while (0)
 
 __global__ void occupancy_shared_kernel(int* out) {
+    // work 的动态 shared memory 大小由 launch 的第三个参数指定 (字节).
     extern __shared__ int work[];
     work[threadIdx.x] = threadIdx.x;
     __syncthreads();
+    // t^1 翻转下标的最低 bit, 让相邻 lane 互换数据: 0<->1, 2<->3, ...
     out[threadIdx.x] = work[threadIdx.x ^ 1];
 }
 int main() {
     int base = 0, more = 0;
-    // 保持 block 大小不变, 比较不同 dynamic shared memory 用量对常驻 block 数的影响.
-    CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&base, occupancy_shared_kernel, 32, 32 * sizeof(int)));
-    CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&more, occupancy_shared_kernel, 32, 16 * 1024));
+    // cudaOccupancyMaxActiveBlocksPerMultiprocessor(&numBlocks, kernel, blockSize, dynamicSMemSize)
+    // 在 host 查询指定 kernel 的理论最大常驻 block 数 (每个 SM), 不会启动 kernel.
+    // blockSize=32 表示每个 block 一个 warp,
+    // dynamicSMemSize 是每个 block 请求的动态 shared 字节数.
+    // base: 32 个线程, 128 B/block (32*sizeof(int));
+    // more: 32 个线程, 16 KiB/block.
+    // 一个 SM 的 shared memory 总量有限, 每个 block 申请更多时, SM 可同时驻留的 block 数可能减少.
+    // 上限也受 SM 的线程数, 寄存器数, block 数等资源约束, 因此只验证 base>=more>0.
+    CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&base, occupancy_shared_kernel, 32, 32 * sizeof(int)));  // 128 B
+    CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&more, occupancy_shared_kernel, 32, 16 * 1024));         // 16 KiB/block.
     verify::require(base >= more && more > 0);
     int host[32]{}, *p = nullptr;
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
+    // 实际启动 1 个 block, 为其预留 16 KiB 动态 shared memory. 本 kernel 只使用前 32 个 int.
     occupancy_shared_kernel<<<1, 32, 16 * 1024>>>(p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());

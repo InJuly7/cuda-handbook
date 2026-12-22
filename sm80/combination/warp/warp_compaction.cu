@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "warp",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -45,9 +45,21 @@
 __global__ void warp_compaction_kernel(const int* in, int* out) {
     unsigned t = threadIdx.x;
     bool keep = in[t] > 0;
+    // __ballot_sync(0xffffffff, keep) 让 32 个 lane 投票, 返回相同的 32 bit mask.
+    // mask 的 bit t 为 1 表示 Tt 的 keep=true, bit 0 对应 T0.
+    // 本例前 10 个 lane 的输入和投票 (其余 lane 继续按相同规律排列):
+    // lane:   T0 T1 T2 T3 T4 T5 T6 T7 T8 T9
+    // in[t]:  -2 -1  0  1  2 -2 -1  0  1  2
+    // keep:    0  0  0  1  1  0  0  0  1  1
+    // mask 的最低 10 bit 从高位到低位写为 0b1100011000.
     unsigned mask = __ballot_sync(0xffffffff, keep);
-    // 统计索引更小的入选 lane 数量, 得到稳定且唯一的紧凑输出位置.
+    // (1u << t) - 1 生成低 t 位全是 1 的掩码,
+    // mask & 掩码只保留 T0..T(t-1) 的投票.
+    // __popc 统计这些 1 bit 的数量, 即当前元素前面有多少个正数, 也就是输出下标.
+    // 例如 T8: 0xff & mask = 0x18 (T3,T4), __popc(0x18)=2, 因此写 out[2]=1.
+    // 入选 lane: T3 T4 T8 T9 ... -> 输出下标: 0 1 2 3 ... , 保持原始顺序.
     if (keep) out[__popc(mask & ((1u << t) - 1))] = in[t];
+    // __popc(mask) 是 32 个 lane 中正数的总数 (12), out[32] 专门保存这个长度.
     if (t == 0) out[32] = __popc(mask);
 }
 int main() {

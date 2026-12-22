@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cuMemCreate",
     "cuMemRelease"
@@ -60,6 +60,7 @@
 int main() {
     CUDA_DRIVER_CHECK(cuInit(0));
     CUDA_CHECK(cudaSetDevice(0));
+    // 指定在 GPU 0 上创建固定位置的物理显存分配, 并查询其最小分配单位 (字节).
     CUmemAllocationProp prop{};
     prop.type = CU_MEM_ALLOCATION_TYPE_PINNED;
     prop.location.type = CU_MEM_LOCATION_TYPE_DEVICE;
@@ -67,10 +68,14 @@ int main() {
     size_t granularity = 0;
     CUDA_DRIVER_CHECK(cuMemGetAllocationGranularity(&granularity, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
     CUmemGenericAllocationHandle handle{};
-    // 按要求的分配粒度创建物理显存 handle, 映射需要另行执行.
+    // cuMemCreate(&handle, size, &prop, flags) 真正申请物理显存.
+    // size=granularity (最小分配单位的 1 倍), prop 指定 GPU 0, flags 必须为 0.
+    // 返回的 handle 是物理分配的标识, 需要 cuMemMap 将它绑定到虚拟地址后才能获得访问地址.
     CUDA_DRIVER_CHECK(cuMemCreate(&handle, granularity, &prop, 0));
     CUmemAllocationProp actual{};
+    // 从 handle 反查分配属性, 验证显存确实位于 GPU 0.
     CUDA_DRIVER_CHECK(cuMemGetAllocationPropertiesFromHandle(&actual, handle));
     verify::require(actual.location.type == CU_MEM_LOCATION_TYPE_DEVICE && actual.location.id == 0);
+    // 释放 handle 引用, 本例没有任何映射或其他引用, 物理显存因此可以回收.
     CUDA_DRIVER_CHECK(cuMemRelease(handle));
 }

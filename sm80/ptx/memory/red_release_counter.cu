@@ -37,6 +37,9 @@
         }                                                                                                   \
     } while (0)
 
+// red.release.global.gpu.add.u32 [addr],value: 对 global 32 位无符号计数器做原子归约加法.
+// .release 提供发布语义, .gpu 作用域覆盖同一 GPU 的线程; red 无返回寄存器.
+// "l"/"r" 对应 64 位地址/32 位 value, memory clobber 约束编译器重排.
 #define RED_RELEASE(addr, value) asm volatile("red.release.global.gpu.add.u32 [%0],%1;" ::"l"(addr), "r"(value) : "memory")
 __global__ void red_release_counter_kernel(int* out) {
     int i = threadIdx.x;

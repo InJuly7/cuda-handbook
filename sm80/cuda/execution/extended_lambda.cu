@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "extended device lambda"
   ],
@@ -44,12 +44,17 @@
 
 template <class F>
 __global__ void extended_lambda_kernel(int* out, F f) {
+    // F 由传入的 lambda 类型推导得到, 每个 lane 用自身编号调用 f(value).
     out[threadIdx.x] = f(int(threadIdx.x));
 }
 int main() {
     int bias = 7, host[32]{}, *p = nullptr;
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
-    // __device__ lambda 在 host 按值捕获 bias, 并在 kernel 内调用.
+    // 需要 nvcc --extended-lambda, 允许在 host 代码中定义带 __device__ 的 lambda.
+    // [bias] 按值捕获: 生成的 lambda 对象 fn 保存 bias 的副本 7, 并随 kernel 参数传给 GPU.
+    // __device__ 指定 fn 的函数体在 GPU 执行. value 由 kernel 传入, bias 来自捕获的副本.
+    // lane:    T0 T1 T2 T3 ...
+    // f(i):     7  9 11 13 ... (2*i+7)
     auto fn = [bias] __device__(int value) { return 2 * value + bias; };
     extended_lambda_kernel<<<1, 32>>>(p, fn);
     CUDA_CHECK(cudaGetLastError());

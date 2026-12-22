@@ -40,6 +40,8 @@ __global__ void persistent_work_queue_kernel(int* out) {
     if (threadIdx.x == 0) {
         int item;
         // 常驻 CTA 从全局计数器不断领取逻辑任务, 直到队列耗尽.
+        // atomicAdd 返回递增前的任务编号, 4 个 CTA 竞争同一计数器但每个编号只由一个 CTA 领取.
+        // 每个 CTA 处理多个 item, 最终计数可以超过任务总数 64, 超出的编号用于退出循环.
         while ((item = atomicAdd(out + 64, 1)) < 64) out[item] = item * item;
     }
 }

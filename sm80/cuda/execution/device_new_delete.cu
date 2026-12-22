@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "execution",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "device new",
     "device delete"
@@ -46,20 +46,25 @@
 struct Value {
     int* state;
     int number;
-    // 构造和析构函数在 device 执行, 通过 state 记录对象的生命周期.
+    // state 指向对象外部的变量, 构造时写 1, 析构时写 3, 用于观察两个函数的执行.
     __device__ Value(int* s, int n) : state(s), number(n) { *state = 1; }
     __device__ ~Value() { *state = 3; }
 };
 
 __global__ void device_new_delete_kernel(int* out) {
     int state = 0;
+    // 每个线程有自己的局部 state, 初值为 0. device new 在 GPU heap 分配对象并调用构造函数.
+    // 例如 T5: new Value(&state, 5) 后 state=1, p->number=5.
     Value* p = new Value(&state, int(threadIdx.x));
     if (p == nullptr) {
         out[threadIdx.x] = -1;
         return;
     }
+    // delete 前将 number 保存到 value.
+    // delete 先执行析构函数 (*state=3), 再释放对象的 heap 内存.
     int value = p->number;
     delete p;
+    // state 和 value 是当前线程仍然有效的局部变量, 因此 T5 最终写入 5+3=8.
     out[threadIdx.x] = value + state;
 }
 int main() {

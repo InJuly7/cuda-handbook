@@ -43,10 +43,18 @@
         }                                                                                                   \
     } while (0)
 
+// mbarrier.init.shared.b64 初始化一个 8 字节对齐的 shared barrier, 设置每 phase 的 arrival count.
+// "r" 为 32 位 shared 地址, 本例 count 固定为 1.
 #define MBARRIER_INIT(addr) asm volatile("mbarrier.init.shared.b64 [%0], 1;" ::"r"(addr) : "memory")
+// fence.mbarrier_init.release.cluster 将 barrier 的初始化发布到 cluster 范围, 再由 cluster 同步建立可见性.
 #define MBARRIER_INIT_RELEASE() asm volatile("fence.mbarrier_init.release.cluster;" ::: "memory")
+// mapa.shared::cluster.u32 dst,src,rank 依据 local shared offset 和目标 CTA rank 得到 remote shared 地址.
+// 三个操作数都是 32 位寄存器 ("=r" 输出, "r" 输入).
 #define MAPA_SHARED(dst, src, rank) asm volatile("mapa.shared::cluster.u32 %0,%1,%2;" : "=r"(dst) : "r"(src), "r"(rank))
+// mbarrier.arrive.shared::cluster.b64 _,[addr] 对远端 CTA 的 barrier 执行 arrival, 丢弃 state token.
 #define MBARRIER_REMOTE_ARRIVE(addr) asm volatile("mbarrier.arrive.shared::cluster.b64 _,[%0];" ::"r"(addr) : "memory")
+// mbarrier.try_wait.parity 检查给定 parity 的 phase 完成状态, 可短暂挂起调用线程; selp 将谓词转换为 0/1.
+// "=r" 为 32 位结果, "r" 为 shared 地址, 此处 phase 固定为 0.
 #define MBARRIER_WAIT(done, addr) \
     asm volatile("{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p,[%1],0;selp.u32 %0,1,0,p; }" : "=r"(done) : "r"(addr) : "memory")
 #define CLUSTER_ARRIVE_RELAXED() asm volatile("barrier.cluster.arrive.relaxed.aligned;" ::: "memory")
@@ -63,6 +71,7 @@ __global__ void __cluster_dims__(2, 1, 1) cluster_barrier_remote_kernel(int* out
     CLUSTER_WAIT();
     if (threadIdx.x == 0) {
         unsigned remote, done;
+        // 两个 CTA 的 T0 各自向 peer 的 barrier arrive, 然后等待自己本地 barrier 的 phase 0 完成.
         MAPA_SHARED(remote, addr, 1 - blockIdx.x);
         MBARRIER_REMOTE_ARRIVE(remote);
         do {

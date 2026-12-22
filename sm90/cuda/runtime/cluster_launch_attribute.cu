@@ -46,11 +46,13 @@ int main() {
     int *p = nullptr, host[4]{};
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     cudaLaunchAttribute a{};
+    // cudaLaunchAttributeClusterDimension 在 runtime 指定 cluster 形状, 可与 cudaLaunchKernelEx 配合.
     a.id = cudaLaunchAttributeClusterDimension;
     a.val.clusterDim.x = 2;
     a.val.clusterDim.y = 1;
     a.val.clusterDim.z = 1;
     cudaLaunchConfig_t cfg{};
+    // grid 仍按 CTA 数指定, 4 个 CTA 按每 cluster 2 个组成 2 个 cluster, rank 分别为 0,1,0,1.
     cfg.gridDim = dim3(4);
     cfg.blockDim = dim3(32);
     cfg.attrs = &a;

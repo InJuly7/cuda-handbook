@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "atomicAdd(double*)"
   ],
@@ -43,7 +43,11 @@
         }                                                                                                   \
     } while (0)
 
-// SM80 的 atomicAdd 支持 double, 传入的增量 1.0 可精确表示.
+// atomicAdd(double* address, double value) 从 CC 6.0 开始支持 FP64.
+// 对 *address 进行原子的读旧值, 加 value, 写回新值, 返回本次加法的旧值.
+// 32 个 lane 共享同一个 out[0], 每个 lane 加 1.0, 原子操作防止并发写回覆盖其他 lane 的增量.
+// 初值为 0.0, 一种可能的更新顺序: 0.0 -> 1.0 -> 2.0 -> ... -> 32.0.
+// lane 的执行顺序不确定, 这里的所有整数中间值均可用 double 精确表示, 最终值始终为 32.0.
 __global__ void atomic_add_double_kernel(double* out) { atomicAdd(out, 1.0); }
 int main() {
     double host[1]{}, *device = nullptr;

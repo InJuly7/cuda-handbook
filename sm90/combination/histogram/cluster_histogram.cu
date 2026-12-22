@@ -42,11 +42,14 @@ __global__ void __cluster_dims__(2, 1, 1) cluster_histogram_kernel(int* out) {
     int lane = threadIdx.x;
     if (lane < 4) bins[lane] = 0;
     __syncthreads();
+    // 各 CTA 先在本地 shared 形成 4 个 histogram bin, 每 bin 接收 8 个 lane 的增量.
     atomicAdd(&bins[(lane + blockIdx.x) % 4], blockIdx.x + 1);
     __syncthreads();
     auto cluster = cooperative_groups::this_cluster();
     cluster.sync();
     if (lane < 4) {
+        // cluster.sync 后可访问其他 CTA 的 DSM bins, rank0 的每 bin=8, rank1=16, 合并为 24.
+        // 最后的 cluster.sync 保证 peer shared 仍存活直到读操作完成.
         int* peer = cluster.map_shared_rank(bins, 1 - cluster.block_rank());
         out[blockIdx.x * 4 + lane] = bins[lane] + peer[lane];
     }

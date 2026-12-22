@@ -1,57 +1,59 @@
 # FA3 学习路线
 
+已学习 46 / 111.
+
 SM80 精选 69 个 (CUDA C++ / API 29 个, PTX 15 个, 组合实验 25 个), 完成后进入 SM90 全部 42 个实验, 共 111 个.
 
 各阶段按原学习编号排列, 保留原编号和编译目标. 初始勾选取自 [LEARNING_ORDER.md](LEARNING_ORDER.md), 此临时清单可手动维护勾选进度.
 
-## SM80 / Ampere (69 个)
+## SM80 / Ampere (46 / 69)
 
-- [ ] 113. [Shared-memory tiled matrix multiplication](sm80/combination/matrix/matmul_tiled.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_tiled -->
-- [ ] 114. [Thread-coarsened matrix multiplication](sm80/combination/matrix/matmul_coarsened.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_coarsened -->
-- [ ] 115. [Coalesced tiled transpose](sm80/combination/memory/transpose_tiled.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.transpose_tiled -->
-- [ ] 117. [Divergent and converged warp branches](sm80/combination/warp/warp_divergence.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.warp_divergence -->
-- [ ] 128. [Shared-memory reduction tree](sm80/combination/reduction/block_reduction.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.block_reduction -->
-- [ ] 129. [Hierarchical coarsened reduction](sm80/combination/reduction/coarsened_reduction.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.coarsened_reduction -->
-- [ ] 130. [Kogge-Stone inclusive scan](sm80/combination/scan/kogge_stone.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.kogge_stone -->
-- [ ] 132. [Inclusive to exclusive prefix scan](sm80/combination/scan/scan_exclusive.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.scan_exclusive -->
-- [ ] 133. [Three-phase coarsened scan](sm80/combination/scan/scan_coarsened.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.scan_coarsened -->
-- [ ] 134. [Multi-block hierarchical prefix scan](sm80/combination/scan/scan_hierarchical.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.scan_hierarchical -->
-- [ ] 135. [Single-launch cooperative scan](sm80/combination/scan/scan_cooperative.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.scan_cooperative -->
-- [ ] 139. [Stable radix bit partition](sm80/combination/sorting/radix_partition.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.radix_partition -->
-- [ ] 140. [Stable two-bit radix sort](sm80/combination/sorting/radix_sort.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.radix_sort -->
-- [ ] 158. [Two-component CUDA vector](sm80/cuda/numeric/float2_vector.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.float2_vector -->
-- [ ] 159. [Array of structures and structure of arrays](sm80/combination/memory/aos_soa.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.aos_soa -->
-- [ ] 162. [Double-buffered CUDA streams](sm80/combination/async/stream_pipeline.cu) - `sm_80`  <!-- lesson: sm80.combination.async.stream_pipeline -->
-- [ ] 164. [Independent device child streams](sm80/cuda/execution/device_fire_forget.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_fire_forget -->
-- [ ] 165. [Warp predicate compaction](sm80/combination/warp/warp_compaction.cu) - `sm_80`  <!-- lesson: sm80.combination.warp.warp_compaction -->
-- [ ] 166. [Reserve GPU virtual address space](sm80/cuda/memory/vmm_reserve.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_reserve -->
-- [ ] 167. [Create physical allocation handle](sm80/cuda/memory/vmm_physical.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_physical -->
-- [ ] 168. [Map physical memory into a virtual range](sm80/cuda/memory/vmm_mapping.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_mapping -->
-- [ ] 169. [Recursive device function](sm80/cuda/execution/device_recursion.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_recursion -->
-- [ ] 170. [Device heap allocation](sm80/cuda/memory/device_malloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.device_malloc -->
-- [ ] 171. [Device printf](sm80/cuda/execution/device_printf.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_printf -->
-- [ ] 172. [CUDA extended lambda](sm80/cuda/execution/extended_lambda.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.extended_lambda -->
-- [ ] 173. [Double precision and FP32 spacing](sm80/cuda/numeric/double_precision.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.double_precision -->
-- [ ] 174. [Double precision atomic sum](sm80/cuda/memory/atomic_add_double.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_add_double -->
-- [ ] 180. [Device-created named stream](sm80/cuda/execution/device_named_stream.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_named_stream -->
-- [ ] 181. [Generic device address space](sm80/cuda/memory/generic_pointer.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.generic_pointer -->
-- [ ] 182. [Device C++ allocation and lifetime](sm80/cuda/execution/device_new_delete.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_new_delete -->
-- [ ] 183. [Device virtual dispatch](sm80/cuda/execution/device_virtual.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_virtual -->
-- [ ] 187. [Shared-memory occupancy limits](sm80/cuda/runtime/occupancy_shared.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
-- [ ] 188. [ex2.approx.ftz.f32](sm80/ptx/numeric/ex2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.ex2_approx -->
-- [ ] 189. [lg2.approx.ftz.f32](sm80/ptx/numeric/lg2_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.lg2_approx -->
-- [ ] 190. [rcp.approx.ftz.f32](sm80/ptx/numeric/rcp_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.rcp_approx -->
-- [ ] 191. [sqrt.approx.ftz.f32](sm80/ptx/numeric/sqrt_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.sqrt_approx -->
-- [ ] 192. [rsqrt.approx.ftz.f32](sm80/ptx/numeric/rsqrt_approx.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.rsqrt_approx -->
-- [ ] 193. [__byte_perm](sm80/cuda/numeric/byte_perm.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.byte_perm -->
-- [ ] 194. [__ffs](sm80/cuda/numeric/ffs.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.ffs -->
-- [ ] 195. [__umulhi](sm80/cuda/numeric/umulhi.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.umulhi -->
-- [ ] 196. [Packed BF16 pair conversion](sm80/cuda/numeric/bfloat162_conversion.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.bfloat162_conversion -->
-- [ ] 197. [FP16/BF16 bit reinterpretation](sm80/cuda/numeric/low_precision_bitcast.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.low_precision_bitcast -->
-- [ ] 198. [atomicOr](sm80/cuda/memory/atomic_or.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.atomic_or -->
-- [ ] 201. [Volatile vector global load](sm80/ptx/memory/ld_global_volatile.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global_volatile -->
-- [ ] 202. [Cache-global vector load](sm80/ptx/memory/ld_global_cg_vector.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.ld_global_cg_vector -->
-- [ ] 203. [cp.async source-size zero fill](sm80/ptx/async/cp_async_zero_fill.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_zero_fill -->
+- [x] 113. [Shared-memory tiled matrix multiplication](sm80/combination/matrix/matmul_tiled.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.matrix.matmul_tiled -->
+- [x] 114. [Thread-coarsened matrix multiplication](sm80/combination/matrix/matmul_coarsened.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.matrix.matmul_coarsened -->
+- [x] 115. [Coalesced tiled transpose](sm80/combination/memory/transpose_tiled.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.memory.transpose_tiled -->
+- [x] 117. [Divergent and converged warp branches](sm80/combination/warp/warp_divergence.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.warp.warp_divergence -->
+- [x] 128. [Shared-memory reduction tree](sm80/combination/reduction/block_reduction.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.reduction.block_reduction -->
+- [x] 129. [Hierarchical coarsened reduction](sm80/combination/reduction/coarsened_reduction.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.reduction.coarsened_reduction -->
+- [x] 130. [Kogge-Stone inclusive scan](sm80/combination/scan/kogge_stone.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.scan.kogge_stone -->
+- [x] 132. [Inclusive to exclusive prefix scan](sm80/combination/scan/scan_exclusive.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.scan.scan_exclusive -->
+- [x] 133. [Three-phase coarsened scan](sm80/combination/scan/scan_coarsened.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.scan.scan_coarsened -->
+- [x] 134. [Multi-block hierarchical prefix scan](sm80/combination/scan/scan_hierarchical.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.scan.scan_hierarchical -->
+- [x] 135. [Single-launch cooperative scan](sm80/combination/scan/scan_cooperative.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.scan.scan_cooperative -->
+- [x] 139. [Stable radix bit partition](sm80/combination/sorting/radix_partition.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.sorting.radix_partition -->
+- [x] 140. [Stable two-bit radix sort](sm80/combination/sorting/radix_sort.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.sorting.radix_sort -->
+- [x] 158. [Two-component CUDA vector](sm80/cuda/numeric/float2_vector.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.float2_vector -->
+- [x] 159. [Array of structures and structure of arrays](sm80/combination/memory/aos_soa.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.memory.aos_soa -->
+- [x] 162. [Double-buffered CUDA streams](sm80/combination/async/stream_pipeline.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.async.stream_pipeline -->
+- [x] 164. [Independent device child streams](sm80/cuda/execution/device_fire_forget.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_fire_forget -->
+- [x] 165. [Warp predicate compaction](sm80/combination/warp/warp_compaction.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.warp.warp_compaction -->
+- [x] 166. [Reserve GPU virtual address space](sm80/cuda/memory/vmm_reserve.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.vmm_reserve -->
+- [x] 167. [Create physical allocation handle](sm80/cuda/memory/vmm_physical.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.vmm_physical -->
+- [x] 168. [Map physical memory into a virtual range](sm80/cuda/memory/vmm_mapping.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.vmm_mapping -->
+- [x] 169. [Recursive device function](sm80/cuda/execution/device_recursion.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_recursion -->
+- [x] 170. [Device heap allocation](sm80/cuda/memory/device_malloc.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.device_malloc -->
+- [x] 171. [Device printf](sm80/cuda/execution/device_printf.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_printf -->
+- [x] 172. [CUDA extended lambda](sm80/cuda/execution/extended_lambda.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.extended_lambda -->
+- [x] 173. [Double precision and FP32 spacing](sm80/cuda/numeric/double_precision.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.double_precision -->
+- [x] 174. [Double precision atomic sum](sm80/cuda/memory/atomic_add_double.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.atomic_add_double -->
+- [x] 180. [Device-created named stream](sm80/cuda/execution/device_named_stream.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_named_stream -->
+- [x] 181. [Generic device address space](sm80/cuda/memory/generic_pointer.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.generic_pointer -->
+- [x] 182. [Device C++ allocation and lifetime](sm80/cuda/execution/device_new_delete.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_new_delete -->
+- [x] 183. [Device virtual dispatch](sm80/cuda/execution/device_virtual.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.execution.device_virtual -->
+- [x] 187. [Shared-memory occupancy limits](sm80/cuda/runtime/occupancy_shared.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.runtime.occupancy_shared -->
+- [x] 188. [ex2.approx.ftz.f32](sm80/ptx/numeric/ex2_approx.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.numeric.ex2_approx -->
+- [x] 189. [lg2.approx.ftz.f32](sm80/ptx/numeric/lg2_approx.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.numeric.lg2_approx -->
+- [x] 190. [rcp.approx.ftz.f32](sm80/ptx/numeric/rcp_approx.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.numeric.rcp_approx -->
+- [x] 191. [sqrt.approx.ftz.f32](sm80/ptx/numeric/sqrt_approx.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.numeric.sqrt_approx -->
+- [x] 192. [rsqrt.approx.ftz.f32](sm80/ptx/numeric/rsqrt_approx.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.numeric.rsqrt_approx -->
+- [x] 193. [__byte_perm](sm80/cuda/numeric/byte_perm.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.byte_perm -->
+- [x] 194. [__ffs](sm80/cuda/numeric/ffs.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.ffs -->
+- [x] 195. [__umulhi](sm80/cuda/numeric/umulhi.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.umulhi -->
+- [x] 196. [Packed BF16 pair conversion](sm80/cuda/numeric/bfloat162_conversion.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.bfloat162_conversion -->
+- [x] 197. [FP16/BF16 bit reinterpretation](sm80/cuda/numeric/low_precision_bitcast.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.low_precision_bitcast -->
+- [x] 198. [atomicOr](sm80/cuda/memory/atomic_or.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.atomic_or -->
+- [x] 201. [Volatile vector global load](sm80/ptx/memory/ld_global_volatile.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.memory.ld_global_volatile -->
+- [x] 202. [Cache-global vector load](sm80/ptx/memory/ld_global_cg_vector.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.memory.ld_global_cg_vector -->
+- [x] 203. [cp.async source-size zero fill](sm80/ptx/async/cp_async_zero_fill.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.async.cp_async_zero_fill -->
 - [ ] 204. [System-scope CAS memory ordering](sm80/ptx/synchronization/atom_cas_memory_order.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.atom_cas_memory_order -->
 - [ ] 205. [Stream-ordered allocation](sm80/cuda/runtime/async_alloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.async_alloc -->
 - [ ] 206. [CUDA pipeline intrinsics](sm80/cuda/async/pipeline_intrinsics.cu) - `sm_80`  <!-- lesson: sm80.cuda.async.pipeline_intrinsics -->
@@ -76,7 +78,7 @@ SM80 精选 69 个 (CUDA C++ / API 29 个, PTX 15 个, 组合实验 25 个), 完
 - [ ] 284. [PTX predicate selection](sm80/ptx/numeric/selp.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.selp -->
 - [ ] 285. [PTX zero-extension conversion](sm80/ptx/numeric/cvt_u64_u32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.cvt_u64_u32 -->
 
-## SM90 / Hopper (42 个)
+## SM90 / Hopper (0 / 42)
 
 - [ ] 286. [mbarrier phase parity](sm90/ptx/synchronization/mbarrier_parity.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.mbarrier_parity -->
 - [ ] 287. [stmatrix](sm90/ptx/matrix/stmatrix.cu) - `sm_90`  <!-- lesson: sm90.ptx.matrix.stmatrix -->

@@ -44,6 +44,8 @@ __global__ void cub_block_scan_kernel(int* out) {
     using Scan = cub::BlockScan<int, 64>;
     __shared__ typename Scan::TempStorage scratch;
     int x = threadIdx.x % 3 + 1, prefix, total;
+    // TempStorage 由全 block 共享; ExclusiveSum(x,prefix,total) 返回本线程之前的前缀和与 block 总和.
+    // 全部 64 个线程参与 collective, 本例由 T0 额外写出 total.
     Scan(scratch).ExclusiveSum(x, prefix, total);
     out[threadIdx.x] = prefix;
     if (threadIdx.x == 0) out[64] = total;

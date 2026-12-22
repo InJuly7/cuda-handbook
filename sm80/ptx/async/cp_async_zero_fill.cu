@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "async",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cp.async.cg source-size"
   ],
@@ -37,7 +37,11 @@
         }                                                                                                   \
     } while (0)
 
+// cp.async.cg.shared.global [dst], [src], cp-size, src-size: .cg 仅使用 L2, cp-size 固定为 16 字节.
+// src-size 指定实际有效源字节数, 剩余目标字节补 0; 地址按拷贝粒度对齐.
+// "r" 传入 32 位 shared 地址与 src-size, "l" 传入 64 位 global 地址; memory clobber 约束编译器重排.
 #define CP_ASYNC_CG_ZFILL(dst, src, valid) asm volatile("cp.async.cg.shared.global [%0], [%1], 16, %2;" ::"r"(dst), "l"(src), "r"(valid) : "memory")
+// wait_all 等价于 commit_group + wait_group 0, 等待本线程的 cp.async 拷贝完成.
 #define CP_ASYNC_WAIT_ALL() asm volatile("cp.async.wait_all;" ::: "memory")
 __global__ void cp_async_zero_fill_kernel(unsigned* out) {
     __shared__ __align__(16) unsigned tile[32 * 4];

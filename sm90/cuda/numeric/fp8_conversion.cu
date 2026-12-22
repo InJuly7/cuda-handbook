@@ -41,6 +41,8 @@
     } while (0)
 
 __global__ void fp8_conversion_kernel(int* out) {
+    // E4M3 为 1 sign + 4 exponent + 3 mantissa, 最大有限值 448; E5M2 为 1+5+2, 最大有限值 57344.
+    // 构造函数从 FP32 舍入为 FP8 (饱和到有限值), float(obj) 将保存的值扩展回 FP32.
     __nv_fp8_e4m3 a(1.5f);
     __nv_fp8_e5m2 b(2.0f);
     out[threadIdx.x] = float(a) == 1.5f && float(b) == 2.0f;

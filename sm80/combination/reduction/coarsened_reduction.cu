@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "reduction",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -46,7 +46,8 @@ __global__ void coarsened_reduction_kernel(const int* in, int* out) {
     __shared__ int s[32];
     int t = threadIdx.x, partial = 0;
     // 每个线程先在寄存器中累加多个输入元素, 然后进行 block 归约.
-    for (int i = blockIdx.x * 32 + t; i < 257; i += gridDim.x * 32) partial += in[i];
+    // 3 个 block 共 96 个线程, grid-stride 步长为 96, 覆盖全部 257 个输入.
+    for (int i = blockIdx.x * 32 + t; i < 257; i += gridDim.x * blockDim.x) partial += in[i];
     s[t] = partial;
     __syncthreads();
     for (int stride = 16; stride > 0; stride /= 2) {
