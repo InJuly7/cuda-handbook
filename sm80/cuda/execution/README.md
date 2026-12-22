@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / execution
 
-已学习 7 / 16
+已学习 9 / 16
 
 - [x] [Thread and block indices](thread_index.cu) - `sm_80` 12-20 17:31 <!-- lesson: sm80.cuda.execution.thread_index -->
   - threadIdx.x ranges from 0 to blockDim.x - 1; blockIdx.x ranges from 0 to gridDim.x - 1. / blockIdx.x * blockDim.x + threadIdx.x gives the global index in a 1D launch.
@@ -22,10 +22,10 @@
 - [x] [Multidimensional launches](dim3.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.execution.dim3 -->
   - dim3 describes 3D grid and block sizes; x is the fastest-varying thread dimension.
   - 先修 [thread_index](thread_index.cu), [grid_dim](grid_dim.cu)
-- [ ] [Device-side kernel launch](device_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_launch -->
+- [x] [Device-side kernel launch](device_launch.cu) - `sm_80` 12-22 08:22 <!-- lesson: sm80.cuda.execution.device_launch -->
   - A parent thread launches a child grid with data-dependent dimensions. Host synchronization waits for the complete hierarchy.
   - 先修 [function_qualifiers](function_qualifiers.cu), [dim3](dim3.cu)
-- [ ] [CDP2 tail launch](device_tail_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_tail_launch -->
+- [x] [CDP2 tail launch](device_tail_launch.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.execution.device_tail_launch -->
   - A tail-launch child executes after prior child work completes; it can safely consume global memory written by those children.
   - 先修 [device_launch](device_launch.cu)
 - [ ] [Independent device child streams](device_fire_forget.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_fire_forget -->

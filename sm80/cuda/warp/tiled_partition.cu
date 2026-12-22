@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "warp",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cooperative_groups::tiled_partition"
   ],
@@ -45,18 +45,24 @@
 
 namespace cg = cooperative_groups;
 __global__ void tiled_partition_kernel(int* out) {
-    // cg::tiled_partition<8>(parent): 把 32 线程的 block 划分为四个 8 线程的 tile.
-    // Tile 0 = T0~T7, Tile 1 = T8~T15, Tile 2 = T16~T23, Tile 3 = T24~T31.
+    // cg::tiled_partition<8>(parent): 把 64 线程的 block 划分为 8 个 tile, 每个 warp 包含 4 个 tile.
+    //
+    // Warp 0  [ T0~ T7] [ T8~T15] [T16~T23] [T24~T31]
+    //           Tile 0    Tile 1    Tile 2    Tile 3
+    //
+    // Warp 1  [T32~T39] [T40~T47] [T48~T55] [T56~T63]
+    //           Tile 4    Tile 5    Tile 6    Tile 7
+    //
     // 每个 tile 中的 thread_rank() 都从 0 开始, 范围为 0~7.
     auto tile = cg::tiled_partition<8>(cg::this_thread_block());
-    // tile.shfl(value, src_rank): 从当前 tile 中 rank=src_rank 的线程读取 value.
-    // src_rank=0, 所以 T0~T7 读到 0, T8~T15 读到 8, T16~T23 读到 16, T24~T31 读到 24.
+    // tile.shfl(value, src_rank): 从当前 tile 中 src_rank 的线程读取 value.
+    // src_rank=0, 所以 Tile 0~7 中的线程分别读到 0, 8, 16, 24, 32, 40, 48, 56.
     out[threadIdx.x] = tile.shfl(int(threadIdx.x), 0);
 }
 int main() {
-    int host[32]{}, *p = nullptr;
+    int host[64]{}, *p = nullptr;
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
-    tiled_partition_kernel<<<1, 32>>>(p);
+    tiled_partition_kernel<<<1, 64>>>(p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));

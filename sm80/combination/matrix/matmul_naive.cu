@@ -43,7 +43,7 @@
 
 __global__ void matmul_naive_kernel(const int* in, int* out) {
     // C=A*B, A 为 5x9, B 为 9x7, C 为 5x7, 均按 row-major 存储.
-    // r 和 c 分别是线程负责的 C 行列坐标. 两个 4x8 block 覆盖 8 列和 8 行.
+    // r 和 c 分别是线程负责的矩阵 C 行列坐标. 两个 4x8 block 覆盖 8 列和 8 行.
     int c = blockIdx.x * blockDim.x + threadIdx.x, r = blockIdx.y * blockDim.y + threadIdx.y;
     // C 的有效范围为 r<5 且 c<7, 越界线程直接返回.
     if (r >= 5 || c >= 7) return;

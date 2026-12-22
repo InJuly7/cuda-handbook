@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "runtime",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaDeviceSetLimit",
     "cudaDeviceGetLimit"
@@ -55,5 +55,6 @@ int main() {
     CUDA_CHECK(cudaDeviceSetLimit(cudaLimitDevRuntimePendingLaunchCount, old));
     // CUDA runtime 可能根据设备要求调整请求值, 再次查询实际限额并验证 actual >= old.
     CUDA_CHECK(cudaDeviceGetLimit(&actual, cudaLimitDevRuntimePendingLaunchCount));
+    // old 是当前配置的最大 pending launch 数量, 设备允许的上限可能更高.
     verify::require(actual >= old);
 }

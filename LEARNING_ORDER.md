@@ -1,6 +1,6 @@
 # 完整学习顺序
 
-<details><summary>Ampere / SM80 (90 / 285)</summary>
+<details><summary>Ampere / SM80 (111 / 285)</summary>
 
 - [x] 001. [Device allocation and free](sm80/cuda/runtime/malloc.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.malloc -->
 - [x] 002. [Host and device copies](sm80/cuda/runtime/memcpy.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.memcpy -->
@@ -92,27 +92,27 @@
 - [x] 088. [Unified virtual addresses](sm80/cuda/runtime/unified_addressing.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.runtime.unified_addressing -->
 - [x] 089. [Managed memory](sm80/cuda/memory/managed_memory.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.managed_memory -->
 - [x] 090. [Managed global symbol](sm80/cuda/memory/managed_symbol.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.cuda.memory.managed_symbol -->
-- [ ] 091. [Peer-access capability](sm80/cuda/runtime/peer_access_query.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.peer_access_query -->
-- [ ] 092. [Non-blocking stream](sm80/cuda/runtime/stream_flags.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_flags -->
-- [ ] 093. [Cross-stream event dependency](sm80/cuda/runtime/stream_wait_event.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
-- [ ] 094. [Stream priorities](sm80/cuda/runtime/stream_priority.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.stream_priority -->
-- [ ] 095. [Cooperative thread block](sm80/cuda/synchronization/cooperative_block.cu) - `sm_80`  <!-- lesson: sm80.cuda.synchronization.cooperative_block -->
-- [ ] 096. [Cooperative tile partition](sm80/cuda/warp/tiled_partition.cu) - `sm_80`  <!-- lesson: sm80.cuda.warp.tiled_partition -->
-- [ ] 097. [Cooperative grid synchronization](sm80/cuda/synchronization/cooperative_grid.cu) - `sm_80`  <!-- lesson: sm80.cuda.synchronization.cooperative_grid -->
-- [ ] 098. [Device-side kernel launch](sm80/cuda/execution/device_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_launch -->
-- [ ] 099. [CDP2 tail launch](sm80/cuda/execution/device_tail_launch.cu) - `sm_80`  <!-- lesson: sm80.cuda.execution.device_tail_launch -->
-- [ ] 100. [Device launch pool limit](sm80/cuda/runtime/pending_launch_limit.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
-- [ ] 101. [__sinf](sm80/cuda/numeric/sinf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sinf -->
-- [ ] 102. [__cosf](sm80/cuda/numeric/cosf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.cosf -->
-- [ ] 103. [rsqrtf](sm80/cuda/numeric/rsqrtf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.rsqrtf -->
-- [ ] 104. [sqrtf](sm80/cuda/numeric/sqrtf.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.sqrtf -->
-- [ ] 105. [Explicit addition rounding](sm80/cuda/numeric/rounding_modes.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.rounding_modes -->
-- [ ] 106. [Floating-point special values](sm80/cuda/numeric/ieee_special.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.ieee_special -->
-- [ ] 107. [Population count](sm80/cuda/numeric/popc.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.popc -->
-- [ ] 108. [Count leading zero bits](sm80/cuda/numeric/clz.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.clz -->
-- [ ] 109. [Grid-stride loop](sm80/combination/execution/grid_stride.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.grid_stride -->
-- [ ] 110. [Independent pixel conversion](sm80/combination/image/grayscale.cu) - `sm_80`  <!-- lesson: sm80.combination.image.grayscale -->
-- [ ] 111. [Neighborhood average with boundary checks](sm80/combination/image/image_blur.cu) - `sm_80`  <!-- lesson: sm80.combination.image.image_blur -->
+- [x] 091. [Peer-access capability](sm80/cuda/runtime/peer_access_query.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.peer_access_query -->
+- [x] 092. [Non-blocking stream](sm80/cuda/runtime/stream_flags.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.stream_flags -->
+- [x] 093. [Cross-stream event dependency](sm80/cuda/runtime/stream_wait_event.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.stream_wait_event -->
+- [x] 094. [Stream priorities](sm80/cuda/runtime/stream_priority.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.runtime.stream_priority -->
+- [x] 095. [Cooperative thread block](sm80/cuda/synchronization/cooperative_block.cu) - `sm_80` 12-22 08:00 <!-- lesson: sm80.cuda.synchronization.cooperative_block -->
+- [x] 096. [Cooperative tile partition](sm80/cuda/warp/tiled_partition.cu) - `sm_80` 12-22 08:22 <!-- lesson: sm80.cuda.warp.tiled_partition -->
+- [x] 097. [Cooperative grid synchronization](sm80/cuda/synchronization/cooperative_grid.cu) - `sm_80` 12-22 08:22 <!-- lesson: sm80.cuda.synchronization.cooperative_grid -->
+- [x] 098. [Device-side kernel launch](sm80/cuda/execution/device_launch.cu) - `sm_80` 12-22 08:22 <!-- lesson: sm80.cuda.execution.device_launch -->
+- [x] 099. [CDP2 tail launch](sm80/cuda/execution/device_tail_launch.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.execution.device_tail_launch -->
+- [x] 100. [Device launch pool limit](sm80/cuda/runtime/pending_launch_limit.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.runtime.pending_launch_limit -->
+- [x] 101. [__sinf](sm80/cuda/numeric/sinf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.sinf -->
+- [x] 102. [__cosf](sm80/cuda/numeric/cosf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.cosf -->
+- [x] 103. [rsqrtf](sm80/cuda/numeric/rsqrtf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.rsqrtf -->
+- [x] 104. [sqrtf](sm80/cuda/numeric/sqrtf.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.sqrtf -->
+- [x] 105. [Explicit addition rounding](sm80/cuda/numeric/rounding_modes.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.rounding_modes -->
+- [x] 106. [Floating-point special values](sm80/cuda/numeric/ieee_special.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.ieee_special -->
+- [x] 107. [Population count](sm80/cuda/numeric/popc.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.popc -->
+- [x] 108. [Count leading zero bits](sm80/cuda/numeric/clz.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.cuda.numeric.clz -->
+- [x] 109. [Grid-stride loop](sm80/combination/execution/grid_stride.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.combination.execution.grid_stride -->
+- [x] 110. [Independent pixel conversion](sm80/combination/image/grayscale.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.combination.image.grayscale -->
+- [x] 111. [Neighborhood average with boundary checks](sm80/combination/image/image_blur.cu) - `sm_80` 12-22 10:15 <!-- lesson: sm80.combination.image.image_blur -->
 - [ ] 112. [One thread per matrix output](sm80/combination/matrix/matmul_naive.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_naive -->
 - [ ] 113. [Shared-memory tiled matrix multiplication](sm80/combination/matrix/matmul_tiled.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_tiled -->
 - [ ] 114. [Thread-coarsened matrix multiplication](sm80/combination/matrix/matmul_coarsened.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.matmul_coarsened -->
