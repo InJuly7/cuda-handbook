@@ -36,12 +36,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void histogram_rank_threshold_kernel(int* out) {
+__global__ void histogram_rank_threshold_kernel(const int* in, int* out) {
     __shared__ int h[8];
     int lane = threadIdx.x;
     if (lane < 8) h[lane] = 0;
     __syncwarp();
-    atomicAdd(&h[lane % 8], 1);
+    atomicAdd(&h[in[lane]], 1);
     __syncwarp();
     int v = lane < 8 ? h[lane] : 0, s = v;
     for (int d = 1; d < 32; d *= 2) {
@@ -57,9 +57,14 @@ __global__ void histogram_rank_threshold_kernel(int* out) {
 }
 int main() {
     int host[3]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 8;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    histogram_rank_threshold_kernel<<<1, 32>>>(device);
+    histogram_rank_threshold_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -67,4 +72,5 @@ int main() {
     verify::equal(host, ref);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

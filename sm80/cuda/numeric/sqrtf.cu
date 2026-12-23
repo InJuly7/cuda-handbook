@@ -45,17 +45,17 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void sqrtf_kernel(float* out) {
+__global__ void sqrtf_kernel(float input, float* out) {
     // sqrtf(x): 计算 float 类型 x 的非负平方根, 返回 float.
     // 每个 lane 传入 x=9.0f, 3.0f*3.0f=9.0f, 因此输出 3.0f.
     // 3.0f 可精确表示, host 对 32 个结果执行精确相等验证.
-    out[threadIdx.x] = sqrtf(9.0f);
+    out[threadIdx.x] = sqrtf(input);
 }
 int main() {
     float host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    sqrtf_kernel<<<1, 32>>>(device);
+    sqrtf_kernel<<<1, 32>>>(9.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

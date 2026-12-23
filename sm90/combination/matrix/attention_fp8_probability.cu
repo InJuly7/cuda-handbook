@@ -36,22 +36,33 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void attention_fp8_probability_kernel(float* out) {
+__global__ void attention_fp8_probability_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float p = float(i % 4 + 1) / 128.f;
-    // softmax 概率通常较小, 先乘 64 再转换为 E4M3, 提高有效表示范围.
-    // 实际 q=FP8(p*64), PV 累加完成后除以 64 恢复概率的比例.
+    float p = in[i];
+    // 本例直接给定 p=(i%4+1)/128 (32 项之和为 0.625), 用于单独验证 PV 的概率量化步骤.
+    // lane:        T0       T1        T2        T3        (每 4 个 lane 重复)
+    // p:           1/128    2/128     3/128     4/128
+    // p*64:        0.5      1         1.5       2
+    // q 编码:      0x30     0x38      0x3C      0x40
+    // 先把较小的概率放大再量化, 使它们更远离 FP8 下溢区, 本例放大后的值都可精确表示.
     float q = float(__nv_fp8_e4m3(p * 64));
-    float v = float(i % 3 + 1);
+    float v = in[32 + i];
+    // q=FP8(p*64), 先累加 sum(q*v), 最后统一除以 64 恢复概率的放大比例.
     float sum = q * v;
     for (int d = 16; d; d /= 2) sum += __shfl_xor_sync(0xffffffff, sum, d);
+    // 每个 lane 都得到相同的加权和 sum=78.5, 除以 64 得到 1.2265625, host 用原始 p 直接计算 sum(p*v) 验证.
     out[i] = sum / 64.f;
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i < 32 ? float(i % 4 + 1) / 128.f : float((i - 32) % 3 + 1);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    attention_fp8_probability_kernel<<<1, 32>>>(device);
+    attention_fp8_probability_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -60,4 +71,5 @@ int main() {
     verify::all_equal(host, v);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

@@ -41,13 +41,13 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half_to_integer_kernel(float* out) {
+__global__ void half_to_integer_kernel(float value, int integer, float* out) {
     // __half2int_rz(h): 将 half 转为 int, _rz = Round toward Zero (向零舍入).
     // -2.75 的小数部分被截去, 转换结果是 -2.
     // __int2half_rn(i): 将 int 转为 half, _rn 表示最近偶数舍入. 输入 2 得到 half 2.
     // __half2float(h) 将 half 扩展为 FP32, 所以两项相加是 -2.0f + 2.0f = 0.0f.
     // 向零舍入符合截去小数部分的行为, 负数 -2.75 也向 0 的方向变为 -2.
-    out[threadIdx.x] = float(__half2int_rz(__float2half(-2.75f))) + __half2float(__int2half_rn(2));
+    out[threadIdx.x] = float(__half2int_rz(__float2half(value))) + __half2float(__int2half_rn(integer));
 }
 
 int main() {
@@ -56,7 +56,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    half_to_integer_kernel<<<1, 32>>>(device);
+    half_to_integer_kernel<<<1, 32>>>(-2.75f, 2, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

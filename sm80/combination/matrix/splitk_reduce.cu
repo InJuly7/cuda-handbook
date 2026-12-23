@@ -35,18 +35,32 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void splitk_reduce_kernel(float* out) {
+__global__ void splitk_reduce_kernel(const float* A, const float* B, float* out) {
     int i = threadIdx.x, row = i / 8, col = i % 8;
     // 分别累加两个互不重叠的 K 区间, 最后对部分结果求和.
     float parts[2] = {0, 0};
-    for (int k = 0; k < 8; ++k) parts[k / 4] += (row + k + 1) * (col - k + 2);
+    for (int k = 0; k < 8; ++k) {
+        int ld_gmem_A_r = row, ld_gmem_A_c = k;
+        int ld_gmem_B_r = k, ld_gmem_B_c = col;
+        parts[k / 4] += A[ld_gmem_A_r * 8 + ld_gmem_A_c] * B[ld_gmem_B_r * 8 + ld_gmem_B_c];
+    }
     out[i] = parts[0] + parts[1];
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_A[32];
+    for (int i = 0; i < 32; ++i) host_A[i] = i / 8 + i % 8 + 1;
+    float* device_A = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_A, sizeof(host_A)));
+    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
+    float host_B[64];
+    for (int i = 0; i < 64; ++i) host_B[i] = i % 8 - i / 8 + 2;
+    float* device_B = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_B, sizeof(host_B)));
+    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    splitk_reduce_kernel<<<1, 32>>>(device);
+    splitk_reduce_kernel<<<1, 32>>>(device_A, device_B, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -57,4 +71,6 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_A));
+    CUDA_CHECK(cudaFree(device_B));
 }

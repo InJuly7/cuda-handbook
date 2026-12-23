@@ -40,13 +40,13 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void bfloat16_conversion_kernel(float* out) {
+__global__ void bfloat16_conversion_kernel(float input, float* out) {
     // BF16 (bfloat16) 是 16 位浮点数, 1 位符号, 8 位指数和 7 位尾数字段.
     // 它保留 FP32 的指数位宽度, 因此数值范围接近 FP32, 但有效精度更低.
     // __float2bfloat16(a): a 为 FP32 值, 返回按最近偶数舍入的 __nv_bfloat16.
     // __bfloat162float(h): 将 BF16 值精确扩展为 FP32.
     // 1.5 可以精确表示, 来回转换后仍为 1.5.
-    out[threadIdx.x] = __bfloat162float(__float2bfloat16(1.5f));
+    out[threadIdx.x] = __bfloat162float(__float2bfloat16(input));
 }
 
 int main() {
@@ -55,7 +55,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    bfloat16_conversion_kernel<<<1, 32>>>(device);
+    bfloat16_conversion_kernel<<<1, 32>>>(1.5f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

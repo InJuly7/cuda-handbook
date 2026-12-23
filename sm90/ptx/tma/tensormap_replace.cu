@@ -69,23 +69,27 @@
                  : "memory")
 // fence.proxy.async.shared::cta 建立 CTA shared 的 generic/async proxy 访问顺序, memory clobber 约束编译器重排.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
-// tensormap.replace.tile.global_address.shared::cta.b1024.b64 [desc],addr: 修改 shared 中 1024-bit tensor map 的 global base.
-// 两个 "l" 为 64 位 descriptor 地址和 64 位新 base.
+// tensormap.replace.tile.global_address.shared::cta.b1024.b64 [desc],addr: 替换 shared 中 tensor map 的 global 基地址.
+// .tile 指 tiled tensor map, .b1024 表示描述符 1024 bit=128 B, .b64 表示字段值为 64 bit.
+// 两个 "l" 分别指定 64 位 shared descriptor 地址和 64 位新 global 基地址.
 #define TENSORMAP_ADDRESS(shared, gmem) \
     asm volatile("tensormap.replace.tile.global_address.shared::cta.b1024.b64 [%0],%1;" ::"l"(shared), "l"(gmem) : "memory")
-// global_dim 修改指定维度的元素数; "n" 为立即数维度编号, "r" 为 32 位元素数.
+// global_dim 修改指定维度的元素数 (维号 0 表示最内层列, 1 表示行); "n" 为立即数维号, "r" 为 32 位新元素数.
 #define TENSORMAP_DIM(shared, dim, value) \
     asm volatile("tensormap.replace.tile.global_dim.shared::cta.b1024.b32 [%0],%1,%2;" ::"l"(shared), "n"(dim), "r"(value) : "memory")
-// global_stride 修改较高维度的字节 stride; "n" 为立即数编号, "l" 为 64 位 stride.
+// global_stride 修改较高维度的字节 stride, ordinal=0 对应相邻行的字节距离; "n" 为立即数序号, "l" 为 64 位 stride.
 #define TENSORMAP_STRIDE(shared, dim, stride) \
     asm volatile("tensormap.replace.tile.global_stride.shared::cta.b1024.b64 [%0],%1,%2;" ::"l"(shared), "n"(dim), "l"(stride) : "memory")
-// cp_fenceproxy 将 shared 中 128 字节描述符拷贝到 global 并 release 到 tensormap proxy.
-// .sync.aligned 要求 warp 共同执行; "l" 为 64 位 destination 和 source 地址.
-// fence.proxy.tensormap::generic.acquire.gpu 获取描述符更新, 让后续 TMA 使用已发布的内容.
+// tensormap.cp_fenceproxy...release.gpu.sync.aligned 将 shared 中 128 B 描述符拷贝到 global, 发布给 tensormap proxy.
+// .sync.aligned 要求 warp 所有 lane 一致执行; 两个 "l" 为 64 位 global 目的和 shared 源地址.
+// fence.proxy.tensormap::generic.acquire.gpu [addr],128 获取同一描述符的 release 更新, 让随后 TMA 使用新内容.
+// tensor map 是 TMA 的地址描述符; 修改描述符的同步和之后等待 TMA 搬运的数据完成是两个不同步骤.
 #define TENSORMAP_PUBLISH(gmem, shared)                                                                                                           \
     asm volatile("tensormap.cp_fenceproxy.global.shared::cta.tensormap::generic.release.gpu.sync.aligned [%0],[%1],128;" ::"l"(gmem), "l"(shared) \
                  : "memory")
 #define TENSORMAP_ACQUIRE(gmem) asm volatile("fence.proxy.tensormap::generic.acquire.gpu [%0],128;" ::"l"(gmem) : "memory")
+// TMA_LOAD 根据 map 和 (x,y)=(列,行) 加载 box 指定的 2D tile, 完成时更新 bar 的 tx-count.
+// dst, x, y, bar 是 32 位 "r" 操作数; map 为 64 位 "l" 地址.
 #define TMA_LOAD(dst, map, x, y, bar)                                                                                              \
     asm volatile("cp.async.bulk.tensor.2d.shared::cluster.global.mbarrier::complete_tx::bytes [%0],[%1,{%2,%3}],[%4];" ::"r"(dst), \
                  "l"(map),                                                                                                         \
@@ -101,8 +105,13 @@ __global__ void tensormap_replace_kernel(const __grid_constant__ CUtensorMap ori
     unsigned ba = static_cast<unsigned>(__cvta_generic_to_shared(&b));
     if (threadIdx.x == 0) {
         desc = original;
-        // 原 map 为 4x16, 行 stride=64 字节; 将 base 改为 data, 行数改为 2, 行 stride 改为 128 字节.
-        // box 仍为 4x16, 因此 TMA load 包含 2 行有效数据及 2 行越界零填充.
+        // 初始 host 描述符: base=base, dims={16列,4行}, stride=64 B, box={16,4}.
+        // T0 在 shared 中修改其副本: base=data, dims={16列,2行}, stride=128 B (32 个 int), box 仍为 {16,4}.
+        // 因此目标 tile 依然有 4 行, 但源只允许 2 行; 根据新描述符从 data 的物理下标读取:
+        // row0: data[0..15]   -> [1,2,...,16]
+        // row1: data[32..47]  -> [33,34,...,48]
+        // row2: 越界          -> [0,0,...,0]
+        // row3: 越界          -> [0,0,...,0]
         TENSORMAP_ADDRESS(sa, data);
         TENSORMAP_DIM(sa, 1, 2);
         TENSORMAP_STRIDE(sa, 0, 128ull);
@@ -110,11 +119,13 @@ __global__ void tensormap_replace_kernel(const __grid_constant__ CUtensorMap ori
         FENCE_PROXY_ASYNC_SHARED();
     }
     __syncwarp();
-    // warp 同步后全体一起发布 descriptor, 随后 acquire 后由 T0 发起 TMA load.
+    // 等待 T0 修改完 desc 和初始化 b, 整个 warp 一起把 desc 拷贝到 published 并 release.
+    // TENSORMAP_ACQUIRE 建立描述符访问顺序, T0 随后使用 published 作为新 map 发起 TMA.
     TENSORMAP_PUBLISH(published, sa);
     TENSORMAP_ACQUIRE(published);
     if (threadIdx.x == 0) {
         MBARRIER_EXPECT(ba, 256);
+        // tile 包含 64 个 int, 即使有两行越界填零, 完成机制仍登记完整 tile 的 256 B.
         int ld_gmem_A_r = 0;
         int ld_gmem_A_c = 0;
         int st_smem_A_r = 0;
@@ -123,6 +134,7 @@ __global__ void tensormap_replace_kernel(const __grid_constant__ CUtensorMap ori
         TMA_LOAD(addr, published, ld_gmem_A_c, ld_gmem_A_r, ba);
     }
     unsigned done;
+    // 每个 lane 等待 phase0 完成, 确认 TMA 已将有效数据和越界零写入 shared 后再读回.
     do {
         MBARRIER_WAIT(done, ba, 0);
     } while (!done);

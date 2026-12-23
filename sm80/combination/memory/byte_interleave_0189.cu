@@ -35,8 +35,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void byte_interleave_0189_kernel(unsigned* out) {
-    unsigned x = 0x03020100u, y = 0x0b0a0908u;
+__global__ void byte_interleave_0189_kernel(unsigned x, unsigned y, unsigned* out) {
     // 选择器 0x5410 和 0x7632 分别合并两个源寄存器的低, 高两个字节.
     out[2 * threadIdx.x] = __byte_perm(x, y, 0x5410);
     out[2 * threadIdx.x + 1] = __byte_perm(x, y, 0x7632);
@@ -45,7 +44,7 @@ int main() {
     unsigned host[64]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    byte_interleave_0189_kernel<<<1, 32>>>(device);
+    byte_interleave_0189_kernel<<<1, 32>>>(0x03020100u, 0x0b0a0908u, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

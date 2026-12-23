@@ -46,9 +46,8 @@
         : "=r"(packed)                                         \
         : "f"(b), "f"(a))
 
-__global__ void cvt_fp4_kernel(unsigned* out) {
+__global__ void cvt_fp4_kernel(float a, float b, unsigned* out) {
     unsigned packed;
-    float a = 1.0f, b = 2.0f;
     CVT_E2M1X2_F32(packed, b, a);
     out[threadIdx.x] = packed;
 }
@@ -59,7 +58,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    cvt_fp4_kernel<<<1, 32>>>(device);
+    cvt_fp4_kernel<<<1, 32>>>(1.0f, 2.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

@@ -41,14 +41,16 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void pdl_produce(int* p) {
-    p[threadIdx.x] = threadIdx.x + 7;
-    // primary kernel 的线程声明可触发后续 dependent launch; 全部 block 触发或退出后 successor 可提前启动.
+__global__ void pdl_produce(const int* in, int* p) {
+    p[threadIdx.x] = in[threadIdx.x];
+    // primary 的每个线程先写入 p[i]=i+7. 此调用声明本 block 已允许 dependent kernel 提前启动.
+    // CUDA 规定所有 primary block 已触发 (或已退出) 后, 调度器可以启动 secondary, 并不保证一定重叠执行.
     cudaTriggerProgrammaticLaunchCompletion();
 }
 __global__ void pdl_consume(int* p) {
     int lane = threadIdx.x;
-    // secondary kernel 可先执行独立工作, 在读取 primary 结果前调用此同步等待依赖 kernel 完成.
+    // secondary 允许在 primary 完成之前启动, 但在读取 p[lane] 之前必须等待其依赖的数据可用.
+    // cudaGridDependencySynchronize() 等待同一 stream 中相关的 primary grid 完成并使其内存写入可见.
     cudaGridDependencySynchronize();
     p[lane] *= 3;
 }
@@ -56,10 +58,15 @@ int main() {
     int *p = nullptr, host[32]{};
     cudaStream_t s;
     CUDA_CHECK(cudaStreamCreate(&s));
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i + 7;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     cudaLaunchAttribute attr{};
-    // cudaLaunchAttributeProgrammaticStreamSerialization 是 enable PDL 的 launch attribute.
-    // 将 programmaticStreamSerializationAllowed 置 1, 后续 kernel 通过 cudaLaunchKernelEx 使用配置.
+    // cudaLaunchAttributeProgrammaticStreamSerialization 开启 Programmatic Dependent Launch (PDL).
+    // programmaticStreamSerializationAllowed=1 允许该 kernel 在同一 stream 的此前 kernel 尚未结束时启动.
     attr.id = cudaLaunchAttributeProgrammaticStreamSerialization;
     attr.val.programmaticStreamSerializationAllowed = 1;
     cudaLaunchConfig_t config{};
@@ -68,11 +75,17 @@ int main() {
     config.stream = s;
     config.attrs = &attr;
     config.numAttrs = 1;
-    CUDA_CHECK(cudaLaunchKernelEx(&config, pdl_produce, p));
+    // 同一个 stream 提交 primary 和 secondary, 可重叠的时序:
+    // produce: 写 p[0..31] -> trigger -> 退出
+    // consume:                   提前启动 -> dependency synchronize -> p[i]*=3 -> 退出
+    // 本例没有可重叠的独立计算, 重点验证显式依赖等待. 最终 p=[21,24,...,114].
+    CUDA_CHECK(cudaLaunchKernelEx(&config, pdl_produce, device_in, p));
     CUDA_CHECK(cudaLaunchKernelEx(&config, pdl_consume, p));
+    // host 等待整条 stream 的两个 kernel 完成, 再回传并验证结果.
     CUDA_CHECK(cudaStreamSynchronize(s));
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return (i + 7) * 3; });
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_in));
     CUDA_CHECK(cudaStreamDestroy(s));
 }

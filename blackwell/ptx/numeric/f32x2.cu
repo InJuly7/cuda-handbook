@@ -41,9 +41,9 @@
 
 #define MUL_F32X2(dst, a, b) asm volatile("mul.f32x2 %0,%1,%2;" : "=l"(dst) : "l"(a), "l"(b))
 #define FMA_F32X2(dst, a, b, c) asm volatile("fma.rn.f32x2 %0,%1,%2,%3;" : "=l"(dst) : "l"(a), "l"(b), "l"(c))
-__global__ void f32x2_kernel(float* out) {
+__global__ void f32x2_kernel(const float2* in, float2 b, float2 c, float* out) {
     int i = threadIdx.x;
-    float2 a = make_float2(i + 1, i + 2), b = make_float2(2, 3), c = make_float2(1, 4);
+    float2 a = in[i];
     auto pack = [](float2 v) { return (static_cast<unsigned long long>(__float_as_uint(v.y)) << 32) | __float_as_uint(v.x); };
     unsigned long long product, result;
     MUL_F32X2(product, pack(a), pack(b));
@@ -55,9 +55,14 @@ __global__ void f32x2_kernel(float* out) {
 }
 int main() {
     float host[128]{}, *device = nullptr;
+    float2 host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = make_float2(i + 1, i + 2);
+    float2* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    f32x2_kernel<<<1, 32>>>(device);
+    f32x2_kernel<<<1, 32>>>(device_in, make_float2(2, 3), make_float2(1, 4), device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -67,4 +72,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

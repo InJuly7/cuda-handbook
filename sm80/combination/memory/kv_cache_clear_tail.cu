@@ -37,14 +37,14 @@
 
 __global__ void kv_cache_clear_tail_kernel(int* out) {
     int i = threadIdx.x;
-    out[i] = i + 1;
-    __syncwarp();
     // 只清除当前 cache page 的尾部, 保留每行 8 个元素的前两行有效数据.
     if (i / 8 >= 2) out[i] = 0;
 }
 int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    for (int i = 0; i < 32; ++i) host[i] = i + 1;
+    CUDA_CHECK(cudaMemcpy(device, host, sizeof(host), cudaMemcpyHostToDevice));
 
     kv_cache_clear_tail_kernel<<<1, 32>>>(device);
     CUDA_CHECK(cudaGetLastError());

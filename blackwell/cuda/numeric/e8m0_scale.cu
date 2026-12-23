@@ -38,21 +38,27 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void e8m0_scale_kernel(int* out) {
+__global__ void e8m0_scale_kernel(const float* in, int* out) {
     int i = threadIdx.x;
-    float x = ldexpf(1.f, i % 8 - 4);
+    float x = in[i];
     out[2 * i] = __nv_cvt_float_to_e8m0(x, __NV_SATFINITE, cudaRoundPosInf);
     out[2 * i + 1] = __nv_cvt_float_to_e8m0(x * 1.5f, __NV_SATFINITE, cudaRoundPosInf);
 }
 int main() {
     int host[64]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = std::ldexp(1.f, i % 8 - 4);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    e8m0_scale_kernel<<<1, 32>>>(device);
+    e8m0_scale_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return 123 + i / 2 % 8 + i % 2; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

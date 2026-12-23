@@ -54,9 +54,8 @@
         : "=r"(RD0), "=r"(RD1)                                      \
         : "r"(RA0), "r"(RA1), "r"(RA2), "r"(RA3), "r"(RB0), "r"(RB1), "r"(RC0), "r"(RC1))
 
-__global__ void mma_sync_f16_kernel(int* out) {
+__global__ void mma_sync_f16_kernel(unsigned a, unsigned b, unsigned c, int* out) {
     // 0x3c00 = FP16 的 1.0, 0x4000 = 2.0, 将相同的两个 half 位模式打包进一个 unsigned.
-    unsigned a = 0x3c003c00u, b = 0x40004000u, c = 0x3c003c00u;
     unsigned d0, d1;
     // MMA 输入片段布局. Tn 表示 lane n, .l/.h 分别表示一个 packed 32 位寄存器的低/高 16 位.
     // a0~a3, b0~b1 表示宏的 RA0~RA3, RB0~RB1 操作数. a0~a3 均传入 a, b0~b1 均传入 b.
@@ -149,7 +148,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    mma_sync_f16_kernel<<<1, 32>>>(device);
+    mma_sync_f16_kernel<<<1, 32>>>(0x3c003c00u, 0x40004000u, 0x3c003c00u, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

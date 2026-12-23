@@ -68,21 +68,26 @@ __device__ void atomicMaxFloat(int* address, float value) {
         old = observed;
     }
 }
-__global__ void atomic_max_float_kernel(int* out) {
+__global__ void atomic_max_float_kernel(const float* in, int* out) {
     // out == p, 指向同一块设备内存. kernel 启动时 *out = -1027080192 (0xc2c80000).
     // 32 个 lane 各自传入 float 类型的 value, 取值为 -16.0f, -15.0f, ..., 15.0f.
     // lane 0 的 value = -16.0f (0xc1800000), lane 31 的 value = 15.0f (0x41700000).
-    atomicMaxFloat(out, float(int(threadIdx.x) - 16));
+    atomicMaxFloat(out, in[threadIdx.x]);
 }
 int main() {
     int* p = nullptr;
     // input = -100.0f, 其 32 位二进制内容为 0xc2c80000.
     float input = -100, output = 0;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(i - 16);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(int)));
     // cudaMemcpy 原样复制 input 的 4 字节数据到设备内存 p, 不进行数值类型转换.
     CUDA_CHECK(cudaMemcpy(p, &input, sizeof(input), cudaMemcpyHostToDevice));
     // p 是 int*, 因此设备端 *p 的 int 数值为 -1027080192 (0xc2c80000).
-    atomic_max_float_kernel<<<1, 32>>>(p);
+    atomic_max_float_kernel<<<1, 32>>>(device_in, p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     // kernel 执行结束后, 设备端 *p = 1097859072 (0x41700000).
@@ -90,4 +95,5 @@ int main() {
     CUDA_CHECK(cudaMemcpy(&output, p, sizeof(output), cudaMemcpyDeviceToHost));
     verify::require(output == 15);
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_in));
 }

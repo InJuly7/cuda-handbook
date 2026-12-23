@@ -37,19 +37,26 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fused_silu_fp8_kernel(float* out) {
+__global__ void fused_silu_fp8_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float gate = float(i % 8 - 4) / 2, up = float(i % 3 + 1);
-    // 融合 SiLU(gate)=gate/(1+exp(-gate)), 再乘 up 和量化乘数 2, 最后只舍入一次为 FP8.
-    // 结果转回 FP32 用于误差验证, 这里保留的是量化域的数值.
+    float gate = in[i], up = in[32 + i];
+    // SiLU(gate)=gate*sigmoid(gate)=gate/(1+exp(-gate)), 再乘 up (门控乘法) 和量化乘数 2.
+    // 例如 T6: gate=(6-4)/2=1, up=6%3+1=1, 结果为 2/(1+exp(-1)) 约 1.46212.
+    // 该结果转换为 E4M3 时舍入为 1.5, 此处直接在同一个 kernel 中完成计算和量化, 不写中间数组.
+    // float(q) 解码量化域数值, 本例输出仍含乘数 2, host 按同一尺度比较 FP8 误差.
     __nv_fp8_e4m3 q((gate / (1 + expf(-gate)) * up) * 2);
     out[i] = float(q);
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i < 32 ? float(i % 8 - 4) / 2 : float((i - 32) % 3 + 1);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    fused_silu_fp8_kernel<<<1, 32>>>(device);
+    fused_silu_fp8_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -60,4 +67,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

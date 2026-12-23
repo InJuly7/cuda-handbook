@@ -43,12 +43,17 @@
     } while (0)
 
 template <class F>
-__global__ void extended_lambda_kernel(int* out, F f) {
-    // F 由传入的 lambda 类型推导得到, 每个 lane 用自身编号调用 f(value).
-    out[threadIdx.x] = f(int(threadIdx.x));
+__global__ void extended_lambda_kernel(const int* in, int* out, F f) {
+    // F 由传入的 lambda 类型推导得到, 每个 lane 读取输入并调用 f(value).
+    out[threadIdx.x] = f(in[threadIdx.x]);
 }
 int main() {
     int bias = 7, host[32]{}, *p = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     // 需要 nvcc --extended-lambda, 允许在 host 代码中定义带 __device__ 的 lambda.
     // [bias] 按值捕获: 生成的 lambda 对象 fn 保存 bias 的副本 7, 并随 kernel 参数传给 GPU.
@@ -56,10 +61,11 @@ int main() {
     // lane:    T0 T1 T2 T3 ...
     // f(i):     7  9 11 13 ... (2*i+7)
     auto fn = [bias] __device__(int value) { return 2 * value + bias; };
-    extended_lambda_kernel<<<1, 32>>>(p, fn);
+    extended_lambda_kernel<<<1, 32>>>(device_in, p, fn);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return 2 * i + 7; });
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_in));
 }

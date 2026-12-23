@@ -35,9 +35,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void attention_sparse_tiles_kernel(int* out) {
+__global__ void attention_sparse_tiles_kernel(const int* in, int* out) {
     int i = threadIdx.x;
-    bool active = (i % 5 == 0 || i % 7 == 0);
+    bool active = in[i];
     unsigned mask = __ballot_sync(0xffffffff, active);
     if (active) {
         unsigned prior = (1u << i) - 1;
@@ -48,9 +48,14 @@ __global__ void attention_sparse_tiles_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 5 == 0 || i % 7 == 0;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    attention_sparse_tiles_kernel<<<1, 32>>>(device);
+    attention_sparse_tiles_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -62,4 +67,5 @@ int main() {
     verify::require(host[31] == count);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

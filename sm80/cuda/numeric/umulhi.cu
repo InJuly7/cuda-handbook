@@ -44,16 +44,22 @@
 //  减去 3     = 0x00000000 | 00000003
 //  乘积       = 0x00000002 | fffffffd
 //  乘积 >> 32 = 0x00000002, 即 __umulhi(0xffffffffu, 3u) = 2.
-__global__ void umulhi_kernel(unsigned* out) { out[threadIdx.x] = __umulhi(0xffffffffu, threadIdx.x + 1); }
+__global__ void umulhi_kernel(const unsigned* in, unsigned* out) { out[threadIdx.x] = __umulhi(0xffffffffu, in[threadIdx.x]); }
 int main() {
     unsigned host[32]{}, *device = nullptr;
+    unsigned host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i + 1;
+    unsigned* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    umulhi_kernel<<<1, 32>>>(device);
+    umulhi_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return static_cast<unsigned>((0xffffffffull * (i + 1)) >> 32); });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

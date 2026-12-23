@@ -36,8 +36,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void warp_reduce_kernel(int* out) {
-    int value = threadIdx.x + 1;
+__global__ void warp_reduce_kernel(const int* in, int* out) {
+    int value = in[threadIdx.x];
     // 初始 value 为每个 lane 的输入值 1~32,
     // __shfl_xor_sync(0xffffffff, value, mask) 读取同伴的当前部分和.
     // 第一个参数 0xffffffff 是参与线程掩码,
@@ -50,11 +50,17 @@ __global__ void warp_reduce_kernel(int* out) {
 }
 int main() {
     int *device = nullptr, host[32]{};
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i + 1;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
-    warp_reduce_kernel<<<1, 32>>>(device);
+    warp_reduce_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 528);
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

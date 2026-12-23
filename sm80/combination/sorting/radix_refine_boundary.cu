@@ -36,12 +36,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void radix_refine_boundary_kernel(float* out) {
+__global__ void radix_refine_boundary_kernel(const float* in, float* out) {
     __shared__ int hist[2048];
     __shared__ unsigned prefix;
     __shared__ int remaining;
     int lane = threadIdx.x;
-    float x = 1.0f + float((lane * 11) % 32) * .00001f;
+    float x = in[lane];
     unsigned key = ~__float_as_uint(x) & 0x7fffffffu;
     if (lane == 0) {
         prefix = 0;
@@ -75,13 +75,19 @@ __global__ void radix_refine_boundary_kernel(float* out) {
 }
 int main() {
     float host[1]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = 1.0f + float((i * 11) % 32) * .00001f;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    radix_refine_boundary_kernel<<<1, 32>>>(device);
+    radix_refine_boundary_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::require(host[0] == 1.f + 24 * .00001f);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

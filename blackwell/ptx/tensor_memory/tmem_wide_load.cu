@@ -75,7 +75,7 @@
                  : "=r"(R[0]), "=r"(R[1]), "=r"(R[2]), "=r"(R[3]), "=r"(R[4]), "=r"(R[5]), "=r"(R[6]), "=r"(R[7]) \
                  : "r"(addr)                                                                                      \
                  : "memory")
-__global__ void tmem_wide_load_kernel(int* out) {
+__global__ void tmem_wide_load_kernel(unsigned value, int* out) {
     __shared__ unsigned base;
     int t = threadIdx.x;
     if (t < 32) {
@@ -84,7 +84,7 @@ __global__ void tmem_wide_load_kernel(int* out) {
     }
     __syncthreads();
     unsigned addr = base + ((t / 32) * 32u << 16);
-    for (int col = 0; col < 32; ++col) TCGEN05_ST(addr + col, 0x13579u);
+    for (int col = 0; col < 32; ++col) TCGEN05_ST(addr + col, value);
     TCGEN05_WAIT_ST();
     unsigned a[8], b[16], c[8];
     TCGEN05_LD_16X256_X2(a, addr);
@@ -104,7 +104,7 @@ __global__ void tmem_wide_load_kernel(int* out) {
 int main() {
     int *p = nullptr, host[128]{};
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
-    tmem_wide_load_kernel<<<1, 128>>>(p);
+    tmem_wide_load_kernel<<<1, 128>>>(0x13579u, p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));

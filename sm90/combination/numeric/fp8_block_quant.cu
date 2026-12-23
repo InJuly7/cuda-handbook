@@ -37,24 +37,36 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fp8_block_quant_kernel(float* out) {
+__global__ void fp8_block_quant_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float x = (i % 16 + 1) * (i < 16 ? 1.f : 2.f);
+    float x = in[i];
     float a = fabsf(x);
-    // shuffle 的 width=16 将 warp 分成 T0~15 与 T16~31 两个独立量化组, 分别得到组内 absmax.
+    // 32 个 lane 分为两个独立的量化块:
+    // T0..15:  x=[1,2,...,16], 绝对值最大值 absmax=16
+    // T16..31: x=[2,4,...,32], 绝对值最大值 absmax=32
+    // __shfl_xor_sync 的 width=16 限定在各自 16 lane 子组, 4 轮 XOR max 得到组内共享的 absmax.
     for (int delta = 8; delta; delta /= 2) a = fmaxf(a, __shfl_xor_sync(0xffffffff, a, delta, 16));
-    // E4M3 最大有限值为 448, 反量化 scale=absmax/448; q=FP8(x/scale), x_hat=float(q)*scale.
-    // 两组 absmax 分别为 16 和 32, 对应不同 scale; 实际量化器还需处理 absmax=0.
+    // E4M3 最大有限值 448, 反量化 scale=absmax/448, 因此组内最大值量化后正好映射到 448.
+    // 量化: q=FP8(x/scale), 反量化: x_hat=float(q)*scale.
+    // group0 scale=16/448=1/28, group1 scale=32/448=1/14.
+    // 例如 T2 x=3: x/scale=84, E4M3 最近偶数舍入为 80, 反量化约 2.85714, 允许量化误差.
+    // T18 x=6: x/scale 同样为 84, 但反量化约 5.71429. 若 absmax=0, 实际量化器需避免除零.
     float scale = a / 448.f;
     __nv_fp8_e4m3 q(x / scale);
     out[i] = float(q) * scale;
+    // 每组第一个 lane 保存反量化 scale 到 out[32] 或 out[33], 其余位置保存反量化后的数据.
     if (i % 16 == 0) out[32 + i / 16] = scale;
 }
 int main() {
     float host[34]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = (i % 16 + 1) * (i < 16 ? 1.f : 2.f);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    fp8_block_quant_kernel<<<1, 32>>>(device);
+    fp8_block_quant_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -65,4 +77,5 @@ int main() {
     verify::check_indices(2, [&](int i) { return std::abs(host[32 + i] - 16 * (i + 1) / 448.f) < 1e-6f; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

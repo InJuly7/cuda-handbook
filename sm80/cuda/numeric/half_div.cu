@@ -39,12 +39,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half_div_kernel(float* out) {
+__global__ void half_div_kernel(float a, float b, float* out) {
     // __hdiv(a, b) 接收两个 half 操作数, 计算 a / b, 返回 half 类型的商.
     // a: 被除数 (3.0). b: 除数 (2.0).
     // __float2half 将输入转为 half, __half2float 将商转为 FP32 供结果验证.
     // 3.0 / 2.0 = 1.5, 可在 half 中精确表示.
-    out[threadIdx.x] = __half2float(__hdiv(__float2half(3.0f), __float2half(2.0f)));
+    out[threadIdx.x] = __half2float(__hdiv(__float2half(a), __float2half(b)));
 }
 
 int main() {
@@ -53,7 +53,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    half_div_kernel<<<1, 32>>>(device);
+    half_div_kernel<<<1, 32>>>(3.0f, 2.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

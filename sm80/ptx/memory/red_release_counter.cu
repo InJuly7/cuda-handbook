@@ -37,21 +37,22 @@
         }                                                                                                   \
     } while (0)
 
-// red.release.global.gpu.add.u32 [addr],value: 对 global 32 位无符号计数器做原子归约加法.
-// .release 提供发布语义, .gpu 作用域覆盖同一 GPU 的线程; red 无返回寄存器.
-// "l"/"r" 对应 64 位地址/32 位 value, memory clobber 约束编译器重排.
+// red.release.global.gpu.add.u32 [addr],value: 原子读取 *addr, 加 value 并写回 32 位无符号结果.
+// red 与 atom.add 的区别是指令没有用于返回旧值的目的寄存器, 只更新内存.
+// .global 指 global memory, .gpu 指同一 GPU 的线程作用域, .release 可通过该原子操作发布此前的内存写入.
+// 配对的 acquire 观察到发布值后, 能读取已发布的数据; 本例只验证原子计数, 未使用消费者读取其他数据.
+// %0=addr ("l", 64 位地址), %1=value ("r", 32 位加数), memory clobber 约束编译器内存重排.
 #define RED_RELEASE(addr, value) asm volatile("red.release.global.gpu.add.u32 [%0],%1;" ::"l"(addr), "r"(value) : "memory")
 __global__ void red_release_counter_kernel(int* out) {
-    int i = threadIdx.x;
-    if (i == 0) out[0] = 0;
-    __syncwarp();
-    // 执行 GPU scope 的 release 原子加法, 不使用返回旧值的目标寄存器.
+    // 32 个 lane 都给同一个 out[0] 加 1, 原子更新确保每次增量都会计入最终结果.
+    // 一种更新顺序: 0 -> 1 -> 2 -> ... -> 32, host 在 cudaDeviceSynchronize 后验证计数为 32.
     RED_RELEASE(out, 1);
     __syncwarp();
 }
 int main() {
     int host[1]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
     red_release_counter_kernel<<<1, 32>>>(device);
     CUDA_CHECK(cudaGetLastError());

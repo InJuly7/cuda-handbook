@@ -35,11 +35,11 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void stem_v_norm_down_kernel(float* out) {
+__global__ void stem_v_norm_down_kernel(const float* in, float* out) {
     int lane = threadIdx.x;
     float m = 0;
     for (int row = 0; row < 4; ++row) {
-        float x = float(lane % 4 + row + 1), ss = x * x;
+        float x = in[row * 32 + lane], ss = x * x;
         for (int d = 16; d; d /= 2) ss += __shfl_xor_sync(0xffffffff, ss, d);
         // 在采样行中不断更新最大的 L2 norm.
         m = fmaxf(m, sqrtf(ss));
@@ -48,9 +48,14 @@ __global__ void stem_v_norm_down_kernel(float* out) {
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[128];
+    for (int i = 0; i < 128; ++i) host_in[i] = float((i % 32) % 4 + i / 32 + 1);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    stem_v_norm_down_kernel<<<1, 32>>>(device);
+    stem_v_norm_down_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -63,4 +68,5 @@ int main() {
     verify::all_near(host, best, 1e-5f);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

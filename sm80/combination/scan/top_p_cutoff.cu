@@ -35,9 +35,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void top_p_cutoff_kernel(int* out) {
+__global__ void top_p_cutoff_kernel(const float* in, int* out) {
     int lane = threadIdx.x;
-    float p = float(32 - lane) / 528.f, s = p;
+    float p = in[lane], s = p;
     for (int d = 1; d < 32; d *= 2) {
         float prior = __shfl_up_sync(0xffffffff, s, d);
         if (lane >= d) s += prior;
@@ -48,9 +48,14 @@ __global__ void top_p_cutoff_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(32 - i) / 528.f;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    top_p_cutoff_kernel<<<1, 32>>>(device);
+    top_p_cutoff_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -60,4 +65,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

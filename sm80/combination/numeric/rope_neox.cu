@@ -36,9 +36,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void rope_neox_kernel(float* out) {
+__global__ void rope_neox_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float x = i + 1, y = 2 * i + 3;
+    float x = in[i], y = in[32 + i];
     float a = .05f * i, c = cosf(a), s = sinf(a);
     // 从 head 的前半部分和后半部分取一对分量, 使用相同的 sin 和 cos 进行旋转.
     out[i] = x * c - y * s;
@@ -46,9 +46,14 @@ __global__ void rope_neox_kernel(float* out) {
 }
 int main() {
     float host[64]{}, *device = nullptr;
+    float host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i < 32 ? i + 1 : 2 * (i - 32) + 3;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    rope_neox_kernel<<<1, 32>>>(device);
+    rope_neox_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -58,4 +63,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

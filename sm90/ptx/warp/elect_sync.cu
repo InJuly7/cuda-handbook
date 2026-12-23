@@ -37,13 +37,16 @@
         }                                                                                                   \
     } while (0)
 
-// elect.sync leader|p, membermask 从参与的 lane 中选出一个 leader, p 只在获选 lane 为 true.
-// _ 丢弃 leader 编号; selp 将 p 转为 0/1, "r" 为 32 位 mask, "=r" 为返回值.
+// elect.sync leader|p,membermask 从 mask 指定的 lane 中选出唯一 leader, 所有参与 lane 得到相同的 leader 编号.
+// p 仅在被选中的 lane 为 true, 其他为 false, leader 的具体编号不需要由调用者指定.
+// _ 丢弃 leader 编号, selp 将谓词转为 selected=1/0, %0=selected ("=r"), %1=membermask ("r", 32 位掩码).
 #define ELECT_SYNC(selected, mask) asm volatile("{ .reg .pred p; elect.sync _|p,%1; selp.u32 %0,1,0,p; }" : "=r"(selected) : "r"(mask))
 __global__ void elect_sync_kernel(int* out) {
     unsigned selected;
+    // bit i 对应 Ti, 0xffffffff 表示 32 个 lane 全部参加选举, 恰好一个 lane 的 selected=1.
     ELECT_SYNC(selected, 0xffffffffu);
-    // 所有 32 个 lane 使用同一 full mask, reduce_add 汇总获选标志, 应恰好为 1.
+    // 例如若 T0 被选中, selected 为 [1,0,0,...]; 选中哪个 lane 均由指令决定.
+    // __reduce_add_sync 把 32 个 selected 相加并把和返回给每个 lane, 结果必须为 1.
     int sum = __reduce_add_sync(0xffffffff, selected);
     out[threadIdx.x] = sum;
 }

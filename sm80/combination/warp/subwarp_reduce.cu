@@ -35,9 +35,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void subwarp_reduce_kernel(int* out) {
+__global__ void subwarp_reduce_kernel(const int* in, int* out) {
     int lane = threadIdx.x;
-    int a = lane, b = lane;
+    int a = in[lane], b = a;
     // XOR mask 1 和 2 改变 lane 的低两位, 对连续四个 lane 进行归约.
     for (int bit = 1; bit <= 2; bit *= 2) a += __shfl_xor_sync(0xffffffff, a, bit);
     // Mask 4, 8 和 16 改变 lane 的高位, 对 lane % 4 相同的线程进行归约.
@@ -47,9 +47,14 @@ __global__ void subwarp_reduce_kernel(int* out) {
 }
 int main() {
     int host[64]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    subwarp_reduce_kernel<<<1, 32>>>(device);
+    subwarp_reduce_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -59,4 +64,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

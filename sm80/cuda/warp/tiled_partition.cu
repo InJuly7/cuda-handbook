@@ -44,7 +44,7 @@
     } while (0)
 
 namespace cg = cooperative_groups;
-__global__ void tiled_partition_kernel(int* out) {
+__global__ void tiled_partition_kernel(const int* in, int* out) {
     // cg::tiled_partition<8>(parent): 把 64 线程的 block 划分为 8 个 tile, 每个 warp 包含 4 个 tile.
     //
     // Warp 0  [ T0~ T7] [ T8~T15] [T16~T23] [T24~T31]
@@ -57,15 +57,21 @@ __global__ void tiled_partition_kernel(int* out) {
     auto tile = cg::tiled_partition<8>(cg::this_thread_block());
     // tile.shfl(value, src_rank): 从当前 tile 中 src_rank 的线程读取 value.
     // src_rank=0, 所以 Tile 0~7 中的线程分别读到 0, 8, 16, 24, 32, 40, 48, 56.
-    out[threadIdx.x] = tile.shfl(int(threadIdx.x), 0);
+    out[threadIdx.x] = tile.shfl(in[threadIdx.x], 0);
 }
 int main() {
     int host[64]{}, *p = nullptr;
+    int host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
-    tiled_partition_kernel<<<1, 64>>>(p);
+    tiled_partition_kernel<<<1, 64>>>(device_in, p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return i / 8 * 8; });
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_in));
 }

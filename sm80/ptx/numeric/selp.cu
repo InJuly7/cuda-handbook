@@ -38,21 +38,26 @@
         }                                                                                                   \
     } while (0)
 
-// setp.lt.u32 p,lane,16 将无符号比较结果写入谓词 p; selp.u32 dst,a,b,p 在 p 为 true 时取 a, 否则取 b.
-// 局部 {} 作用域内声明 .pred 寄存器, "=r"/"r" 分别为 32 位输出/输入.
+// setp.lt.u32 p,lane,16: .lt 表示小于比较, .u32 表示无符号 32 位操作数, 将 lane<16 的布尔值写入 .pred 寄存器 p.
+// selp.u32 dst,a,b,p: 按谓词 p 选择一个 32 位无符号值写到 dst, 等价于 dst=p?a:b, 不产生 PTX 条件跳转.
+// asm 内的 {} 限定局部谓词寄存器 p 的作用域, %0=dst, %1=lane, %2=a, %3=b.
+// "=r" 指定只写的 32 位输出寄存器, "r" 指定 32 位输入寄存器.
 #define SELP_BY_LANE(dst, lane, a, b) asm volatile("{.reg .pred p; setp.lt.u32 p,%1,16;selp.u32 %0,%2,%3,p;}" : "=r"(dst) : "r"(lane), "r"(a), "r"(b))
-__global__ void selp_kernel(int* out) {
+__global__ void selp_kernel(int a, int b, int* out) {
     int i = threadIdx.x;
     int result;
-    // setp 生成 lane < 16 的谓词, selp 在 true 时选 7, 否则选 19.
-    SELP_BY_LANE(result, i, 7, 19);
+    // 每个 lane 分别进行 setp 和 selp, 此处 a=7,b=19.
+    // lane:     T0 ... T15 | T16 ... T31
+    // p:         1 ...   1 |   0 ...   0
+    // result:    7 ...   7 |  19 ...  19
+    SELP_BY_LANE(result, i, a, b);
     out[i] = result;
 }
 int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    selp_kernel<<<1, 32>>>(device);
+    selp_kernel<<<1, 32>>>(7, 19, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

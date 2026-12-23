@@ -48,15 +48,21 @@
 __device__ __noinline__ int sum_to(int n) { return n == 0 ? 0 : n + sum_to(n - 1); }
 
 // T0..T31 分别从 n=0..31 开始递归, 返回 0,1,3,6,10,...,496.
-__global__ void device_recursion_kernel(int* out) { out[threadIdx.x] = sum_to(int(threadIdx.x)); }
+__global__ void device_recursion_kernel(const int* in, int* out) { out[threadIdx.x] = sum_to(in[threadIdx.x]); }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    device_recursion_kernel<<<1, 32>>>(device);
+    device_recursion_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return i * (i + 1) / 2; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

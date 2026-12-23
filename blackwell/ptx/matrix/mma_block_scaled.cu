@@ -49,10 +49,9 @@
         : "=f"(RD0), "=f"(RD1), "=f"(RD2), "=f"(RD3)                                                          \
         : "r"(RA), "r"(RB), "f"(RC), "r"(scale), "h"(id))
 
-__global__ void mma_block_scaled_kernel(int* out) {
-    unsigned a = 0x22222222u, b = 0x22222222u, s = 0x38383838u;
+__global__ void mma_block_scaled_kernel(unsigned a, unsigned b, unsigned s, float c, int* out) {
     unsigned short id = 0;
-    float c = 0, d0, d1, d2, d3;
+    float d0, d1, d2, d3;
     MMA_M16N8K64_BLOCK_SCALED(d0, d1, d2, d3, a, b, c, s, id);
     out[threadIdx.x] = d0 == 64 && d1 == 64 && d2 == 64 && d3 == 64;
 }
@@ -63,7 +62,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    mma_block_scaled_kernel<<<1, 32>>>(device);
+    mma_block_scaled_kernel<<<1, 32>>>(0x22222222u, 0x22222222u, 0x38383838u, 0.f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

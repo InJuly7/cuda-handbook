@@ -45,9 +45,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void device_named_stream_set_values_kernel(int* out) { out[threadIdx.x] = threadIdx.x + 1; }
+__global__ void device_named_stream_set_values_kernel(const int* in, int* out) { out[threadIdx.x] = in[threadIdx.x]; }
 __global__ void device_named_stream_multiply_kernel(int* out) { out[threadIdx.x] *= 3; }
-__global__ void device_named_stream_parent_kernel(int* out, int* status) {
+__global__ void device_named_stream_parent_kernel(const int* in, int* out, int* status) {
     if (threadIdx.x != 0) return;
     cudaStream_t stream{};
     // 父 kernel 的 T0 在 GPU 上创建一个命名 stream (cudaStreamNonBlocking 为 device 端创建时使用的 flag).
@@ -57,7 +57,7 @@ __global__ void device_named_stream_parent_kernel(int* out, int* status) {
     // 同一 stream 按提交顺序执行, 第一个 child 完成后第二个才能读取这些值.
     cudaError_t error = cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking);
     if (error == cudaSuccess) {
-        device_named_stream_set_values_kernel<<<1, 32, 0, stream>>>(out);
+        device_named_stream_set_values_kernel<<<1, 32, 0, stream>>>(in, out);
         error = cudaGetLastError();
         if (error == cudaSuccess) {
             device_named_stream_multiply_kernel<<<1, 32, 0, stream>>>(out);
@@ -73,9 +73,14 @@ __global__ void device_named_stream_parent_kernel(int* out, int* status) {
 }
 int main() {
     int host[32]{}, status = -1, *p = nullptr, *d_status = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i + 1;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     CUDA_CHECK(cudaMalloc(&d_status, sizeof(int)));
-    device_named_stream_parent_kernel<<<1, 32>>>(p, d_status);
+    device_named_stream_parent_kernel<<<1, 32>>>(device_in, p, d_status);
     CUDA_CHECK(cudaGetLastError());
     // cudaDeviceSynchronize() 在 host 等待此前提交的 GPU 工作完成, 包括 parent grid.
     // CUDA Dynamic Parallelism 保证 parent 自身的线程和全部 child grid 都完成后, parent grid 才算完成 (隐式同步).
@@ -86,5 +91,6 @@ int main() {
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return 3 * (i + 1); });
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_in));
     CUDA_CHECK(cudaFree(d_status));
 }

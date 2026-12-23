@@ -49,12 +49,12 @@
 // 低 3 bit:     110   100   010   000
 // 字节编号:      6     4     2     0
 // 结果字节:     22    44    BB    DD  -> 0x2244BBDD
-__global__ void byte_perm_kernel(unsigned* out) { out[threadIdx.x] = __byte_perm(0xAABBCCDDu, 0x11223344u, 0xE4A0); }
+__global__ void byte_perm_kernel(unsigned a, unsigned b, unsigned* out) { out[threadIdx.x] = __byte_perm(a, b, 0xE4A0); }
 int main() {
     unsigned host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    byte_perm_kernel<<<1, 32>>>(device);
+    byte_perm_kernel<<<1, 32>>>(0xAABBCCDDu, 0x11223344u, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

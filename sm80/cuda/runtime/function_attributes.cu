@@ -39,9 +39,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void function_attributes_kernel(int* out) {
+__global__ void function_attributes_kernel(const int* in, int* out) {
     extern __shared__ int shared[];
-    shared[threadIdx.x] = threadIdx.x + 1;
+    shared[threadIdx.x] = in[threadIdx.x];
     out[threadIdx.x] = shared[threadIdx.x];
 }
 

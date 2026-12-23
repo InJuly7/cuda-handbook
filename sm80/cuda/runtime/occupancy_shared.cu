@@ -46,10 +46,10 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void occupancy_shared_kernel(int* out) {
+__global__ void occupancy_shared_kernel(const int* in, int* out) {
     // work 的动态 shared memory 大小由 launch 的第三个参数指定 (字节).
     extern __shared__ int work[];
-    work[threadIdx.x] = threadIdx.x;
+    work[threadIdx.x] = in[threadIdx.x];
     __syncthreads();
     // t^1 翻转下标的最低 bit, 让相邻 lane 互换数据: 0<->1, 2<->3, ...
     out[threadIdx.x] = work[threadIdx.x ^ 1];
@@ -68,12 +68,18 @@ int main() {
     CUDA_CHECK(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&more, occupancy_shared_kernel, 32, 16 * 1024));         // 16 KiB/block.
     verify::require(base >= more && more > 0);
     int host[32]{}, *p = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     // 实际启动 1 个 block, 为其预留 16 KiB 动态 shared memory. 本 kernel 只使用前 32 个 int.
-    occupancy_shared_kernel<<<1, 32, 16 * 1024>>>(p);
+    occupancy_shared_kernel<<<1, 32, 16 * 1024>>>(device_in, p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i ^ 1); });
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_in));
 }

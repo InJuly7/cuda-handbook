@@ -38,12 +38,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void expf_kernel(float* out) {
+__global__ void expf_kernel(float input, float* out) {
     // __expf(x) 计算 e^x 的快速近似值, 返回 float.
     // x: 指数, e 为自然常数. x = 0.0f, e^0 = 1.0f.
     // 该 intrinsic 采用快速近似计算, 一般输入可能产生近似误差.
     // 常用于 softmax 等指数计算.
-    out[threadIdx.x] = __expf(0.0f);
+    out[threadIdx.x] = __expf(input);
 }
 
 int main() {
@@ -52,7 +52,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    expf_kernel<<<1, 32>>>(device);
+    expf_kernel<<<1, 32>>>(0.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

@@ -35,26 +35,32 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void expert_route_counts_kernel(int* out) {
+__global__ void expert_route_counts_kernel(const int* in, int* out) {
     __shared__ int counts[4];
     int lane = threadIdx.x;
     if (lane < 4) counts[lane] = 0;
     __syncwarp();
     // 在 shared memory 的 expert 计数器中统计每个 token 的两次路由.
-    atomicAdd(&counts[(lane * 3) % 4], 1);
-    atomicAdd(&counts[(lane + 1) % 4], 1);
+    atomicAdd(&counts[in[lane]], 1);
+    atomicAdd(&counts[in[32 + lane]], 1);
     __syncwarp();
     if (lane < 4) out[lane] = counts[lane];
 }
 int main() {
     int host[4]{}, *device = nullptr;
+    int host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i < 32 ? (i * 3) % 4 : (i - 32 + 1) % 4;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    expert_route_counts_kernel<<<1, 32>>>(device);
+    expert_route_counts_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 16);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

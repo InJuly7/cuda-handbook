@@ -42,7 +42,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void low_precision_bitcast_kernel(unsigned* out) {
+__global__ void low_precision_bitcast_kernel(unsigned short half_bits, float value, unsigned* out) {
     // 原始 16 位编码可以解释为 half 或 BF16, 保留其位模式.
     // __ushort_as_half(bits) 直接将 16 位整数编码解释为 FP16; __half_as_ushort 和 __bfloat16_as_ushort 反向提取编码.
     // 16 位编码格式 (S=符号位, E=指数位, F=小数位, Bias=指数偏置):
@@ -59,10 +59,10 @@ __global__ void low_precision_bitcast_kernel(unsigned* out) {
     // FP16: 1 | 10000    | 0100000000 = 0xc100, -2^(16-15) * (1+256/1024) = -2.5.
     // BF16: 1 | 10000000 | 0100000    = 0xc020, -2^(128-127) * (1+32/128) = -2.5.
     // bitcast: unsigned short 0x3c00 (0011 1100 0000 0000) -> FP16 0x3c00 (0011 1100 0000 0000), 数值为 1.0.
-    __half h = __ushort_as_half(0x3c00);
+    __half h = __ushort_as_half(half_bits);
     // 数值转换: FP32 1.0f = 0x3f800000 (0 | 01111111 | 00000000000000000000000).
     // nearest-even 舍入后得到 BF16 0x3f80 (0 | 01111111 | 0000000), 数值仍为 1.0.
-    __nv_bfloat16 b = __float2bfloat16_rn(1.0f);
+    __nv_bfloat16 b = __float2bfloat16_rn(value);
     // 提取原始 16 位编码并零扩展到 unsigned: 0x00003c00 和 0x00003f80.
     out[2 * threadIdx.x] = __half_as_ushort(h);
     out[2 * threadIdx.x + 1] = __bfloat16_as_ushort(b);
@@ -71,7 +71,7 @@ int main() {
     unsigned host[64]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    low_precision_bitcast_kernel<<<1, 32>>>(device);
+    low_precision_bitcast_kernel<<<1, 32>>>(0x3c00, 1.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

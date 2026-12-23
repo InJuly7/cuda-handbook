@@ -35,10 +35,10 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void split_hidden_norm_kernel(float* out) {
+__global__ void split_hidden_norm_kernel(const float* in, float* out) {
     __shared__ float sum[2];
     int i = threadIdx.x;
-    float x = i + 1, s = x * x;
+    float x = in[i], s = x * x;
     for (int d = 16; d; d /= 2) s += __shfl_xor_sync(0xffffffff, s, d);
     // 每个 projection split 提供自己的平方和, 归一化时需要合并所有 split.
     if (i % 32 == 0) sum[i / 32] = s;
@@ -47,9 +47,14 @@ __global__ void split_hidden_norm_kernel(float* out) {
 }
 int main() {
     float host[64]{}, *device = nullptr;
+    float host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i + 1;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    split_hidden_norm_kernel<<<1, 64>>>(device);
+    split_hidden_norm_kernel<<<1, 64>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -58,4 +63,5 @@ int main() {
     verify::check_indices(64, [&](int i) { return std::abs(host[i] - (i + 1) / std::sqrt(ss / 64 + 1e-5f)) < 1e-5f; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

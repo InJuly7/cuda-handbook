@@ -41,7 +41,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half_conversion_kernel(float* out) {
+__global__ void half_conversion_kernel(const float* in, float* out) {
     // __float2half_rn(a): 将输入的 FP32 值 a 转换为 FP16 (half), 使用 _rn 舍入模式.
     // _rn = Round to Nearest, Ties to Even (就近舍入, 中点取偶).
     // 非中点: 选择数值距离最近的 FP16 值, 无论该值的尾数最低位是 0 还是 1.
@@ -63,20 +63,26 @@ __global__ void half_conversion_kernel(float* out) {
 
     // lane 0~15 输入 1.0 + 1 / 2048, 位于 0x3c00 和 0x3c01 的中点, 向下舍入到 0x3c00.
     // lane 16~31 输入 1.0 + 3 / 2048, 位于 0x3c01 和 0x3c02 的中点, 向上舍入到 0x3c02.
-    float value = 1.0f + (threadIdx.x < 16 ? 1.0f : 3.0f) / 2048.0f;
+    float value = in[threadIdx.x];
     out[threadIdx.x] = __half2float(__float2half_rn(value));
 }
 
 int main() {
     float* device = nullptr;
     float host[32]{};
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = 1.0f + (i < 16 ? 1.0f : 3.0f) / 2048.0f;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    half_conversion_kernel<<<1, 32>>>(device);
+    half_conversion_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return i < 16 ? 1.0f : 1.0f + 2.0f / 1024.0f; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

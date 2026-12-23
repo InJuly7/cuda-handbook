@@ -41,8 +41,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fma_rounding_kernel(int* out) {
-    float a = 0x1.000002p0f, b = 0x1.fffffcp-1f;
+__global__ void fma_rounding_kernel(float a, float b, int* out) {
     // 独立乘法将乘积舍入为 1, FMA 则保留乘积中的微小残差.
     float split = __fadd_rn(__fmul_rn(a, b), -1.0f);
     float fused = __fmaf_rn(a, b, -1.0f);
@@ -52,7 +51,7 @@ int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    fma_rounding_kernel<<<1, 32>>>(device);
+    fma_rounding_kernel<<<1, 32>>>(0x1.000002p0f, 0x1.fffffcp-1f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

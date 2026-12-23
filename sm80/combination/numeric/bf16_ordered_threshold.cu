@@ -37,22 +37,28 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void bf16_ordered_threshold_kernel(unsigned* out) {
+__global__ void bf16_ordered_threshold_kernel(const float* in, unsigned* out) {
     int i = threadIdx.x;
-    float v = float(i - 16);
+    float v = in[i];
     unsigned b = __bfloat16_as_ushort(__float2bfloat16(v));
     // 负数位模式按位取反, 非负数翻转符号位, 得到随数值递增的整数 key.
     out[i] = (b & 0x8000u) ? (~b & 0xffffu) : (b ^ 0x8000u);
 }
 int main() {
     unsigned host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(i - 16);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    bf16_ordered_threshold_kernel<<<1, 32>>>(device);
+    bf16_ordered_threshold_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(31, [&](int i) { return host[i] < host[i + 1]; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

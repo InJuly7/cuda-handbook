@@ -52,15 +52,19 @@
         }                                                                                                   \
     } while (0)
 
-// fence.proxy.async.shared::cta 将 generic proxy 的 shared 写入发布给 WGMMA 使用的 async proxy.
-// wgmma.fence.sync.aligned 排序先前的寄存器访问与后续 WGMMA; 空 asm 的 "+f" 防止编译器重排累加器访问.
+// 普通线程写 shared 使用 generic proxy, WGMMA 读 shared 使用 async proxy.
+// fence.proxy.async.shared::cta 将本线程写入的 shared 数据发布给 async proxy; 接下来 CTA 同步等待所有写入者.
+// wgmma.fence.sync.aligned 排序执行 WGMMA 之前的寄存器访问; 空 asm 的 "+f" 读写约束用于限制编译器重排.
+// 两种 fence 分别处理 shared 数据的访问顺序与寄存器的访问顺序, 并不等待之后的异步 MMA 完成.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
 #define WGMMA_FENCE_ACCUMULATORS(C0, C1, C2, C3) asm volatile("" : "+f"(C0), "+f"(C1), "+f"(C2), "+f"(C3))
 #define WGMMA_FENCE() asm volatile("wgmma.fence.sync.aligned;" ::: "memory")
-// wgmma.mma_async.sync.aligned.m64n8k16: 四个连续 warp (128 线程) 共同计算 D=A*B+C.
-// A 为 64x16, B 为 16x8, 输入类型为 FP16, C/D 为 64x8 FP32.
-// 每线程 4 个 "+f" 累加器, p=true 表示保留 C, 后两个立即数 1,1 表示不缩放/取反 A,B.
-// A/B 均使用 64 位 "l" shared descriptor.
+// wgmma.mma_async.sync.aligned.m64n8k16: 一个 warpgroup (连续 4 个 warp, 128 线程) 协同执行异步矩阵乘加.
+// M=64,N=8,K=16, A[64][16]*B[16][8]+C[64][8] 得到 D[64][8], 输入为 FP16, 累加为 FP32.
+// 128 个线程各持 4 个 FP32 累加器 (512 个输出元素), "+f" 表示同一寄存器既读 C 又写 D.
+// scale-d 是谓词 p, true 表示 D=A*B+C, false 表示 D=A*B; 本例 p=true.
+// scale-a,scale-b 是立即数 1,1, 表示 A/B 保持原符号 (允许的 -1 表示取反), 不涉及 FP8 反量化尺度.
+// SS (shared/shared): A/B 都从 shared 读取, 各用一个 "l" 64 位描述符指定其地址和物理布局.
 // 末尾 imm-trans-a/b=0,0 指定 A/B 均为 K-major.
 #define WGMMA_M64N8K16_F32_SS(C0, C1, C2, C3, desc_a, desc_b) \
     asm volatile(                                             \
@@ -74,31 +78,42 @@
 #define WGMMA_COMMIT_GROUP() asm volatile("wgmma.commit_group.sync.aligned;" ::: "memory")
 #define WGMMA_WAIT_GROUP(n) asm volatile("wgmma.wait_group.sync.aligned %0;" ::"n"(n) : "memory")
 
-// 64 位 matrix descriptor: bits[13:0] 为 shared 基址>>4, [29:16] 为 leading byte offset>>4,
-// [45:32] 为 stride byte offset>>4, 这里分别为 128 和 256 字节; 高位 swizzle=0 (无 swizzle).
+// 64 位 matrix descriptor, 地址和两个 byte offset 都以 16 B 为编码单位:
+// bits[13:0] = shared base>>4, bits[29:16] = leading byte offset>>4, bits[45:32] = stride byte offset>>4.
+// 无 swizzle 的 K-major 布局: 每个 16 B 小块连续存放 K 维元素, 8 个小块组成 128 B 的一组.
+// 本例跨 K 的两组距离为 128 B (编码8), 跨非 K 维的 8 行/列组距离为 256 B (编码16).
+// bits[63:62]=0 指无 swizzle, 基址和各偏移需要按 16 B 对齐; 同一 warpgroup 使用相同描述符.
 __device__ unsigned long long descriptor(const void* p) {
     unsigned long long address = __cvta_generic_to_shared(p);
     return (address >> 4) | (8ull << 16) | (16ull << 32);
 }
-__global__ void wgmma_ss_kernel(int* out) {
+__global__ void wgmma_ss_kernel(const __half* input_A, const __half* input_B, float c, int* out) {
     __shared__ __align__(128) __half sa[64 * 16], sb[8 * 16];
-    // K-major 无 swizzle 布局, 以 8 个元素 (16 字节) 为单位交错存储 A 的 8 行.
+    // A 的 K-major shared 物理布局 (每小块 8 个元素=16 B, 先连续保存 K 元素, 再排列 8 行):
+    // sa[0..7] = A[0][0..7], sa[8..15] = A[1][0..7], ...
+    // sa[64..71] = A[0][8..15], 接着排列后面 7 行的第二个 K 小块.
+    // 每个 8 行 x 16 列的物理 tile 共 256 B, 随后是第 8..15 行对应的下一 tile.
     for (int i = threadIdx.x; i < 64 * 16; i += 128) {
         int st_smem_A_r = (i / 128) * 8 + (i / 8) % 8;
         int st_smem_A_c = ((i / 64) % 2) * 8 + i % 8;
         int st_smem_A_offset = (st_smem_A_r / 8) * 128 + (st_smem_A_c / 8) * 64 + (st_smem_A_r % 8) * 8 + st_smem_A_c % 8;
-        sa[st_smem_A_offset] = __float2half(1);
+        int ld_gmem_A_r = st_smem_A_r, ld_gmem_A_c = st_smem_A_c;
+        sa[st_smem_A_offset] = input_A[ld_gmem_A_r * 16 + ld_gmem_A_c];
     }
-    // B 为 16x8, K-major 布局每列连续存储 8 个 K 元素, 8 列交错排列.
+    // B 是逻辑 16x8 矩阵, K 维为行. K-major 中同一列的 8 个 K 元素连续存储.
+    // sb[0..7] = B[0..7][0], sb[8..15] = B[0..7][1], 依次保存 8 列.
+    // sb[64..71] = B[8..15][0], 接着保存另外 7 列的第二个 K 小块.
     for (int i = threadIdx.x; i < 8 * 16; i += 128) {
         int st_smem_B_r = (i / 64) * 8 + i % 8;
         int st_smem_B_c = (i / 8) % 8;
         int st_smem_B_offset = (st_smem_B_r / 8) * 64 + st_smem_B_c * 8 + st_smem_B_r % 8;
-        sb[st_smem_B_offset] = __float2half(2);
+        int ld_gmem_B_r = st_smem_B_r, ld_gmem_B_c = st_smem_B_c;
+        sb[st_smem_B_offset] = input_B[ld_gmem_B_r * 8 + ld_gmem_B_c];
     }
+    // 每个线程发布自己的 shared 写入, CTA 同步等齐全部线程, 之后 WGMMA 才能读取完整的输入矩阵.
     FENCE_PROXY_ASYNC_SHARED();
     __syncthreads();
-    float c0 = 1, c1 = 1, c2 = 1, c3 = 1;
+    float c0 = c, c1 = c, c2 = c, c3 = c;
     unsigned long long db = descriptor(sb);
     WGMMA_FENCE_ACCUMULATORS(c0, c1, c2, c3);
     WGMMA_FENCE();
@@ -117,12 +132,15 @@ __global__ void wgmma_ss_kernel(int* out) {
     //   6/14  | T24       T25       T26       T27
     //   7/15  | T28       T29       T30       T31
     // 例如 w=1,T0 对应全局线程 32, C/D[16][0:1] 为 c0,c1, C/D[24][0:1] 为 c2,c3.
-    // 输入 C 的每个寄存器初始为 1; 同一寄存器在 wait 后持有输出 D.
+    // 坐标公式: 对 warp 内 lane n, r=16*w+n/4, c=2*(n%4).
+    // c0=D[r][c], c1=D[r][c+1], c2=D[r+8][c], c3=D[r+8][c+1].
+    // 输入 C 四个寄存器初值均为 1; wait 成功后同一组寄存器才持有输出 D.
     // A/B 输入由 shared descriptor 寻址, 每个 16 字节块的连续元素沿 K 维排列.
     // A 一个 8 行 x 16 列 tile 的两个 K 块相距 128 字节, B 同样按 8 列组织.
     // 本例每个输出寄存器 = 1 + 16*1*2 = 33.
     WGMMA_M64N8K16_F32_SS(c0, c1, c2, c3, da, db);
 
+    // 提交本次异步 MMA 为一个 group, wait_group(0) 等待该组完成后才能读取 c0..c3.
     WGMMA_COMMIT_GROUP();
     WGMMA_WAIT_GROUP(0);
     WGMMA_FENCE_ACCUMULATORS(c0, c1, c2, c3);
@@ -130,11 +148,23 @@ __global__ void wgmma_ss_kernel(int* out) {
 }
 int main() {
     int *device = nullptr, host[128]{};
+    __half host_A[1024];
+    for (int i = 0; i < 1024; ++i) host_A[i] = __float2half(1.f);
+    __half* device_A = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_A, sizeof(host_A)));
+    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
+    __half host_B[128];
+    for (int i = 0; i < 128; ++i) host_B[i] = __float2half(2.f);
+    __half* device_B = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_B, sizeof(host_B)));
+    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
-    wgmma_ss_kernel<<<1, 128>>>(device);
+    wgmma_ss_kernel<<<1, 128>>>(device_A, device_B, 1.f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 1);
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_A));
+    CUDA_CHECK(cudaFree(device_B));
 }

@@ -37,17 +37,22 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void gated_mla_epilogue_kernel(float* out) {
+__global__ void gated_mla_epilogue_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float a = float(i % 7 - 3), g = float(i % 5 - 2);
+    float a = in[i], g = in[32 + i];
     // 将独立激活 a 乘以 sigmoid(g), 最后将结果舍入为 BF16.
     out[i] = __bfloat162float(__float2bfloat16(a / (1.f + expf(-g))));
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i < 32 ? float(i % 7 - 3) : float((i - 32) % 5 - 2);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    gated_mla_epilogue_kernel<<<1, 32>>>(device);
+    gated_mla_epilogue_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -57,4 +62,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

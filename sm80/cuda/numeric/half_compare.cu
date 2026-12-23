@@ -39,12 +39,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half_compare_kernel(float* out) {
+__global__ void half_compare_kernel(float a, float b, float* out) {
     // __hgt(a, b) 比较两个 half 操作数, 判断 a > b, 返回 bool.
     // hgt = Half Greater Than (half 大于比较), a 为左操作数, b 为右操作数.
     // 2.0 > 1.5, 返回 true, 再由 float(true) 转换为 1.0f.
     // 若 a <= b 或任一操作数为 NaN, 该有序比较返回 false.
-    out[threadIdx.x] = float(__hgt(__float2half(2.0f), __float2half(1.5f)));
+    out[threadIdx.x] = float(__hgt(__float2half(a), __float2half(b)));
 }
 
 int main() {
@@ -53,7 +53,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    half_compare_kernel<<<1, 32>>>(device);
+    half_compare_kernel<<<1, 32>>>(2.0f, 1.5f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

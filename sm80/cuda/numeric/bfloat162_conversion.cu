@@ -40,8 +40,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void bfloat162_conversion_kernel(float* out) {
-    float2 x = make_float2(float(threadIdx.x), -float(threadIdx.x));
+__global__ void bfloat162_conversion_kernel(const float2* in, float* out) {
+    float2 x = in[threadIdx.x];
     // 将两个 FP32 分量封装为一对 BF16, 分别进行最近舍入.
     // __float22bfloat162_rn(float2) 和 __floats2bfloat162_rn(float, float) 都按 nearest-even 舍入,
     // 分别把 x/y 放入 packed 32 位值的低/高 16 位.
@@ -53,13 +53,19 @@ __global__ void bfloat162_conversion_kernel(float* out) {
 }
 int main() {
     float host[64]{}, *device = nullptr;
+    float2 host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = make_float2(float(i), -float(i));
+    float2* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    bfloat162_conversion_kernel<<<1, 32>>>(device);
+    bfloat162_conversion_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return (i % 2 ? -1 : 1) * float(i / 2); });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

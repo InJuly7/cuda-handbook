@@ -35,12 +35,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void sampling_penalty_mask_kernel(unsigned* out) {
+__global__ void sampling_penalty_mask_kernel(const int* in, unsigned* out) {
     __shared__ unsigned word[2];
     int t = threadIdx.x;
     if (t < 2) word[t] = 0;
     __syncwarp();
-    int token = 2 * t;
+    int token = in[t];
     // token / 32 确定 mask word, token % 32 确定对应的 bit.
     atomicOr(&word[token / 32], 1u << (token % 32));
     __syncwarp();
@@ -48,13 +48,19 @@ __global__ void sampling_penalty_mask_kernel(unsigned* out) {
 }
 int main() {
     unsigned host[2]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = 2 * i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    sampling_penalty_mask_kernel<<<1, 32>>>(device);
+    sampling_penalty_mask_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 0x55555555u);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

@@ -36,21 +36,26 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void expert_row_route_kernel(int* out) {
+__global__ void expert_row_route_kernel(const int* in, int* out) {
     __shared__ int cursor[4];
     int i = threadIdx.x;
     if (i < 4) cursor[i] = i * 8;
     __syncwarp();
-    int expert = i % 4;
+    int expert = in[i];
     // 每个 expert 的 cursor 从该组起始位置开始, 申请一行并保留原 token 索引.
     int position = atomicAdd(&cursor[expert], 1);
     out[position] = i;
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 4;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    expert_row_route_kernel<<<1, 32>>>(device);
+    expert_row_route_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -60,4 +65,5 @@ int main() {
     verify::all_equal(seen, 1);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

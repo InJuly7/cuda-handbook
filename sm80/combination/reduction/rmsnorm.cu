@@ -36,18 +36,28 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void rmsnorm_kernel(float* out) {
+__global__ void rmsnorm_kernel(const float* in, const float* weight, float* out) {
     int lane = threadIdx.x;
-    float x = float(lane + 1), ss = x * x;
+    float x = in[lane], ss = x * x;
     for (int d = 16; d; d /= 2) ss += __shfl_xor_sync(0xffffffff, ss, d);
     // 使用 sqrt(mean(x^2) + epsilon) 进行归一化, 再乘元素对应的权重.
-    out[lane] = x * rsqrtf(ss / 32 + 1e-6f) * (lane % 3 + 1);
+    out[lane] = x * rsqrtf(ss / 32 + 1e-6f) * weight[lane];
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i + 1;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
+    float host_weight[32];
+    for (int i = 0; i < 32; ++i) host_weight[i] = i % 3 + 1;
+    float* device_weight = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_weight, sizeof(host_weight)));
+    CUDA_CHECK(cudaMemcpy(device_weight, host_weight, sizeof(host_weight), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    rmsnorm_kernel<<<1, 32>>>(device);
+    rmsnorm_kernel<<<1, 32>>>(device_in, device_weight, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -56,4 +66,6 @@ int main() {
     verify::check_indices(32, [&](int i) { return std::abs(host[i] - (i + 1) * (i % 3 + 1) / std::sqrt(ss / 32 + 1e-6f)) < 1e-5f; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
+    CUDA_CHECK(cudaFree(device_weight));
 }

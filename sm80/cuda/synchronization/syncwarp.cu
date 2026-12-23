@@ -39,9 +39,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void syncwarp_kernel(int* out) {
+__global__ void syncwarp_kernel(const int* in, int* out) {
     __shared__ int s[32];
-    s[threadIdx.x] = threadIdx.x;
+    s[threadIdx.x] = in[threadIdx.x];
     // mask 共 32 位, 从最低位 bit 0 到最高位 bit 31 分别对应 lane 0 到 lane 31.
     // 每一位为 1 表示对应 lane 参与同步, 0 表示不参与.
     // 0xffffffff 表示全部 32 个 lane, 0x0000ffff 表示 lane 0~15, 0x00000003 表示 lane 0~1.
@@ -74,13 +74,19 @@ __global__ void syncwarp_kernel(int* out) {
 int main() {
     int* device = nullptr;
     int host[32]{};
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    syncwarp_kernel<<<1, 32>>>(device);
+    syncwarp_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i ^ 1); });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

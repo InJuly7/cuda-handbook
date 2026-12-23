@@ -40,19 +40,24 @@
 
 #include <cooperative_groups.h>
 __global__ void cluster_launch_attribute_kernel(int* out) {
+    // 每个 block 的 T0 写入当前 block 在其 cluster 内的局部 rank; blockIdx.x 则是全 grid 的 block 编号.
     if (threadIdx.x == 0) out[blockIdx.x] = cooperative_groups::this_cluster().block_rank();
 }
 int main() {
     int *p = nullptr, host[4]{};
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     cudaLaunchAttribute a{};
-    // cudaLaunchAttributeClusterDimension 在 runtime 指定 cluster 形状, 可与 cudaLaunchKernelEx 配合.
+    // cudaLaunchAttributeClusterDimension 在 host 启动时指定 cluster 的 block 数量, 本例 (2,1,1) 每 cluster 有 2 个 CTA.
     a.id = cudaLaunchAttributeClusterDimension;
     a.val.clusterDim.x = 2;
     a.val.clusterDim.y = 1;
     a.val.clusterDim.z = 1;
     cudaLaunchConfig_t cfg{};
-    // grid 仍按 CTA 数指定, 4 个 CTA 按每 cluster 2 个组成 2 个 cluster, rank 分别为 0,1,0,1.
+    // gridDim 指定全 grid 的 CTA 总数 4, blockDim 指定每 CTA 32 线程.
+    // cluster:      0       |    1
+    // blockIdx.x:   0    1  |    2    3
+    // block_rank:   0    1  |    0    1
+    // cudaLaunchKernelEx 使用 cfg.attrs 指向包含 1 个元素的 launch 属性数组.
     cfg.gridDim = dim3(4);
     cfg.blockDim = dim3(32);
     cfg.attrs = &a;

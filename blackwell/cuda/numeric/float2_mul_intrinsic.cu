@@ -37,21 +37,27 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void float2_mul_intrinsic_kernel(float* out) {
+__global__ void float2_mul_intrinsic_kernel(const float2* in, float2 b, float* out) {
     int i = threadIdx.x;
-    float2 a = make_float2(i + 1, i + 2), b = make_float2(3, 5), y = __fmul2_rn(a, b);
+    float2 a = in[i], y = __fmul2_rn(a, b);
     out[2 * i] = y.x;
     out[2 * i + 1] = y.y;
 }
 int main() {
     float host[64]{}, *device = nullptr;
+    float2 host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = make_float2(i + 1, i + 2);
+    float2* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    float2_mul_intrinsic_kernel<<<1, 32>>>(device);
+    float2_mul_intrinsic_kernel<<<1, 32>>>(device_in, make_float2(3, 5), device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return float(i % 2 ? 5 * (i / 2 + 2) : 3 * (i / 2 + 1)); });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

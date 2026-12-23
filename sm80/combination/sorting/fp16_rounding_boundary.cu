@@ -36,9 +36,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fp16_rounding_boundary_kernel(unsigned* out) {
+__global__ void fp16_rounding_boundary_kernel(const unsigned short* in, unsigned* out) {
     int i = threadIdx.x;
-    unsigned short accepted = 0x3c01u + (i % 2);
+    unsigned short accepted = in[i];
     float a = __half2float(__ushort_as_half(accepted)), b = __half2float(__ushort_as_half(accepted - 1));
     float midpoint = (a + b) * .5f;
     // 中点按 nearest-even 选择偶数端点, 奇数目标需要取中点上方的下一个 FP32 值.
@@ -48,13 +48,19 @@ __global__ void fp16_rounding_boundary_kernel(unsigned* out) {
 }
 int main() {
     unsigned host[64]{}, *device = nullptr;
+    unsigned short host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = 0x3c01u + (i % 2);
+    unsigned short* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    fp16_rounding_boundary_kernel<<<1, 32>>>(device);
+    fp16_rounding_boundary_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return unsigned(0x3c01 + i / 2 % 2 - (i % 2)); });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

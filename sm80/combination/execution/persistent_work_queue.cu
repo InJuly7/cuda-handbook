@@ -39,9 +39,12 @@
 __global__ void persistent_work_queue_kernel(int* out) {
     if (threadIdx.x == 0) {
         int item;
-        // 常驻 CTA 从全局计数器不断领取逻辑任务, 直到队列耗尽.
-        // atomicAdd 返回递增前的任务编号, 4 个 CTA 竞争同一计数器但每个编号只由一个 CTA 领取.
-        // 每个 CTA 处理多个 item, 最终计数可以超过任务总数 64, 超出的编号用于退出循环.
+        // CTA 指一个 thread block. 本例启动 4 个 block, 每个 block 的 T0 循环领取任务.
+        // out[0..63] 存放任务结果, out[64] 是所有 CTA 共享的下一个任务编号, 初值 0.
+        // atomicAdd(out+64,1) 原子递增计数器, 并返回递增前的值, 所以每个编号只会被领取一次.
+        // 例如某种调度顺序: CTA 2 取到 0, CTA 0 取到 1, CTA 2 再取到 2, ...
+        // item<64 时计算 out[item]=item*item, 每个 CTA 处理多少项由实际调度决定.
+        // item>=64 表示无剩余任务, 当前 CTA 退出循环. 4 个 CTA 各额外领取一次, 最终计数为 68.
         while ((item = atomicAdd(out + 64, 1)) < 64) out[item] = item * item;
     }
 }
@@ -54,7 +57,7 @@ int main() {
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(64, [&](int i) { return host[i] == i * i; });
-    verify::require(host[64] >= 64);
+    verify::require(host[64] == 68);
 
     CUDA_CHECK(cudaFree(device));
 }

@@ -56,7 +56,7 @@ struct Multiply : Base {
 // 指向 Add 时计算 x+3, 指向 Multiply 时计算 2*x, 使用同一个 invoke 函数即可调用两种实现.
 __device__ __noinline__ int invoke(Base* fun, int x) { return fun->apply(x); }
 
-__global__ void device_virtual_kernel(int* out) {
+__global__ void device_virtual_kernel(const int* in, int* out) {
     Add a;
     Multiply b;
     // threadIdx.x % 2 为 0 时选 b (Multiply), 为 1 时选 a (Add).
@@ -65,16 +65,22 @@ __global__ void device_virtual_kernel(int* out) {
     // apply:   2*0=0    1+3=4  2*2=4    3+3=6  ...
     // CUDA device 虚函数调用必须使用在 device 上构造的对象, 这里 a,b 都在 kernel 内构造.
     Base* fun = threadIdx.x % 2 ? static_cast<Base*>(&a) : static_cast<Base*>(&b);
-    out[threadIdx.x] = invoke(fun, threadIdx.x);
+    out[threadIdx.x] = invoke(fun, in[threadIdx.x]);
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    device_virtual_kernel<<<1, 32>>>(device);
+    device_virtual_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i % 2 ? i + 3 : i * 2); });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

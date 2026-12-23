@@ -38,9 +38,9 @@
     } while (0)
 
 #define LD_VOLATILE(dst, addr) asm volatile("ld.volatile.global.u32 %0,[%1];" : "=r"(dst) : "l"(addr) : "memory")
-__global__ void lamport_sentinel_kernel(unsigned* out) {
+__global__ void lamport_sentinel_kernel(const float* in, unsigned* out) {
     int lane = threadIdx.x;
-    float v = lane % 2 ? -0.f : float(lane);
+    float v = in[lane];
     unsigned payload = __float_as_uint(v);
     // 保留负零的 bit pattern 作为 sentinel, 有效数据中的负零先转换为正零.
     if (payload == 0x80000000u) payload = 0;
@@ -53,9 +53,14 @@ __global__ void lamport_sentinel_kernel(unsigned* out) {
 }
 int main() {
     unsigned host[64]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 2 ? -0.f : float(i);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    lamport_sentinel_kernel<<<1, 32>>>(device);
+    lamport_sentinel_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -68,4 +73,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

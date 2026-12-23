@@ -42,10 +42,12 @@
         }                                                                                                   \
     } while (0)
 
-// fence.proxy.async.shared::cta 建立 CTA shared 的 generic/async proxy 访问顺序, memory clobber 约束编译器重排.
+// 普通 shared store 使用 generic proxy, bulk store 读取 shared 使用 async proxy.
+// fence.proxy.async.shared::cta 建立两种访问方式之间的顺序, 发布当前线程先前写入的 shared 数据.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
 // cp.async.bulk.global.shared::cta.bulk_group [dst],[src],size: shared -> global 整块异步拷贝.
-// "l" 为 64 位 global 地址, "r" 为 32 位 shared 地址, "n" 为立即数字节数 (16 的倍数).
+// %0=dst ("l", 64 位 global 地址), %1=src ("r", 32 位 shared 地址), %2=size ("n", 16 的倍数的字节数).
+// .bulk_group 表示使用异步组跟踪完成, 不使用 mbarrier 字节计数.
 #define CP_ASYNC_BULK_S2G(dst, src, bytes) \
     asm volatile("cp.async.bulk.global.shared::cta.bulk_group [%0], [%1], %2;" ::"l"(dst), "r"(src), "n"(bytes) : "memory")
 // commit_group 将本线程未提交的 bulk 操作组成一组; wait_group N 等待除最近 N 组外的所有组完成.
@@ -55,13 +57,16 @@
 __global__ void bulk_store_kernel(const int* input, int* output) {
     __shared__ __align__(16) int s[32];
     s[threadIdx.x] = input[threadIdx.x];
-    // 每个线程将 generic proxy 的 shared 写发布到 async proxy, 再通过 CTA 同步让 T0 发起 bulk store.
+    // 32 个线程分别读取 input, 填充 s=[1,4,7,...,94], 每项 4 B.
+    // 每个线程先执行 proxy fence (使自己的 shared 写对 async proxy 可见), 再使用 CTA 同步确保全部线程就绪.
     FENCE_PROXY_ASYNC_SHARED();
     __syncthreads();
     if (threadIdx.x == 0) {
         unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(s));
+        // T0 一次将 s[0..31] 的 128 B 异步写回 output[0..31], 提交为一个 bulk group.
         CP_ASYNC_BULK_S2G(output, addr, 128);
         CP_ASYNC_BULK_COMMIT_GROUP();
+        // wait_group 0 等待本线程全部已提交 bulk group 完成, 此时整块数据已写入 global.
         CP_ASYNC_BULK_WAIT_GROUP(0);
     }
 }
