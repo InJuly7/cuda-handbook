@@ -72,15 +72,15 @@
 #define TCGEN05_LD(bits, addr) asm volatile("tcgen05.ld.sync.aligned.32x32b.x1.b32 {%0},[%1];" : "=r"(bits) : "r"(addr) : "memory")
 #define TCGEN05_WAIT_LD() asm volatile("tcgen05.wait::ld.sync.aligned;" ::: "memory")
 __device__ unsigned long long descriptor(const void* p) { return (__cvta_generic_to_shared(p) >> 4) | (8ull << 16) | (16ull << 32) | (1ull << 46); }
-__global__ void __cluster_dims__(2, 1, 1) tcgen05_mma_2cta_kernel(int* out) {
+__global__ void __cluster_dims__(2, 1, 1) tcgen05_mma_2cta_kernel(const __half* input_A, const __half* input_B, int* out) {
     __shared__ __align__(128) __half a[128 * 16], b[16 * 16];
     __shared__ __align__(8) unsigned long long barrier;
     __shared__ unsigned base;
     auto cluster = cooperative_groups::this_cluster();
     int t = threadIdx.x;
     unsigned rank = cluster.block_rank();
-    for (int i = t; i < 128 * 16; i += 128) a[i] = __float2half(1);
-    for (int i = t; i < 16 * 16; i += 128) b[i] = __float2half(2);
+    for (int i = t; i < 128 * 16; i += 128) a[i] = input_A[i];
+    for (int i = t; i < 16 * 16; i += 128) b[i] = input_B[i];
     unsigned baraddr = static_cast<unsigned>(__cvta_generic_to_shared(&barrier));
     if (t == 0) {
         MBARRIER_INIT(baraddr);
@@ -113,11 +113,23 @@ __global__ void __cluster_dims__(2, 1, 1) tcgen05_mma_2cta_kernel(int* out) {
 }
 int main() {
     int *p = nullptr, host[256]{};
+    __half host_A[128 * 16];
+    for (int i = 0; i < 128 * 16; ++i) host_A[i] = __float2half(1.f);
+    __half* device_A = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_A, sizeof(host_A)));
+    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
+    __half host_B[16 * 16];
+    for (int i = 0; i < 16 * 16; ++i) host_B[i] = __float2half(2.f);
+    __half* device_B = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_B, sizeof(host_B)));
+    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
-    tcgen05_mma_2cta_kernel<<<2, 128>>>(p);
+    tcgen05_mma_2cta_kernel<<<2, 128>>>(device_A, device_B, p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 1);
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_A));
+    CUDA_CHECK(cudaFree(device_B));
 }

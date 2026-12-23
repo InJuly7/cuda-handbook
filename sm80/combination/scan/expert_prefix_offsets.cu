@@ -36,9 +36,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void expert_prefix_offsets_kernel(int* out) {
+__global__ void expert_prefix_offsets_kernel(const int* counts, int* out) {
     int lane = threadIdx.x;
-    const int counts[4] = {3, 0, 5, 9};
     if (lane < 4) {
         int tokens = 0, tiles = 0;
         for (int e = 0; e < lane; ++e) {
@@ -52,9 +51,13 @@ __global__ void expert_prefix_offsets_kernel(int* out) {
 }
 int main() {
     int host[8]{}, *device = nullptr;
+    int host_counts[4] = {3, 0, 5, 9};
+    int* device_counts = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_counts, sizeof(host_counts)));
+    CUDA_CHECK(cudaMemcpy(device_counts, host_counts, sizeof(host_counts), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    expert_prefix_offsets_kernel<<<1, 32>>>(device);
+    expert_prefix_offsets_kernel<<<1, 32>>>(device_counts, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -62,4 +65,5 @@ int main() {
     verify::equal(host, ref);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_counts));
 }

@@ -35,19 +35,23 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void repetition_penalty_kernel(float* out) {
+__global__ void repetition_penalty_kernel(const float* in, unsigned mask, float* out) {
     int i = threadIdx.x;
-    unsigned mask = 0xa5a5a5a5u;
-    float v = float(i - 16);
+    float v = in[i];
     // 通过降低重复 token 的 logit 施加惩罚: 正值除以惩罚系数, 负值乘以惩罚系数.
     if ((mask >> i) & 1) v = v > 0 ? v * .5f : v * 2;
     out[i] = v * .25f;
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(i - 16);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    repetition_penalty_kernel<<<1, 32>>>(device);
+    repetition_penalty_kernel<<<1, 32>>>(device_in, 0xa5a5a5a5u, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -58,4 +62,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

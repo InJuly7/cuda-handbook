@@ -40,13 +40,13 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half2_conversion_kernel(float* out) {
+__global__ void half2_conversion_kernel(float2 input, float* out) {
     // half2 将两个 16 位 half 分量封装为一个 32 位对象.
     // make_float2(x, y): 生成含 x, y 两个 FP32 分量的 float2.
     // __float22half2_rn(a): 输入 float2, 分别将 x 和 y 按最近偶数舍入到 half, 返回 half2.
     // __half22float2(h): 将 half2 的低 16 位和高 16 位分别转换到 float2 的 x 和 y.
     // (1.5, 2.5) 转换后两分量均可精确表示, .y 取出第二个分量 2.5.
-    out[threadIdx.x] = __half22float2(__float22half2_rn(make_float2(1.5f, 2.5f))).y;
+    out[threadIdx.x] = __half22float2(__float22half2_rn(input)).y;
 }
 
 int main() {
@@ -55,7 +55,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    half2_conversion_kernel<<<1, 32>>>(device);
+    half2_conversion_kernel<<<1, 32>>>(make_float2(1.5f, 2.5f), device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

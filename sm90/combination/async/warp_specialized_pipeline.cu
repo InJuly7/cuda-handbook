@@ -42,6 +42,7 @@
 // mbarrier.arrive.expect_tx 将 pending arrival 减 1, 同时将预期事务字节数加入 tx-count.
 // phase 完成须 arrival count 和 tx-count 同时归零; _ 表示丢弃 state token.
 #define MBARRIER_EXPECT(addr, bytes) asm volatile("mbarrier.arrive.expect_tx.shared.b64 _,[%0],%1;" ::"r"(addr), "r"(bytes) : "memory")
+// 普通 arrive 只减少 pending arrival, 用于 consumer 完成读取后发出 free 信号, 不登记额外事务字节.
 #define MBARRIER_ARRIVE(addr) asm volatile("mbarrier.arrive.shared.b64 _,[%0];" ::"r"(addr) : "memory")
 // mbarrier.try_wait.parity 检查给定 parity 的 phase 完成状态, 可短暂挂起调用线程; selp 将谓词转换为 0/1.
 // "=r" 为 32 位结果, "r" 为 shared 地址及 phase parity.
@@ -63,7 +64,10 @@ __device__ void pipeline_wait(unsigned addr, unsigned phase) {
 }
 __global__ void warp_specialized_pipeline_kernel(const int* input, int* out) {
     __shared__ __align__(16) int slots[2][32];
-    // 每个 slot 配置两个 barrier: ready 通知数据拷贝结束, free 通知 consumer 全部读完可复用.
+    // 一个 block 有 5 个 warp (160 线程). producer 是 warp4 (T128..T159), consumer 是 warp0..3 (T0..T127).
+    // 使用两个 shared slot, 每个 slot 32 个 int, 各有独立的两个 mbarrier:
+    // ready[slot]: producer 登记事务, bulk copy 完成后推进 phase, consumer 等它才能读取数据.
+    // free[slot]:  consumer 读完后 arrive, producer 等它才能重新覆盖这个槽.
     __shared__ __align__(8) unsigned long long ready[2], free[2];
     int t = threadIdx.x;
     if (t < 2) {
@@ -72,26 +76,35 @@ __global__ void warp_specialized_pipeline_kernel(const int* input, int* out) {
         FENCE_PROXY_ASYNC_SHARED();
     }
     __syncthreads();
-    // producer warp 中仅 T128 发起 128 字节的 bulk copy, 前两个 tile 可直接提交到空闲的不同槽.
+    // 四个 tile 对应 input[0..31], [32..63], [64..95], [96..127], 每个 128 B.
+    // tile:                 0       1       2       3
+    // slot:                 0       1       0       1
+    // ready wait phase:     0       0       1       1
+    // producer free wait:   无      无      free0/0 free1/0
+    // T128 是唯一 producer 提交者, 可以先提交 tile0 和 tile1 到两个空闲槽, 允许与 consumer 重叠执行.
     if (t == 128) {
         for (int tile = 0; tile < 4; ++tile) {
             int slot = tile % 2, phase = tile / 2;
             unsigned r = static_cast<unsigned>(__cvta_generic_to_shared(&ready[slot])),
                      f = static_cast<unsigned>(__cvta_generic_to_shared(&free[slot]));
-            // slot 复用前等待上一轮 consumer 的 free phase; ready phase 则随本次传输的完成推进.
+            // 例如 tile2 要复用 slot0, 必须先等待 tile0 的 consumer 通过 free[0] 完成 phase0.
             if (tile >= 2) pipeline_wait(f, phase - 1);
             MBARRIER_EXPECT(r, 128);
+            // ready 的 (arrival,tx)=(1,0)->(0,128), bulk 写完后 (0,0), 自动推进该槽对应轮次.
             BULK_G2S(static_cast<unsigned>(__cvta_generic_to_shared(slots[slot])), input + 32 * tile, r);
         }
     }
-    // 四个 consumer warp 等待对应 ready phase, 本例只有前 32 个线程执行读/计算.
+    // consumer 先等待该槽当前 ready phase 完成, 所有 128 个线程参加协议, T0..T31 读取并计算.
     if (t < 128) {
         for (int tile = 0; tile < 4; ++tile) {
             int slot = tile % 2, phase = tile / 2;
             unsigned r = static_cast<unsigned>(__cvta_generic_to_shared(&ready[slot]));
             pipeline_wait(r, phase);
+            // 例 tile0: slots[0]=[1,2,...,32], 相邻 lane 交换后乘 2, 输出 [4,2,8,6,...,64,62].
             if (t < 32) out[32 * tile + t] = 2 * slots[slot][t ^ 1];
-            // 所有 consumer 到达 named barrier 后, 仅 T0 arrive free; 确保 producer 不会覆盖正在被读的 slot.
+            // CONSUMER_SYNC() 只等待 128 个消费者 (不含 producer), 保证读取操作全部结束.
+            // 随后 T0 对 free[slot] arrive, pending 从 1 变为 0, producer 的对应 wait 才可能成功.
+            // 单槽协议循环: producer 写 -> ready 完成 -> consumer 读 -> free 完成 -> producer 可再次写.
             CONSUMER_SYNC();
             if (t == 0) MBARRIER_ARRIVE(static_cast<unsigned>(__cvta_generic_to_shared(&free[slot])));
         }

@@ -37,9 +37,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void bf16_residual_weight_kernel(float* out) {
+__global__ void bf16_residual_weight_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float w = 1.f + i * .00013f;
+    float w = in[i];
     float h = __bfloat162float(__float2bfloat16(w));
     // 量化第一个 BF16 近似值的放大残差, 合并乘积时恢复原缩放比例.
     float l = __bfloat162float(__float2bfloat16((w - h) * 256.f));
@@ -47,13 +47,19 @@ __global__ void bf16_residual_weight_kernel(float* out) {
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = 1.f + i * .00013f;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    bf16_residual_weight_kernel<<<1, 32>>>(device);
+    bf16_residual_weight_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(32, [&](int i) { return std::abs(host[i] - 3 * (1.f + i * .00013f)) < 3e-5f; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

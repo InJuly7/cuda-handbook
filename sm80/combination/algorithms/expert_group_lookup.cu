@@ -35,10 +35,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void expert_group_lookup_kernel(int* out) {
+__global__ void expert_group_lookup_kernel(const int* prefix, const int* padded, int* out) {
     int r = threadIdx.x;
-    const int prefix[] = {0, 3, 3, 8, 17};
-    const int padded[] = {0, 4, 4, 12};
     if (r < 17) {
         int left = 0, right = 4;
         // 查找最后一个 prefix <= r 的位置, 跳过偏移量相同的空 expert.
@@ -55,13 +53,23 @@ __global__ void expert_group_lookup_kernel(int* out) {
 }
 int main() {
     int host[17]{}, *device = nullptr;
+    int host_prefix[5] = {0, 3, 3, 8, 17};
+    int* device_prefix = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_prefix, sizeof(host_prefix)));
+    CUDA_CHECK(cudaMemcpy(device_prefix, host_prefix, sizeof(host_prefix), cudaMemcpyHostToDevice));
+    int host_padded[4] = {0, 4, 4, 12};
+    int* device_padded = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_padded, sizeof(host_padded)));
+    CUDA_CHECK(cudaMemcpy(device_padded, host_padded, sizeof(host_padded), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    expert_group_lookup_kernel<<<1, 32>>>(device);
+    expert_group_lookup_kernel<<<1, 32>>>(device_prefix, device_padded, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return i < 3 ? i : (i < 8 ? i + 1 : i + 4); });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_prefix));
+    CUDA_CHECK(cudaFree(device_padded));
 }

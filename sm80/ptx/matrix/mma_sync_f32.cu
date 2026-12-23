@@ -56,9 +56,8 @@
         : "=f"(RD0), "=f"(RD1), "=f"(RD2), "=f"(RD3)                                       \
         : "r"(RA0), "r"(RA1), "r"(RA2), "r"(RA3), "r"(RB0), "r"(RB1), "f"(RC0), "f"(RC1), "f"(RC2), "f"(RC3))
 
-__global__ void mma_sync_f32_kernel(int* out) {
+__global__ void mma_sync_f32_kernel(unsigned a, unsigned b, float c, int* out) {
     // FP16 位模式 0x3c00 = 1.0, 0x4000 = 2.0. 每个 32 位寄存器封装两个相同 FP16 值.
-    unsigned a = 0x3c003c00u, b = 0x40004000u;
     float d0, d1, d2, d3;
     // MMA 输入片段布局. Tn 表示 lane n, .l/.h 分别表示一个 packed 32 位寄存器的低/高 16 位.
     // a0~a3, b0~b1 表示宏的 RA0~RA3, RB0~RB1 操作数. a0~a3 均传入 a, b0~b1 均传入 b.
@@ -121,7 +120,7 @@ __global__ void mma_sync_f32_kernel(int* out) {
     //  14 | T24:{c2,c3}      T25:{c2,c3}      T26:{c2,c3}      T27:{c2,c3}
     //  15 | T28:{c2,c3}      T29:{c2,c3}      T30:{c2,c3}      T31:{c2,c3}
     // A 的所有元素为 1.0, B 为 2.0, C 为 1.0, 每个输出为 16 * (1.0 * 2.0) + 1.0 = 33.0.
-    HMMA16816F32(d0, d1, d2, d3, a, a, a, a, b, b, 1.0f, 1.0f, 1.0f, 1.0f);
+    HMMA16816F32(d0, d1, d2, d3, a, a, a, a, b, b, c, c, c, c);
     // MMA 执行后的输出寄存器布局, 每个矩阵元素的结果均为 33.0.
     // D (16x8, 每格对应相邻两列, 两个 FP32 寄存器):
     // row |        0,1              2,3              4,5              6,7
@@ -150,7 +149,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    mma_sync_f32_kernel<<<1, 32>>>(device);
+    mma_sync_f32_kernel<<<1, 32>>>(0x3c003c00u, 0x40004000u, 1.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

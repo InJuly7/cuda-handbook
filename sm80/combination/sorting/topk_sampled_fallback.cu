@@ -35,10 +35,10 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void topk_sampled_fallback_kernel(int* out) {
+__global__ void topk_sampled_fallback_kernel(const int* in, int* out) {
     __shared__ int selected;
     int i = threadIdx.x;
-    int x = (i * 13) % 32;
+    int x = in[i];
     if (i == 0) selected = 0;
     __syncwarp();
     if (x >= 30) atomicAdd(&selected, 1);
@@ -51,9 +51,14 @@ __global__ void topk_sampled_fallback_kernel(int* out) {
 }
 int main() {
     int host[9]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = (i * 13) % 32;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    topk_sampled_fallback_kernel<<<1, 32>>>(device);
+    topk_sampled_fallback_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -63,4 +68,5 @@ int main() {
         if ((i * 13) % 32 >= 24) verify::require(host[n++] == i);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

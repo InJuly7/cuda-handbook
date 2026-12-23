@@ -35,9 +35,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void attention_tile_schedule_kernel(int* out) {
+__global__ void attention_tile_schedule_kernel(const int* p, int* out) {
     int i = threadIdx.x;
-    const int p[] = {0, 2, 2, 5, 6};
     if (i < 6) {
         int seq = 0;
         // 通过 tile 数量的前缀和找到所属 sequence, 相同偏移会自动跳过空 sequence.
@@ -48,9 +47,13 @@ __global__ void attention_tile_schedule_kernel(int* out) {
 }
 int main() {
     int host[12]{}, *device = nullptr;
+    int host_p[5] = {0, 2, 2, 5, 6};
+    int* device_p = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_p, sizeof(host_p)));
+    CUDA_CHECK(cudaMemcpy(device_p, host_p, sizeof(host_p), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    attention_tile_schedule_kernel<<<1, 32>>>(device);
+    attention_tile_schedule_kernel<<<1, 32>>>(device_p, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -58,4 +61,5 @@ int main() {
     verify::equal(host, ref);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_p));
 }

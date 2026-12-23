@@ -35,12 +35,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void merge_local_topk_kernel(int* out) {
+__global__ void merge_local_topk_kernel(const int* in, int* out) {
     __shared__ int top[8];
     int lane = threadIdx.x;
     int part = lane / 16, l = lane % 16;
-    int key = (lane * 9) % 31, rank = 0;
-    for (int j = 0; j < 16; ++j) rank += (((16 * part + j) * 9) % 31 > key || (((16 * part + j) * 9) % 31 == key && j < l));
+    int key = in[lane], rank = 0;
+    for (int j = 0; j < 16; ++j) rank += (in[16 * part + j] > key || (in[16 * part + j] == key && j < l));
     // 使用相同的排名和 tie 规则时, 全局 top-4 必然来自各分区自身的 top-4.
     if (rank < 4) top[4 * part + rank] = lane;
     __syncwarp();
@@ -48,16 +48,21 @@ __global__ void merge_local_topk_kernel(int* out) {
         int index = top[lane], r = 0;
         for (int j = 0; j < 8; ++j) {
             int other = top[j];
-            r += ((other * 9) % 31 > (index * 9) % 31 || ((other * 9) % 31 == (index * 9) % 31 && other < index));
+            r += (in[other] > in[index] || (in[other] == in[index] && other < index));
         }
         if (r < 4) out[r] = index;
     }
 }
 int main() {
     int host[4]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = (i * 9) % 31;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    merge_local_topk_kernel<<<1, 32>>>(device);
+    merge_local_topk_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -68,4 +73,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

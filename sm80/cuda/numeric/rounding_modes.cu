@@ -45,7 +45,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void rounding_modes_kernel(int* out) {
+__global__ void rounding_modes_kernel(float a, float b, int* out) {
     // C++ 浮点字面量有两种指数写法. 后缀 f 表示 float, 不加 f 默认是 double.
     // 十进制: 1e5f = 1 * 10^5, 1e-5f = 1 * 10^-5, e 后面是以 10 为底的指数.
     // 十六进制: 0x1p-24f = 1 * 2^-24, 约为 5.96e-8f.
@@ -57,7 +57,6 @@ __global__ void rounding_modes_kernel(int* out) {
     // 0x1.000002p0f = (1 + 2 * 16^-6) * 2^0 = 1 + 2^-23, 约为 1.000000119f.
     // FP32 的有效精度为 24 个二进制位, [1,2) 的相邻数值间隔(1 ULP)为 2^-23.
     // b = 2^-24 恰好是这个间隔的一半, 十六进制浮点字面量可以精确表达它.
-    float a = 1.0f, b = 0x1p-24f;
     // 精确和 1+2^-24 位于两个可表示值 1.0f (0x3f800000) 和 1+2^-23 (0x3f800001) 的正中间.
     // __fadd_rn(a,b): 最近偶数舍入, 中点取最低尾数位为 0 的 1.0f.
     // __fadd_ru(a,b): 向正无穷舍入, 得到 1+2^-23, 十六进制浮点字面量为 0x1.000002p0f.
@@ -71,7 +70,7 @@ int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    rounding_modes_kernel<<<1, 32>>>(device);
+    rounding_modes_kernel<<<1, 32>>>(1.0f, 0x1p-24f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

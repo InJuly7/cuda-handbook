@@ -38,12 +38,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fdividef_kernel(float* out) {
+__global__ void fdividef_kernel(float a, float b, float* out) {
     // __fdividef(x, y) 快速计算 FP32 除法 x / y, 返回 float.
     // x: 被除数 (3.0f). y: 除数 (2.0f).
     // 采用快速近似除法, 一般输入的结果存在精度限制.
     // 3.0 / 2.0 = 1.5f, 可精确表示.
-    out[threadIdx.x] = __fdividef(3.0f, 2.0f);
+    out[threadIdx.x] = __fdividef(a, b);
 }
 
 int main() {
@@ -52,7 +52,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    fdividef_kernel<<<1, 32>>>(device);
+    fdividef_kernel<<<1, 32>>>(3.0f, 2.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

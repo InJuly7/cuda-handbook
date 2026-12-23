@@ -79,13 +79,13 @@ __device__ unsigned long long descriptor(const void* ptr) {
     unsigned long long a = __cvta_generic_to_shared(ptr);
     return (a >> 4) | (8ull << 16) | (16ull << 32) | (1ull << 46);
 }
-__global__ void tcgen05_mma_kernel(float* out) {
+__global__ void tcgen05_mma_kernel(const __half* input_A, const __half* input_B, float* out) {
     __shared__ __align__(128) __half a[128 * 16], b[8 * 16];
     __shared__ __align__(8) unsigned long long barrier;
     __shared__ unsigned base;
     unsigned t = threadIdx.x;
-    for (int i = t; i < 128 * 16; i += 128) a[i] = __float2half(1);
-    for (int i = t; i < 8 * 16; i += 128) b[i] = __float2half(2);
+    for (int i = t; i < 128 * 16; i += 128) a[i] = input_A[i];
+    for (int i = t; i < 8 * 16; i += 128) b[i] = input_B[i];
     if (t < 32) {
         unsigned address = static_cast<unsigned>(__cvta_generic_to_shared(&base));
         TCGEN05_ALLOC(address, 32);
@@ -119,11 +119,23 @@ __global__ void tcgen05_mma_kernel(float* out) {
 }
 int main() {
     float *p = nullptr, host[128 * 8]{};
+    __half host_A[128 * 16];
+    for (int i = 0; i < 128 * 16; ++i) host_A[i] = __float2half(1.f);
+    __half* device_A = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_A, sizeof(host_A)));
+    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
+    __half host_B[8 * 16];
+    for (int i = 0; i < 8 * 16; ++i) host_B[i] = __float2half(2.f);
+    __half* device_B = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_B, sizeof(host_B)));
+    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
-    tcgen05_mma_kernel<<<1, 128>>>(p);
+    tcgen05_mma_kernel<<<1, 128>>>(device_A, device_B, p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 32);
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_A));
+    CUDA_CHECK(cudaFree(device_B));
 }

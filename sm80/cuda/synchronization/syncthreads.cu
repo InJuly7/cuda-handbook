@@ -39,9 +39,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void syncthreads_kernel(int* out) {
+__global__ void syncthreads_kernel(const int* in, int* out) {
     __shared__ int s[64];
-    s[threadIdx.x] = threadIdx.x;
+    s[threadIdx.x] = in[threadIdx.x];
     // block 内所有线程到达 barrier 后, 才读取其他线程写入 shared memory 的数据.
     __syncthreads();
     // T0 读取 T32 写入的 s[32], 得到 32.
@@ -52,13 +52,19 @@ __global__ void syncthreads_kernel(int* out) {
 int main() {
     int* device = nullptr;
     int host[64]{};
+    int host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    syncthreads_kernel<<<1, 64>>>(device);
+    syncthreads_kernel<<<1, 64>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i + 32) % 64; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

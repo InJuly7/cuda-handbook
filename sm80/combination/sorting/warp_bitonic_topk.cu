@@ -35,9 +35,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void warp_bitonic_topk_kernel(int* out) {
+__global__ void warp_bitonic_topk_kernel(const int* in, int* out) {
     int i = threadIdx.x;
-    int key = (i * 7) % 13, index = i;
+    int key = in[i], index = i;
     for (int k = 2; k <= 32; k *= 2)
         for (int j = k / 2; j; j /= 2) {
             int v = __shfl_xor_sync(0xffffffff, key, j), p = __shfl_xor_sync(0xffffffff, index, j);
@@ -54,9 +54,14 @@ __global__ void warp_bitonic_topk_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = (i * 7) % 13;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    warp_bitonic_topk_kernel<<<1, 32>>>(device);
+    warp_bitonic_topk_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -68,4 +73,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

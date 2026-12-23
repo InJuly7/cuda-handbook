@@ -44,10 +44,9 @@
         "{%0,%1,%2,%3},{%4,%4,%4,%4},{%5,%5},{%6,%6,%6,%6},{%7},{%9,%9},{%8},{%9,%9};"                        \
         : "=f"(d0), "=f"(d1), "=f"(d2), "=f"(d3)                                                              \
         : "r"(a), "r"(b), "f"(c), "r"(sa), "r"(sb), "h"(id))
-__global__ void mma_mxfp8_mxfp4_kernel(int* out) {
-    unsigned a = 0x38383838u, b = 0x02020202u, sa = 128, sb = 127;
+__global__ void mma_mxfp8_mxfp4_kernel(unsigned a, unsigned b, unsigned sa, unsigned sb, float c, int* out) {
     unsigned short id = 0;
-    float c = 0, d0, d1, d2, d3;
+    float d0, d1, d2, d3;
     MMA_MIXED(d0, d1, d2, d3, a, b, c, sa, sb, id);
     out[threadIdx.x] = d0 == 64 && d1 == 64 && d2 == 64 && d3 == 64;
 }
@@ -55,7 +54,7 @@ int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    mma_mxfp8_mxfp4_kernel<<<1, 32>>>(device);
+    mma_mxfp8_mxfp4_kernel<<<1, 32>>>(0x38383838u, 0x02020202u, 128, 127, 0.f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

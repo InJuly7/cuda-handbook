@@ -59,29 +59,33 @@
             std::exit(EXIT_FAILURE);                                                                               \
         }                                                                                                          \
     } while (0)
-// multimem.ld_reduce.relaxed.sys.global.add.acc::f32.v4.bf16x2 从 multicast 地址关联的各物理副本加载并逐元素归约.
-// .acc::f32 使用 FP32 中间累加, 结果为 4 个 packed BF16x2; .sys 为 system scope, .relaxed 为 relaxed 顺序.
-// "=r" 为 32 位结果寄存器, "l" 为 64 位 multimem 地址.
+// multimem.ld_reduce.relaxed.sys.global.add.acc::f32.v4.bf16x2: 从同一 multicast VA 对应的多个 GPU 物理副本读取并逐元素求和.
+// .v4.bf16x2 表示 4 个 32 bit packed word (8 个 BF16), .acc::f32 使用 FP32 中间累加, 最后转回 BF16.
+// .sys 为系统作用域, .relaxed 不提供额外跨指令排序; %0..%3 为 32 位结果寄存器 ("=r"), %4 为 64 位地址 ("l").
 #define MULTIMEM_LD_ADD(r0, r1, r2, r3, addr)                                                       \
     asm volatile("multimem.ld_reduce.relaxed.sys.global.add.acc::f32.v4.bf16x2 {%0,%1,%2,%3},[%4];" \
                  : "=r"(r0), "=r"(r1), "=r"(r2), "=r"(r3)                                           \
                  : "l"(addr)                                                                        \
                  : "memory")
 // multimem.st...v4.f32 将 4 个 32 位字复制到所有副本, v2 仅写 2 个字.
-// 本例直接保存 packed BF16 bit pattern, "r" 传入 32 位数据, "l" 传入地址.
+// 本例以 .f32 word 形式原样写入 packed BF16 的 bit pattern, "r" 传入 32 位编码, "l" 传入地址.
 #define MULTIMEM_ST_V4(addr, r0, r1, r2, r3) \
     asm volatile("multimem.st.relaxed.sys.global.v4.f32 [%0],{%1,%2,%3,%4};" ::"l"(addr), "r"(r0), "r"(r1), "r"(r2), "r"(r3) : "memory")
 #define MULTIMEM_ST_V2(addr, r0, r1) asm volatile("multimem.st.relaxed.sys.global.v2.f32 [%0],{%1,%2};" ::"l"(addr), "r"(r0), "r"(r1) : "memory")
 __global__ void multimem_allreduce_kernel(unsigned* ptr, unsigned* result) {
     if (threadIdx.x == 0) {
         unsigned a, b, c, d;
-        // GPU0 的元素为 1, GPU1 为 2; 两个副本逐元素归约为 BF16 的 3 (0x4040).
+        // 两份物理显存各保存 8 个 BF16:
+        // GPU0: [1,1,1,1,1,1,1,1], 每个 packed word=0x3F803F80
+        // GPU1: [2,2,2,2,2,2,2,2], 每个 packed word=0x40004000
+        // T0 通过 multicast VA 逐元素求和 (1+2), 返回 a,b,c,d 均为 0x40404040 (两个 BF16 的 3.0).
         MULTIMEM_LD_ADD(a, b, c, d, ptr);
         result[0] = a;
         result[1] = b;
         result[2] = c;
         result[3] = d;
-        // 广播全部 8 个 BF16 的结果, system fence 排序后再广播前 4 个 BF16 的 4.0 编码.
+        // ST_V4 广播到两个 GPU, 每份变为 [3,3,3,3,3,3,3,3].
+        // system fence 对两次写入排序后, ST_V2 只广播前 2 个 word, 最终每份为 [4,4,4,4,3,3,3,3].
         MULTIMEM_ST_V4(ptr, a, b, c, d);
         __threadfence_system();
         MULTIMEM_ST_V2(ptr, 0x40804080u, 0x40804080u);
@@ -112,7 +116,7 @@ int main() {
         CUDA_DRIVER_CHECK(cuMemGetAllocationGranularity(&gran[i], &props[i], CU_MEM_ALLOC_GRANULARITY_MINIMUM));
     }
     CUDA_CHECK(cudaSetDevice(0));
-    // multicast object 用 multi.numDevices/multi.size 指定参与设备数和统一 VA 映射大小, 查询所需分配粒度.
+    // multicast object 描述跨 GPU 的多重映射, numDevices=2, size 必须满足 multicast 及两块物理分配的粒度.
     CUmulticastObjectProp multi{};
     multi.numDevices = 2;
     multi.size = gran[0] > gran[1] ? gran[0] : gran[1];
@@ -122,7 +126,8 @@ int main() {
     while (size % gran[0] || size % gran[1]) size += mcgran;
     multi.size = size;
     CUmemGenericAllocationHandle mc, local[2];
-    // cuMulticastCreate 创建 multicast handle, cuMulticastAddDevice 将所有参与 GPU 加入同一对象.
+    // cuMulticastCreate 创建 multicast handle, cuMulticastAddDevice 把 GPU0/GPU1 加入同一对象.
+    // 此时还要分别创建两块物理显存并绑定到同一个 mc, 才能访问实际的多个副本.
     CUDA_DRIVER_CHECK(cuMulticastCreate(&mc, &multi));
     for (int i = 0; i < 2; ++i) CUDA_DRIVER_CHECK(cuMulticastAddDevice(mc, i));
     CUdeviceptr va[2]{}, shared = 0;
@@ -130,7 +135,8 @@ int main() {
     for (int i = 0; i < 2; ++i) {
         CUDA_CHECK(cudaSetDevice(i));
         CUDA_DRIVER_CHECK(cuMemCreate(&local[i], size, &props[i], 0));
-        // cuMulticastBindMem(mc, mcOffset, localHandle, memOffset, size, flags) 关联该 GPU 的物理分配.
+        // cuMulticastBindMem(mc,mcOffset,localHandle,memOffset,size,flags) 将当前 GPU 的物理分配绑定到 mc 的相同区间 [0,size).
+        // local[i] 映射到独立 VA va[i], 仅访问 GPU i 的副本, 用于各自初始化和最终验证.
         CUDA_DRIVER_CHECK(cuMulticastBindMem(mc, 0, local[i], 0, size, 0));
         CUDA_DRIVER_CHECK(cuMemAddressReserve(&va[i], size, 0, 0, 0));
         CUDA_DRIVER_CHECK(cuMemMap(va[i], size, 0, local[i], 0));
@@ -144,7 +150,10 @@ int main() {
     }
     CUDA_CHECK(cudaSetDevice(0));
     CUDA_DRIVER_CHECK(cuMemAddressReserve(&shared, size, 0, 0, 0));
-    // 将 multicast handle 映射到统一 VA; 此地址的 multimem 指令可访问两个 GPU 的 backing allocation.
+    // 普通地址 va[0] ---------> GPU0 物理分配
+    //                           ^
+    // multicast VA shared -----+----> GPU1 物理分配 <----- 普通地址 va[1]
+    // 将 mc 映射到 shared 并同时为两 GPU 设置访问权限, 通过 shared 执行 multimem 才能加载/广播两份数据.
     CUDA_DRIVER_CHECK(cuMemMap(shared, size, 0, mc, 0));
     CUDA_DRIVER_CHECK(cuMemSetAccess(shared, size, access, 2));
     unsigned *result = nullptr, host[4]{};
@@ -155,6 +164,7 @@ int main() {
     CUDA_CHECK(cudaMemcpy(host, result, sizeof(host), cudaMemcpyDeviceToHost));
     verify::all_equal(host, 0x40404040u);
     CUDA_CHECK(cudaFree(result));
+    // 通过每个 GPU 的普通 VA 单独读取该 GPU 的副本, 验证两者都收到相同广播, 前 4 项=4, 后 4 项=3.
     for (int i = 0; i < 2; ++i) {
         CUDA_CHECK(cudaSetDevice(i));
         CUDA_CHECK(cudaMemcpy(host, reinterpret_cast<void*>(va[i]), sizeof(host), cudaMemcpyDeviceToHost));

@@ -38,13 +38,16 @@
         }                                                                                                   \
     } while (0)
 
-// mbarrier.init.shared.b64 [addr],count 初始化 8 字节对齐的 shared barrier, phase 从 0 开始, pending arrival=count.
-// "r" 传入 32 位 shared 地址, "n" 传入立即数 count.
+// mbarrier.init.shared.b64 [addr],count 初始化位于 shared 中的 64 位屏障对象, 地址要求 8 字节对齐.
+// 初始 phase=0, 当前剩余到达次数 pending arrival=count. 每轮完成后自动开始下一轮并恢复 count.
+// %0=addr ("r", 32 位 shared 地址), %1=count ("n", 编译期立即数).
 #define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
-// mbarrier.arrive 将当前 phase 的到达计数减 1; _ 丢弃 64 位 state token.
+// mbarrier.arrive 当前轮的 pending arrival 减 1, 返回该轮的 64 位状态 token, _ 表示不保存 token.
+// 最后一次 arrive 使计数归零, 完成当前轮并将 phase 推进, 屏障可重复使用.
 #define MBARRIER_ARRIVE_NO_STATE(addr) asm volatile("mbarrier.arrive.shared.b64 _, [%0];" ::"r"(addr) : "memory")
-// mbarrier.try_wait.parity p,[addr],phase 检查指定 parity 的 phase 是否完成, 可短暂挂起调用线程.
-// selp 将谓词 p 转为 0/1; "=r" 输出 32 位结果, "r" 输入 shared 地址和 parity.
+// mbarrier.try_wait.parity p,[addr],phase 等待由 parity (phase%2, 0 或 1) 标识的一轮完成.
+// 可短暂挂起线程, 若该轮尚未完成可返回 p=false, 因此需要循环重试; p=true 时该轮的数据可读.
+// selp 将谓词 p 转为 done=0 或 1, %0=done ("=r"), %1=addr ("r"), %2=phase ("r").
 #define MBARRIER_TRY_WAIT_PARITY(done, addr, phase)                        \
     asm volatile(                                                          \
         "{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p, [%1], %2;" \
@@ -53,22 +56,27 @@
         : "r"(addr), "r"(phase)                                            \
         : "memory")
 
-__global__ void mbarrier_parity_kernel(int* out) {
+__global__ void mbarrier_parity_kernel(const int* in, int* out) {
     __shared__ __align__(8) unsigned long long barrier;
     __shared__ int shared[32];
     unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(&barrier));
+    // T0 初始化一个屏障供 32 个 lane 共用, __syncwarp 等待对象初始化完成.
     if (threadIdx.x == 0) MBARRIER_INIT(addr, 32);
     __syncwarp();
-    // 每轮 32 个 lane 各 arrive 一次, 完成后 barrier 自动推进 phase 并重置到达计数.
-    // phase=0,1 依次等待两个阶段, 读完 shared 后 warp 同步才能复用它.
+    // 轮次    parity    写入 shared               arrival 变化       wait 等待
+    // phase0    0       [0,1,...,31]              32 -> 0 -> 32     phase0 完成
+    // phase1    1       [100,101,...,131]         32 -> 0 -> 32     phase1 完成
     for (int phase = 0; phase < 2; ++phase) {
-        shared[threadIdx.x] = 100 * phase + threadIdx.x;
+        shared[threadIdx.x] = in[phase * 32 + threadIdx.x];
+        // 每个 lane 先写入自己的元素, 再报告一次到达. 全部 32 次到达后当前轮才完成.
         MBARRIER_ARRIVE_NO_STATE(addr);
         unsigned done;
         do {
             MBARRIER_TRY_WAIT_PARITY(done, addr, phase);
         } while (!done);
+        // wait 成功后可以读其他 lane 的 shared 元素. lane^1 交换相邻 lane, 输出 [1,0,3,2,...].
         out[phase * 32 + threadIdx.x] = shared[threadIdx.x ^ 1];
+        // 先等待所有 lane 读完当前轮的 shared, 避免某个 lane 提前开始下一轮而覆盖数据.
         __syncwarp();
     }
 }
@@ -76,13 +84,19 @@ __global__ void mbarrier_parity_kernel(int* out) {
 int main() {
     int* device = nullptr;
     int host[64]{};
+    int host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = 100 * (i / 32) + i % 32;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    mbarrier_parity_kernel<<<1, 32>>>(device);
+    mbarrier_parity_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i / 32) * 100 + ((i % 32) ^ 1); });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

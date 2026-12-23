@@ -36,9 +36,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void grouped_tile_scan_kernel(int* out) {
+__global__ void grouped_tile_scan_kernel(const int* in, int* out) {
     int lane = threadIdx.x;
-    int n = lane == 0 ? 2 : (lane == 1 ? 0 : (lane == 2 ? 3 : (lane == 3 ? 1 : 0)));
+    int n = in[lane];
     int incl = n;
     for (int d = 1; d < 32; d *= 2) {
         int p = __shfl_up_sync(0xffffffff, incl, d);
@@ -57,9 +57,13 @@ __global__ void grouped_tile_scan_kernel(int* out) {
 }
 int main() {
     int host[12]{}, *device = nullptr;
+    int host_in[32] = {2, 0, 3, 1};
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    grouped_tile_scan_kernel<<<1, 32>>>(device);
+    grouped_tile_scan_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -67,4 +71,5 @@ int main() {
     verify::equal(host, ref);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

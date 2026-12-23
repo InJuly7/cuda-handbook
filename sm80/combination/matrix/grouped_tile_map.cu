@@ -35,9 +35,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void grouped_tile_map_kernel(int* out) {
+__global__ void grouped_tile_map_kernel(const int* offsets, int* out) {
     int i = threadIdx.x;
-    const int offsets[] = {0, 2, 2, 5};
     if (i < 5) {
         int g = 0;
         // 将线性 tile 索引映射到所属 expert 区间, 自动跳过 tile 数为 0 的 expert.
@@ -48,9 +47,13 @@ __global__ void grouped_tile_map_kernel(int* out) {
 }
 int main() {
     int host[10]{}, *device = nullptr;
+    int host_offsets[4] = {0, 2, 2, 5};
+    int* device_offsets = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_offsets, sizeof(host_offsets)));
+    CUDA_CHECK(cudaMemcpy(device_offsets, host_offsets, sizeof(host_offsets), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    grouped_tile_map_kernel<<<1, 32>>>(device);
+    grouped_tile_map_kernel<<<1, 32>>>(device_offsets, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -58,4 +61,5 @@ int main() {
     verify::equal(host, expect);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_offsets));
 }

@@ -52,13 +52,16 @@
                  : "memory")
 // fence.proxy.async.shared::cta 建立 CTA shared 的 generic/async proxy 访问顺序, memory clobber 约束编译器重排.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
-// mbarrier.test_wait.parity p,[addr],phase 非阻塞查询指定 parity 的阶段是否完成, p 为谓词返回值.
-// "=r" 结合 selp 将谓词转 0/1, "r" 传入 32 位 shared 地址及 phase parity.
+// mbarrier.test_wait.parity p,[addr],phase 非阻塞查询 parity 指定的这一轮是否已完成.
+// parity 为 phase%2 (0 或 1), 只能查询当前或刚完成的一轮; p=false 时本轮未完成, 需要再次查询.
+// test_wait 立即查询并返回, try_wait 可短暂挂起执行线程进行等待.
+// selp 将 p 转换为 done=0 或 1, %0=done ("=r"), %1=addr ("r", 32 位 shared 地址), %2=phase ("r").
 #define MBARRIER_TEST(done, addr, phase)                                                                     \
     asm volatile("{ .reg .pred p; mbarrier.test_wait.parity.shared::cta.b64 p,[%1],%2; selp.u32 %0,1,0,p; }" \
                  : "=r"(done)                                                                                \
                  : "r"(addr), "r"(phase)                                                                     \
                  : "memory")
+// arrive 将当前轮的剩余到达次数减 1, 计数归零且无未完成事务时, 自动进入下一轮. _ 丢弃状态 token.
 #define MBARRIER_ARRIVE(addr) asm volatile("mbarrier.arrive.shared.b64 _, [%0];" ::"r"(addr) : "memory")
 __global__ void mbarrier_test_parity_kernel(int* out) {
     __shared__ __align__(8) unsigned long long b;
@@ -66,14 +69,18 @@ __global__ void mbarrier_test_parity_kernel(int* out) {
     int i = threadIdx.x;
     if (i == 0) {
         MBARRIER_INIT(a, 1);
-        // 首次查询 phase 0 时仍有一次 pending arrival, 故返回 0; arrive 后再查询应返回 1.
+        // 仅 T0 操作这个屏障, 初始 phase0, pending arrival=1, 没有设置事务计数.
+        // MBARRIER_TEST(...,0) 第一次查询 phase0 时计数仍为 1, 所以 done=0, out[0]=0.
         unsigned done;
         MBARRIER_TEST(done, a, 0);
         out[0] = done;
+        // arrive 使 phase0 的计数变为 0, phase0 完成并自动切换到 phase1 (pending 恢复为 1).
         MBARRIER_ARRIVE(a);
+        // 虽然屏障已切换到 phase1, 此处查询参数仍为 0, 等待的是刚刚完成的 phase0.
         do {
             MBARRIER_TEST(done, a, 0);
         } while (!done);
+        // 最终 out[1]=1, 验证同一 parity 在 arrive 前后从未完成变为已完成.
         out[1] = done;
     }
 }

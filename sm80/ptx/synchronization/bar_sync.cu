@@ -51,11 +51,11 @@
 // barrier.sync 不带 .aligned, 支持 SM80 上不同 warp 按控制流参与各自的 barrier.
 #define BARRIER_SYNC(id, threads) asm volatile("barrier.sync %0, %1;" ::"n"(id), "n"(threads) : "memory")
 
-__global__ void bar_sync_kernel(int* out) {
+__global__ void bar_sync_kernel(const int* in, int* out) {
     __shared__ int data[128];
     int tid = threadIdx.x;
     int warp_id = tid / warpSize;
-    data[tid] = tid;
+    data[tid] = in[tid];
 
     // 4 个 warp 分成两组, 分别使用编号 1 和 2 的 barrier.
     // warp 0 (T0~T31)  + warp 1 (T32~T63)  -> barrier 1, 等待 64 个线程.
@@ -80,14 +80,20 @@ __global__ void bar_sync_kernel(int* out) {
 int main() {
     int* device = nullptr;
     int host[2][128]{};
+    int host_in[128];
+    for (int i = 0; i < 128; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    bar_sync_kernel<<<1, 128>>>(device);
+    bar_sync_kernel<<<1, 128>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host[0], [](int i) { return i ^ 32; });
     verify::generated(host[1], [](int i) { return i ^ 64; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

@@ -36,8 +36,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void activation_functions_kernel(float* out) {
-    float x = float(int(threadIdx.x) - 16) / 4;
+__global__ void activation_functions_kernel(const float* in, float* out) {
+    float x = in[threadIdx.x];
     // 对同一个输入分别计算 sigmoid, ReLU 和 softplus 激活函数.
     out[3 * threadIdx.x] = 1 / (1 + expf(-x));
     out[3 * threadIdx.x + 1] = fmaxf(x, 0);
@@ -45,9 +45,14 @@ __global__ void activation_functions_kernel(float* out) {
 }
 int main() {
     float host[96]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(i - 16) / 4;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    activation_functions_kernel<<<1, 32>>>(device);
+    activation_functions_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -58,4 +63,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

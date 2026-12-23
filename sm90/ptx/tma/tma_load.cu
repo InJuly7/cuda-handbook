@@ -55,7 +55,7 @@
 // mbarrier.init.shared.b64 初始化一个 8 字节对齐的 shared barrier, 设置每 phase 的 arrival count.
 // "r" 为 32 位 shared 地址, "n" 为立即数 count.
 #define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
-// fence.proxy.async.shared::cta 建立 CTA shared 的 generic/async proxy 访问顺序, memory clobber 约束编译器重排.
+// 普通线程 shared 写入使用 generic proxy, TMA 使用 async proxy, 此 fence 将本线程的初始化发布给 async proxy.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
 // mbarrier.try_wait.parity 检查给定 parity 的 phase 完成状态, 可短暂挂起调用线程; selp 将谓词转换为 0/1.
 // "=r" 为 32 位结果, "r" 为 shared 地址, 此处 phase 固定为 0.
@@ -69,8 +69,9 @@
 // mbarrier.arrive.expect_tx 将 pending arrival 减 1, 同时将预期事务字节数加入 tx-count.
 // phase 完成须 arrival count 和 tx-count 同时归零; _ 表示丢弃 state token.
 #define MBARRIER_ARRIVE_EXPECT_TX(bar, bytes) asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(bar), "n"(bytes) : "memory")
-// cp.async.bulk.tensor.2d.shared::cluster.global... [dst],[tensorMap,{x,y}],[bar]: 根据 2D descriptor 计算地址并搬运 tile.
-// "r" 为 32 位 shared 地址和 32 位元素坐标, "l" 为 64 位 tensor map 地址; 完成用 mbarrier 字节计数通知.
+// cp.async.bulk.tensor.2d.shared::cluster.global.mbarrier::complete_tx::bytes [dst],[tensorMap,{x,y}],[bar]:
+// TMA 根据 2D 描述符计算 global 源地址, 将 box 指定的 tile 异步搬入 shared, 完成时减少 mbarrier 的事务字节数.
+// %0=dst ("r", 32 位 shared 地址), %1=map ("l", 64 位描述符地址), %2/%3=x/y ("r", 32 位元素坐标), %4=bar ("r").
 #define TMA_LOAD_2D(dst, map, x, y, bar)                                               \
     asm volatile(                                                                      \
         "cp.async.bulk.tensor.2d.shared::cluster.global.mbarrier::complete_tx::bytes " \
@@ -82,7 +83,8 @@
         : "memory")
 
 void make_map(CUtensorMap* map, int* base) {
-    // CUDA tensor map 的维序以最快变化维度为首, 本例 dims/box={16,4}, 行 stride=64 字节.
+    // 4 行 16 列 int32 矩阵, 描述符维度以最快变化维度为首: dims={16列,4行}, stride[0]=64 B.
+    // box={16,4} 表示一次搬运整块 4x16 tile, steps={1,1} 表示逐元素访问. 本例使用无 swizzle 布局.
     uint64_t dims[2] = {16, 4}, stride[1] = {64};
     uint32_t box[2] = {16, 4}, steps[2] = {1, 1};
     CUDA_DRIVER_CHECK(cuTensorMapEncodeTiled(map,
@@ -112,7 +114,7 @@ __device__ void wait_barrier(unsigned address) {
     } while (!done);
 }
 
-// const __grid_constant__ 使按值 kernel 参数保留 grid 范围的地址, 供 TMA 直接读取描述符.
+// const __grid_constant__ 使按值传入的 map 保持为 grid 共享的只读参数地址, 避免获取 &map 时产生线程私有副本.
 __global__ void tma_load_kernel(const __grid_constant__ CUtensorMap map, int* output) {
     __shared__ __align__(128) int s[64];
     __shared__ __align__(8) unsigned long long barrier;
@@ -123,11 +125,14 @@ __global__ void tma_load_kernel(const __grid_constant__ CUtensorMap map, int* ou
         int st_smem_A_r = 0;
         int st_smem_A_c = 0;
         unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(s + st_smem_A_r * 16 + st_smem_A_c));
-        // 由 T0 发起一次 4x16 的 int32 tile 传输, 坐标采用 (列,行)=(0,0); 事务为 256 字节.
+        // T0 提交整个 4x16 的 tile, 起始坐标 (x,y)=(列,行)=(0,0), 源布局由 descriptor 指定.
+        // 逻辑矩阵的首行 [1,4,7,...,46], 第二行 [49,52,...,94], 共 64 个 int=256 B.
+        // barrier init 后 (arrival,tx)=(1,0), expect_tx 后为 (0,256), TMA 完成后 (0,0) 并自动切换 phase.
         MBARRIER_ARRIVE_EXPECT_TX(bar, 256);
         TMA_LOAD_2D(addr, &map, ld_gmem_A_c, ld_gmem_A_r, bar);
         wait_barrier(bar);
     }
+    // T0 等待成功才退出 if, __syncthreads 使其余 lane 一起等待拷贝完成, 然后读取整个 shared tile.
     __syncthreads();
     for (int i = threadIdx.x; i < 64; i += 32) {
         int ld_smem_A_r = i / 16;

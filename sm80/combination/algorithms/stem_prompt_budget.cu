@@ -35,10 +35,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void stem_prompt_budget_kernel(int* out) {
-    int i = threadIdx.x, absolute = 40 + i;
-    constexpr int full = 100, base = 40;
-    float alpha = .5f;
+__global__ void stem_prompt_budget_kernel(int full, int base, float alpha, int* out) {
+    int i = threadIdx.x, absolute = base + i;
     // 使用 query 的绝对位置和完整 prompt 长度计算预算, 使结果不受 chunk 切分影响.
     float t = float(absolute - base) / (full - base - 1);
     out[i] = max(1, int(floorf(base + t * (base * alpha - base))));
@@ -47,7 +45,7 @@ int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    stem_prompt_budget_kernel<<<1, 32>>>(device);
+    stem_prompt_budget_kernel<<<1, 32>>>(100, 40, .5f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

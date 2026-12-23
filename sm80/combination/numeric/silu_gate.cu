@@ -35,17 +35,22 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void silu_gate_kernel(float* out) {
-    float g = float(int(threadIdx.x) - 16) / 8;
-    float u = float(threadIdx.x % 5 + 1);
+__global__ void silu_gate_kernel(const float* in, float* out) {
+    float g = in[threadIdx.x];
+    float u = in[32 + threadIdx.x];
     // 先计算 SiLU(g) = g * sigmoid(g), 再乘独立的 up projection 值.
     out[threadIdx.x] = g / (1 + expf(-g)) * u;
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i < 32 ? float(i - 16) / 8 : float((i - 32) % 5 + 1);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    silu_gate_kernel<<<1, 32>>>(device);
+    silu_gate_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -55,4 +60,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

@@ -35,8 +35,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fast_divmod_kernel(unsigned* out) {
-    unsigned i = threadIdx.x * 231u + 7;
+__global__ void fast_divmod_kernel(const unsigned* in, unsigned* out) {
+    unsigned i = in[threadIdx.x];
     // 乘以 3 的定点倒数, 取乘积的高 32 位再右移一次得到商.
     unsigned q = __umulhi(i, 0xaaaaaaabu) >> 1;
     out[2 * threadIdx.x] = q;
@@ -44,9 +44,14 @@ __global__ void fast_divmod_kernel(unsigned* out) {
 }
 int main() {
     unsigned host[64]{}, *device = nullptr;
+    unsigned host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i * 231u + 7;
+    unsigned* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    fast_divmod_kernel<<<1, 32>>>(device);
+    fast_divmod_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -56,4 +61,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

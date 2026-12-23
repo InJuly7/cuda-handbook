@@ -35,20 +35,23 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void ordered_float_key_kernel(unsigned* out) {
+__global__ void ordered_float_key_kernel(const float* in, unsigned* out) {
     int i = threadIdx.x;
-    float x = i < 16 ? float(i - 16) : float(i - 16);
-    if (i == 15) x = -0.f;
-    if (i == 16) x = 0.f;
+    float x = in[i];
     unsigned b = __float_as_uint(x);
     // 保留负数位模式并对正数的大小位取反, 得到按浮点值降序排列的整数 key.
     out[i] = (b & 0x80000000u) ? b : (~b & 0x7fffffffu);
 }
 int main() {
     unsigned host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i == 15 ? -0.f : float(i - 16);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    ordered_float_key_kernel<<<1, 32>>>(device);
+    ordered_float_key_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -56,4 +59,5 @@ int main() {
     verify::require(host[15] == 0x80000000u && host[16] == 0x7fffffffu);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

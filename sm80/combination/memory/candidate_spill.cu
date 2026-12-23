@@ -36,12 +36,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void candidate_spill_kernel(int* out) {
+__global__ void candidate_spill_kernel(const int* in, int* out) {
     __shared__ int count, local[8];
     int i = threadIdx.x;
     if (i == 0) count = 0;
     __syncwarp();
-    if (i % 2 == 0) {
+    if (in[i]) {
         int pos = atomicAdd(&count, 1);
         // 前 8 个候选保留在 shared memory 中, 其余候选溢出到全局输出.
         if (pos < 8)
@@ -54,9 +54,14 @@ __global__ void candidate_spill_kernel(int* out) {
 }
 int main() {
     int host[16]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 2 == 0;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    candidate_spill_kernel<<<1, 32>>>(device);
+    candidate_spill_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -68,4 +73,5 @@ int main() {
     verify::generated(seen, [](int i) { return 1 - i % 2; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

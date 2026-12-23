@@ -39,17 +39,17 @@
     } while (0)
 
 #include <cooperative_groups.h>
-__global__ void cooperative_expert_route_kernel(int* counts, int* cursor, int* output) {
+__global__ void cooperative_expert_route_kernel(const int* experts, int* counts, int* cursor, int* output) {
     __shared__ int local[4];
     int lane = threadIdx.x, idx = blockIdx.x * blockDim.x + lane;
     if (lane < 4) local[lane] = 0;
     __syncthreads();
-    atomicAdd(&local[(idx * 3) % 4], 1);
+    atomicAdd(&local[experts[idx]], 1);
     __syncthreads();
     if (lane < 4) atomicAdd(&counts[lane], local[lane]);
     // 所有 CTA 完成 expert 计数后, 才能计算全局 expert 区间.
     cooperative_groups::this_grid().sync();
-    int e = (idx * 3) % 4, base = 0;
+    int e = experts[idx], base = 0;
     for (int j = 0; j < e; ++j) base += counts[j];
     // 在所属 expert 的连续区间内申请一个唯一位置.
     int slot = atomicAdd(&cursor[e], 1);
@@ -57,6 +57,11 @@ __global__ void cooperative_expert_route_kernel(int* counts, int* cursor, int* o
 }
 int main() {
     int *counts = nullptr, *cursor = nullptr, *out = nullptr, host[64]{};
+    int host_experts[64];
+    for (int i = 0; i < 64; ++i) host_experts[i] = (i * 3) % 4;
+    int* device_experts = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_experts, sizeof(host_experts)));
+    CUDA_CHECK(cudaMemcpy(device_experts, host_experts, sizeof(host_experts), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&counts, 4 * sizeof(int)));
     CUDA_CHECK(cudaMalloc(&cursor, 4 * sizeof(int)));
     CUDA_CHECK(cudaMalloc(&out, sizeof(host)));
@@ -70,7 +75,7 @@ int main() {
     config.blockDim = dim3(32);
     config.attrs = &attribute;
     config.numAttrs = 1;
-    CUDA_CHECK(cudaLaunchKernelEx(&config, cooperative_expert_route_kernel, counts, cursor, out));
+    CUDA_CHECK(cudaLaunchKernelEx(&config, cooperative_expert_route_kernel, device_experts, counts, cursor, out));
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, out, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(64, [&](int i) { return host[i] >= 0 && host[i] < 64 && (host[i] * 3) % 4 == i / 16; });
@@ -80,4 +85,5 @@ int main() {
     CUDA_CHECK(cudaFree(counts));
     CUDA_CHECK(cudaFree(cursor));
     CUDA_CHECK(cudaFree(out));
+    CUDA_CHECK(cudaFree(device_experts));
 }

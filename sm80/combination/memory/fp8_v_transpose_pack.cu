@@ -35,8 +35,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fp8_v_transpose_pack_kernel(unsigned* out) {
-    unsigned a = 0x03020100u, b = 0x0b0a0908u;
+__global__ void fp8_v_transpose_pack_kernel(unsigned a, unsigned b, unsigned* out) {
     // 第一个寄存器收集两个源 word 的偶数索引字节, 第二个收集奇数索引字节.
     out[2 * threadIdx.x] = __byte_perm(a, b, 0x6240);
     out[2 * threadIdx.x + 1] = __byte_perm(a, b, 0x7351);
@@ -45,7 +44,7 @@ int main() {
     unsigned host[64]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    fp8_v_transpose_pack_kernel<<<1, 32>>>(device);
+    fp8_v_transpose_pack_kernel<<<1, 32>>>(0x03020100u, 0x0b0a0908u, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

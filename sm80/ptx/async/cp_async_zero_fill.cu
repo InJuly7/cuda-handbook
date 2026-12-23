@@ -43,11 +43,10 @@
 #define CP_ASYNC_CG_ZFILL(dst, src, valid) asm volatile("cp.async.cg.shared.global [%0], [%1], 16, %2;" ::"r"(dst), "l"(src), "r"(valid) : "memory")
 // wait_all 等价于 commit_group + wait_group 0, 等待本线程的 cp.async 拷贝完成.
 #define CP_ASYNC_WAIT_ALL() asm volatile("cp.async.wait_all;" ::: "memory")
-__global__ void cp_async_zero_fill_kernel(unsigned* out) {
+__global__ void cp_async_zero_fill_kernel(const unsigned* in, unsigned* out) {
     __shared__ __align__(16) unsigned tile[32 * 4];
     int lane = threadIdx.x;
-    unsigned* src = out + 32 * 4 + 4 * lane;
-    for (int i = 0; i < 4; ++i) src[i] = i + 1 + lane;
+    const unsigned* src = in + 4 * lane;
     unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(tile + 4 * lane));
     // 从 src 拷贝前 8 字节, 将 16 字节目标中的剩余 8 字节填充为 0.
     CP_ASYNC_CG_ZFILL(addr, src, 8);
@@ -56,14 +55,20 @@ __global__ void cp_async_zero_fill_kernel(unsigned* out) {
     for (int i = 0; i < 4; ++i) out[lane * 4 + i] = tile[lane * 4 + i];
 }
 int main() {
-    unsigned host[256]{}, *device = nullptr;
+    unsigned host[128]{}, *device = nullptr;
+    unsigned host_in[128];
+    for (int i = 0; i < 128; ++i) host_in[i] = i / 4 + i % 4 + 1;
+    unsigned* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    cp_async_zero_fill_kernel<<<1, 32>>>(device);
+    cp_async_zero_fill_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(128, [&](int i) { return host[i] == (i % 4 < 2 ? unsigned(i / 4 + i % 4 + 1) : 0u); });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

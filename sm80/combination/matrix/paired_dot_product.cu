@@ -35,23 +35,38 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void paired_dot_product_kernel(float* out) {
+__global__ void paired_dot_product_kernel(const float* in, const float* w0, const float* w1, float* out) {
     int i = threadIdx.x;
     float a = 0, b = 0;
     for (int k = 0; k < 8; ++k) {
         // 两个独立的点积累加器复用同一个输入元素.
-        float x = i + k + 1;
-        a = fmaf(x, float(k + 1), a);
-        b = fmaf(x, float(8 - k), b);
+        float x = in[i * 8 + k];
+        a = fmaf(x, w0[k], a);
+        b = fmaf(x, w1[k], b);
     }
     out[2 * i] = a;
     out[2 * i + 1] = b;
 }
 int main() {
     float host[64]{}, *device = nullptr;
+    float host_in[256];
+    for (int i = 0; i < 256; ++i) host_in[i] = i / 8 + i % 8 + 1;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
+    float host_w0[8];
+    for (int i = 0; i < 8; ++i) host_w0[i] = i + 1;
+    float* device_w0 = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_w0, sizeof(host_w0)));
+    CUDA_CHECK(cudaMemcpy(device_w0, host_w0, sizeof(host_w0), cudaMemcpyHostToDevice));
+    float host_w1[8];
+    for (int i = 0; i < 8; ++i) host_w1[i] = 8 - i;
+    float* device_w1 = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_w1, sizeof(host_w1)));
+    CUDA_CHECK(cudaMemcpy(device_w1, host_w1, sizeof(host_w1), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    paired_dot_product_kernel<<<1, 32>>>(device);
+    paired_dot_product_kernel<<<1, 32>>>(device_in, device_w0, device_w1, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -62,4 +77,7 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
+    CUDA_CHECK(cudaFree(device_w0));
+    CUDA_CHECK(cudaFree(device_w1));
 }

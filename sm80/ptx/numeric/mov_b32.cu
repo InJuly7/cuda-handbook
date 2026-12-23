@@ -41,9 +41,9 @@
 // 直接复制 32 位 bit pattern, 不按浮点或整数数值转换.
 #define MOV_B32(dst, src) asm volatile("mov.b32 %0, %1;" : "=r"(dst) : "r"(src))
 
-__global__ void mov_b32_kernel(unsigned* out) {
+__global__ void mov_b32_kernel(unsigned input, unsigned* out) {
     unsigned value;
-    MOV_B32(value, 0x3f800000u);
+    MOV_B32(value, input);
     out[threadIdx.x] = value;
 }
 
@@ -53,7 +53,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    mov_b32_kernel<<<1, 32>>>(device);
+    mov_b32_kernel<<<1, 32>>>(0x3f800000u, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

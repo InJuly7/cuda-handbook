@@ -36,9 +36,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void topk_equal_ties_kernel(int* out) {
+__global__ void topk_equal_ties_kernel(const int* in, int* out) {
     int i = threadIdx.x;
-    int score = i % 4;
+    int score = in[i];
     unsigned above = __ballot_sync(0xffffffff, score > 2), equal = __ballot_sync(0xffffffff, score == 2);
     unsigned prior = (1u << i) - 1;
     if (score > 2)
@@ -51,13 +51,19 @@ __global__ void topk_equal_ties_kernel(int* out) {
 }
 int main() {
     int host[11]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 4;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    topk_equal_ties_kernel<<<1, 32>>>(device);
+    topk_equal_ties_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return i < 8 ? 4 * i + 3 : 4 * (i - 8) + 2; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

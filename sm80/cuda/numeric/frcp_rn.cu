@@ -38,12 +38,12 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void frcp_rn_kernel(float* out) {
+__global__ void frcp_rn_kernel(float input, float* out) {
     // rcp = Reciprocal (倒数), _rn 表示最近偶数舍入.
     // __frcp_rn(x) 接收一个 FP32 参数, 计算 1 / x 并进行最近偶数舍入, 返回 float.
     // x = 4.0f, 倒数 0.25f 可精确表示.
     // 常用于计算归一化系数, 如均值的 1 / N.
-    out[threadIdx.x] = __frcp_rn(4.0f);
+    out[threadIdx.x] = __frcp_rn(input);
 }
 
 int main() {
@@ -52,7 +52,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    frcp_rn_kernel<<<1, 32>>>(device);
+    frcp_rn_kernel<<<1, 32>>>(4.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

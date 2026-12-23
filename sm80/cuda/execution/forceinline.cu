@@ -43,17 +43,23 @@
 // 适合短小且频繁调用的 device 函数, 过度内联可能增加指令代码大小.
 __device__ __forceinline__ int twice(int n) { return 2 * n; }
 
-__global__ void forceinline_kernel(int* out) {
+__global__ void forceinline_kernel(const int* in, int* out) {
     // T0 调用 twice(0) 得到 0, T31 调用 twice(31) 得到 62. 这里只验证计算结果.
-    out[threadIdx.x] = twice(threadIdx.x);
+    out[threadIdx.x] = twice(in[threadIdx.x]);
 }
 int main() {
     int *device = nullptr, host[32]{};
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
-    forceinline_kernel<<<1, 32>>>(device);
+    forceinline_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return 2 * i; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

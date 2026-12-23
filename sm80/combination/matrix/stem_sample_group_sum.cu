@@ -35,19 +35,29 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void stem_sample_group_sum_kernel(float* out) {
+__global__ void stem_sample_group_sum_kernel(const float* in, const float* weight, float* out) {
     int i = threadIdx.x, g = i / 8, col = i % 8;
     float sum = 0;
     // 按采样步长遍历具有相同余数的行, 对各行加权求和.
-    for (int r = g; r < 16; r += 4) sum += (r + col + 1) * (.5f * (r % 2 + 1));
+    for (int r = g; r < 16; r += 4) sum += in[r * 8 + col] * weight[r];
     // 将 K 的采样组按逆序写入输出.
     out[(3 - g) * 8 + col] = sum;
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[128];
+    for (int i = 0; i < 128; ++i) host_in[i] = i / 8 + i % 8 + 1;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
+    float host_weight[16];
+    for (int i = 0; i < 16; ++i) host_weight[i] = .5f * (i % 2 + 1);
+    float* device_weight = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_weight, sizeof(host_weight)));
+    CUDA_CHECK(cudaMemcpy(device_weight, host_weight, sizeof(host_weight), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    stem_sample_group_sum_kernel<<<1, 32>>>(device);
+    stem_sample_group_sum_kernel<<<1, 32>>>(device_in, device_weight, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -58,4 +68,6 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
+    CUDA_CHECK(cudaFree(device_weight));
 }

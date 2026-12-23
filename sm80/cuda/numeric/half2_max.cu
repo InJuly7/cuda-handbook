@@ -39,16 +39,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half2_max_kernel(float2* out) {
-    // half2 由两个 FP16 分量 x 和 y 组成, 共 32 位.
-    // 直接初始化 a.x = 1.0, a.y = 3.0.
-    half2 a{__float2half(1.0f), __float2half(3.0f)};
-
-    // 空列表初始化 b 后, 分别给 x 和 y 赋值.
-    half2 b{};
-    b.x = __float2half(2.0f);
-    b.y = __float2half(1.0f);
-
+__global__ void half2_max_kernel(half2 a, half2 b, float2* out) {
     // __hmax2(a, b) 分别比较两个对应分量, 返回各自的较大值.
     // maximum.x = max(a.x, b.x) = max(1.0, 2.0) = 2.0.
     // maximum.y = max(a.y, b.y) = max(3.0, 1.0) = 3.0.
@@ -60,10 +51,18 @@ __global__ void half2_max_kernel(float2* out) {
 int main() {
     float2* device = nullptr;
     float2 host[32]{};
+    // half2 由两个 FP16 分量 x 和 y 组成, 共 32 位.
+    // 直接初始化 a.x = 1.0, a.y = 3.0.
+    half2 a{__float2half(1.0f), __float2half(3.0f)};
+
+    // 空列表初始化 b 后, 分别给 x 和 y 赋值.
+    half2 b{};
+    b.x = __float2half(2.0f);
+    b.y = __float2half(1.0f);
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    half2_max_kernel<<<1, 32>>>(device);
+    half2_max_kernel<<<1, 32>>>(a, b, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

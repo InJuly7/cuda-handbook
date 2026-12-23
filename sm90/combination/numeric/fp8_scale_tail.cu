@@ -37,28 +37,38 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fp8_scale_tail_kernel(float* out) {
+__global__ void fp8_scale_tail_kernel(const float* in, float scale, float* out) {
     int i = threadIdx.x;
     __shared__ __align__(4) __nv_fp8_e4m3 q[20];
     if (i < 20) q[i] = __nv_fp8_e4m3(-1.f);
+    // 初始化 20 个字节, q[19]=-1 是额外边界哨兵, 所有初始化完成后才开始量化写入.
     __syncwarp();
-    // 19 个有效元素分为 16 个向量主体和 3 个 scalar tail, 4 个 lane 每次写 4 个 FP8.
-    // __nv_fp8x4_e4m3 占 4 字节, shared q 使用 4 字节对齐以支持 packed store.
+    // 共有 19 个有效数据 (下标 0..18), 输入 [1,2,...,19], 量化乘数为 0.5.
+    // 主体 16 项用 4 个 FP8x4 packed store: T0 -> q[0..3], T1 -> q[4..7], T2 -> q[8..11], T3 -> q[12..15].
+    // 例如 T0 将 [0.5,1,1.5,2] 转为 E4M3 编码 [0x30,0x38,0x3C,0x40], packed=0x403C3830.
+    // 每个 FP8x4 占 4 B, shared q 保证 4 B 对齐, 每次写入连续的 4 个 FP8.
     if (i < 4) {
-        float x = 4 * i + 1;
-        __nv_fp8x4_e4m3 v(make_float4(x * .5f, (x + 1) * .5f, (x + 2) * .5f, (x + 3) * .5f));
+        int j = 4 * i;
+        __nv_fp8x4_e4m3 v(make_float4(in[j] * scale, in[j + 1] * scale, in[j + 2] * scale, in[j + 3] * scale));
         reinterpret_cast<__nv_fp8x4_e4m3*>(q)[i] = v;
     }
-    // tail 只写 q[16..18], 保留 q[19] 的 -1 哨兵值以验证没有覆盖边界.
-    if (i < 3) q[16 + i] = __nv_fp8_e4m3((17 + i) * .5f);
+    // tail 只有 3 项: T0 写 q[16], T1 写 q[17], T2 写 q[18], 量化输入 8.5,9,9.5 舍入为 8,9,10.
+    // 单个 FP8 写入避免第 5 次完整 FP8x4 store 覆盖 q[19] 的哨兵; E4M3 舍入误差由 host 验证.
+    if (i < 3) q[16 + i] = __nv_fp8_e4m3(in[16 + i] * scale);
     __syncwarp();
+    // 前 20 个 lane 各自解码一个 FP8, 验证包括尾部以及未被覆盖的 q[19].
     if (i < 20) out[i] = float(q[i]);
 }
 int main() {
     float host[20]{}, *device = nullptr;
+    float host_in[19];
+    for (int i = 0; i < 19; ++i) host_in[i] = i + 1;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    fp8_scale_tail_kernel<<<1, 32>>>(device);
+    fp8_scale_tail_kernel<<<1, 32>>>(device_in, .5f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -66,4 +76,5 @@ int main() {
     verify::require(host[19] == -1);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

@@ -46,7 +46,8 @@
 // mbarrier.init.shared.b64 初始化一个 8 字节对齐的 shared barrier, 设置每 phase 的 arrival count.
 // "r" 为 32 位 shared 地址, "n" 为立即数 count.
 #define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
-// fence.proxy.async.shared::cta 建立 CTA shared 的 generic/async proxy 访问顺序, memory clobber 约束编译器重排.
+// 普通 shared 访问使用 generic proxy, bulk/TMA 使用 async proxy, 两者之间的可见性由 proxy fence 建立.
+// fence.proxy.async.shared::cta 将当前线程先前对 CTA shared 的写入 (如 mbarrier 初始化) 发布给 async proxy.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
 // mbarrier.try_wait.parity 检查给定 parity 的 phase 完成状态, 可短暂挂起调用线程; selp 将谓词转换为 0/1.
 // "=r" 为 32 位结果, "r" 为 shared 地址, 此处 phase 固定为 0.
@@ -57,8 +58,8 @@
         : "=r"(done)                                                      \
         : "r"(addr)                                                       \
         : "memory")
-// mbarrier.arrive.expect_tx 将 pending arrival 减 1, 同时将预期事务字节数加入 tx-count.
-// phase 完成须 arrival count 和 tx-count 同时归零; _ 表示丢弃 state token.
+// mbarrier.arrive.expect_tx 将 pending arrival 减 1, 同时把 bytes 加入 tx-count (尚待完成的事务字节数).
+// 当前 phase 只有 pending arrival 和 tx-count 均为 0 才算完成; _ 不保存返回的状态 token.
 #define MBARRIER_ARRIVE_EXPECT_TX(bar, bytes) asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(bar), "n"(bytes) : "memory")
 // cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [dst],[src],size,[bar]: 单线程提交整块拷贝.
 // size 为 16 字节的整数倍且地址需 16 字节对齐, 完成后按 size 字节递减 mbarrier tx-count.
@@ -86,11 +87,17 @@ __global__ void bulk_load_kernel(const int* input, int* output) {
     if (threadIdx.x == 0) {
         unsigned addr = init_barrier(&barrier);
         unsigned dest = static_cast<unsigned>(__cvta_generic_to_shared(s));
-        // 单个 T0 arrive 并登记 128 字节的事务, 等待 pending arrivals 和 tx-count 都为 0 后才能读取 s.
+        // T0 一次负责搬运整个 tile: input[0..31]=[1,4,7,...,94] -> s[0..31], 32*sizeof(int)=128 B.
+        // mbarrier 状态变化 (phase,pending arrival,tx-count):
+        // init:           (0,1,0)
+        // arrive_expect:  (0,0,128)  尚有 128 B 待完成
+        // bulk 完成:      (0,0,0)    phase0 完成并自动进入 phase1 (pending 恢复为 1)
+        // wait_barrier 反复查询 phase0, 成功后 T0 才能确定 bulk 已写完 shared.
         MBARRIER_ARRIVE_EXPECT_TX(addr, 128);
         CP_ASYNC_BULK_G2S(dest, input, addr, 128);
         wait_barrier(addr);
     }
+    // 其他线程没有直接等待 mbarrier, 因此 CTA 同步等待 T0 完成 wait_barrier, 然后共同读取 shared.
     __syncthreads();
     output[threadIdx.x] = s[threadIdx.x];
 }

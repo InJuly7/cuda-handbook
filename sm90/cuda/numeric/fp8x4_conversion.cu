@@ -39,13 +39,17 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fp8x4_conversion_kernel(float* out) {
-    float x = float(threadIdx.x % 4);
-    // __nv_fp8x4_e4m3 是四个 E4M3 分量打包的 32 位类型; 可从 float4 或两组 __nv_bfloat162 构造.
-    // 这里奇数 lane 走 FP32 路径, 偶数 lane 走 BF16 pair 路径.
-    __nv_fp8x4_e4m3 p = threadIdx.x % 2 ? __nv_fp8x4_e4m3(make_float4(x, x + 1, -x, x + 2))
-                                        : __nv_fp8x4_e4m3(__floats2bfloat162_rn(x, x + 1), __floats2bfloat162_rn(-x, x + 2));
-    // 转换运算符将四个 FP8 分量按原顺序解包和扩展回 float4(x,y,z,w).
+__global__ void fp8x4_conversion_kernel(const float4* in, float* out) {
+    float4 x = in[threadIdx.x];
+    // __nv_fp8x4_e4m3 是四个 8 bit E4M3 分量打包的 32 位类型.
+    // 奇数 lane: float4(x,x+1,-x,x+2) 直接转换 FP8; 偶数 lane: 先将四个值分成两个 BF16 pair, 再转 FP8.
+    // 例 T1 (x=1) 的输入为 [1,2,-1,3], E4M3 编码为 [0x38,0x40,0xB8,0x44].
+    // 位编号: 31..24  23..16  15..8  7..0
+    // 字节:     0x44    0xB8  0x40  0x38, packed 值为 0x44B84038.
+    // T2 (x=2) 的两个 BF16 pair 为 (2,3) 和 (-2,4), 依次构造低/高两个 FP8 分量对.
+    __nv_fp8x4_e4m3 p = threadIdx.x % 2 ? __nv_fp8x4_e4m3(x) : __nv_fp8x4_e4m3(__floats2bfloat162_rn(x.x, x.y), __floats2bfloat162_rn(x.z, x.w));
+    // 转换为 float4 将 packed 的四个 FP8 分量按从低字节到高字节解码为 x,y,z,w.
+    // 本例所有输入都能精确表示, 输出 out[4*i..4*i+3] 与转换前的四个数一致.
     float4 y = static_cast<float4>(p);
     out[4 * threadIdx.x] = y.x;
     out[4 * threadIdx.x + 1] = y.y;
@@ -54,9 +58,14 @@ __global__ void fp8x4_conversion_kernel(float* out) {
 }
 int main() {
     float host[128]{}, *device = nullptr;
+    float4 host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = make_float4(float(i % 4), float(i % 4 + 1), -float(i % 4), float(i % 4 + 2));
+    float4* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    fp8x4_conversion_kernel<<<1, 32>>>(device);
+    fp8x4_conversion_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -75,4 +84,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

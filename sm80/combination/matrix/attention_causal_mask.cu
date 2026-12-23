@@ -35,11 +35,10 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void attention_causal_mask_kernel(float* out) {
+__global__ void attention_causal_mask_kernel(const float* in, int query, float* out) {
     int key = threadIdx.x;
-    int query = 11;
     // 将未来 key 的 score 设为负无穷, 使其 softmax 概率为 0.
-    float score = key <= query ? float(key) / 4 : -INFINITY;
+    float score = key <= query ? in[key] : -INFINITY;
     float m = score;
     for (int d = 16; d; d /= 2) m = fmaxf(m, __shfl_xor_sync(0xffffffff, m, d));
     float e = expf(score - m), s = e;
@@ -48,9 +47,14 @@ __global__ void attention_causal_mask_kernel(float* out) {
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(i) / 4;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    attention_causal_mask_kernel<<<1, 32>>>(device);
+    attention_causal_mask_kernel<<<1, 32>>>(device_in, 11, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -59,4 +63,5 @@ int main() {
     verify::check_indices(32, [&](int i) { return i > 11 ? host[i] == 0 : std::abs(host[i] - std::exp(i / 4.) / s) < 1e-6; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

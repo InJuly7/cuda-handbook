@@ -51,11 +51,11 @@ struct Value {
     __device__ ~Value() { *state = 3; }
 };
 
-__global__ void device_new_delete_kernel(int* out) {
+__global__ void device_new_delete_kernel(const int* in, int* out) {
     int state = 0;
     // 每个线程有自己的局部 state, 初值为 0. device new 在 GPU heap 分配对象并调用构造函数.
     // 例如 T5: new Value(&state, 5) 后 state=1, p->number=5.
-    Value* p = new Value(&state, int(threadIdx.x));
+    Value* p = new Value(&state, in[threadIdx.x]);
     if (p == nullptr) {
         out[threadIdx.x] = -1;
         return;
@@ -69,12 +69,18 @@ __global__ void device_new_delete_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    device_new_delete_kernel<<<1, 32>>>(device);
+    device_new_delete_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return i + 3; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

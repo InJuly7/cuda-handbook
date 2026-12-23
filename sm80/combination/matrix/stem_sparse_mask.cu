@@ -35,9 +35,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void stem_sparse_mask_kernel(int* out) {
-    int col = threadIdx.x, diag = 18;
-    bool selected = (col % 7 == 0);
+__global__ void stem_sparse_mask_kernel(const int* in, int diag, int* out) {
+    int col = threadIdx.x;
+    bool selected = in[col];
     // 将分数筛选位置与固定初始位置, 最近窗口和 query 对角线合并.
     selected |= col < 2;
     selected |= col <= diag && col > diag - 4;
@@ -46,13 +46,19 @@ __global__ void stem_sparse_mask_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 7 == 0;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    stem_sparse_mask_kernel<<<1, 32>>>(device);
+    stem_sparse_mask_kernel<<<1, 32>>>(device_in, 18, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return int(i % 7 == 0 || i < 2 || (i >= 15 && i <= 18)); });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

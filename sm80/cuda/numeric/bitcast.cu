@@ -41,11 +41,11 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void bitcast_kernel(int* out) {
+__global__ void bitcast_kernel(float input, int input_bits, int* out) {
     // 将 FP32 的位模式重新解释为无符号整数, 不进行数值转换.
-    unsigned bits = __float_as_uint(1.0f);
+    unsigned bits = __float_as_uint(input);
     float value = __uint_as_float(bits);
-    out[threadIdx.x] = (bits == 0x3f800000u && value == 1.0f && __float_as_int(__int_as_float(0x3f800000)) == 0x3f800000);
+    out[threadIdx.x] = (bits == 0x3f800000u && value == 1.0f && __float_as_int(__int_as_float(input_bits)) == 0x3f800000);
 }
 
 int main() {
@@ -54,7 +54,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    bitcast_kernel<<<1, 32>>>(device);
+    bitcast_kernel<<<1, 32>>>(1.0f, 0x3f800000, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

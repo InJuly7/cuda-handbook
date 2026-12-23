@@ -41,7 +41,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void threadfence_kernel(int* data) {
+__global__ void threadfence_kernel(int payload, int* data) {
     // data[0] 是 ready 标记, data[1] 是生产者写入的数据, data[2] 是消费者读回的结果.
     // cuda::atomic_ref<int, cuda::thread_scope_device> 对 data[0] 进行 GPU 范围的原子访问.
     // __threadfence() 无参数, 约束调用线程在 device 范围内的内存操作顺序.
@@ -50,7 +50,7 @@ __global__ void threadfence_kernel(int* data) {
     cuda::atomic_ref<int, cuda::thread_scope_device> ready(data[0]);
     if (threadIdx.x == 0) {
         // T0 是生产者, 先写入数据, 再通过 fence 和原子 store 发布 ready = 1.
-        data[1] = 42;
+        data[1] = payload;
         // 编译器通过指令调度 (Instruction Scheduling) 和指令重排序 (Instruction Reordering) 优化执行效率.
         // fence 对编译器和 GPU 硬件施加内存顺序约束, 禁止破坏该顺序的访存指令重排序.
         // 其他 device 线程不能观察到 ready = 1 的写入早于 data[1] = 42 的写入.
@@ -71,7 +71,7 @@ int main() {
     int host[3]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    threadfence_kernel<<<1, 64>>>(device);
+    threadfence_kernel<<<1, 64>>>(42, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

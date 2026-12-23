@@ -35,9 +35,8 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void greedy_tile_schedule_kernel(int* out) {
+__global__ void greedy_tile_schedule_kernel(const int* costs, int* out) {
     if (threadIdx.x == 0) {
-        const int costs[] = {8, 7, 6, 5, 4, 3, 2, 1};
         int load[3] = {0};
         // 按代价从大到小处理 tile, 每次分配给当前负载最低的 worker.
         for (int i = 0; i < 8; ++i) {
@@ -52,9 +51,13 @@ __global__ void greedy_tile_schedule_kernel(int* out) {
 }
 int main() {
     int host[11]{}, *device = nullptr;
+    int host_costs[8] = {8, 7, 6, 5, 4, 3, 2, 1};
+    int* device_costs = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_costs, sizeof(host_costs)));
+    CUDA_CHECK(cudaMemcpy(device_costs, host_costs, sizeof(host_costs), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    greedy_tile_schedule_kernel<<<1, 32>>>(device);
+    greedy_tile_schedule_kernel<<<1, 32>>>(device_costs, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -68,4 +71,5 @@ int main() {
     verify::check_indices(3, [&](int i) { return host[8 + i] == load[i]; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_costs));
 }

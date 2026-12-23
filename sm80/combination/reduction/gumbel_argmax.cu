@@ -36,9 +36,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void gumbel_argmax_kernel(int* out) {
+__global__ void gumbel_argmax_kernel(const float* in, int* out) {
     int lane = threadIdx.x;
-    float score = float(lane % 5) - logf(fmaxf(-logf(float(lane + 1) / 32), 1e-20f));
+    float score = in[lane] - logf(fmaxf(-logf(in[32 + lane]), 1e-20f));
     int idx = lane;
     for (int d = 16; d; d /= 2) {
         float v = __shfl_xor_sync(0xffffffff, score, d);
@@ -53,9 +53,14 @@ __global__ void gumbel_argmax_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    float host_in[64];
+    for (int i = 0; i < 64; ++i) host_in[i] = i < 32 ? float(i % 5) : float(i - 32 + 1) / 32;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    gumbel_argmax_kernel<<<1, 32>>>(device);
+    gumbel_argmax_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -71,4 +76,5 @@ int main() {
     verify::all_equal(host, best);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

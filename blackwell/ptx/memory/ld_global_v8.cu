@@ -43,30 +43,35 @@
                  : "=f"(a), "=f"(b), "=f"(c), "=f"(d), "=f"(e), "=f"(f), "=f"(g), "=f"(h) \
                  : "l"(addr)                                                              \
                  : "memory")
-__global__ void ld_global_v8_kernel(float* out) {
+__global__ void ld_global_v8_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float* src = out + 8 * i;
-    for (int k = 0; k < 8; ++k) src[k] = 8 * i + k + 1;
+    const float* src = in + 8 * i;
     float a, b, c, d, e, f, g, h;
     LD_V8(a, b, c, d, e, f, g, h, src);
-    out[256 + 8 * i] = a;
-    out[257 + 8 * i] = b;
-    out[258 + 8 * i] = c;
-    out[259 + 8 * i] = d;
-    out[260 + 8 * i] = e;
-    out[261 + 8 * i] = f;
-    out[262 + 8 * i] = g;
-    out[263 + 8 * i] = h;
+    out[8 * i + 0] = a;
+    out[8 * i + 1] = b;
+    out[8 * i + 2] = c;
+    out[8 * i + 3] = d;
+    out[8 * i + 4] = e;
+    out[8 * i + 5] = f;
+    out[8 * i + 6] = g;
+    out[8 * i + 7] = h;
 }
 int main() {
-    float host[512]{}, *device = nullptr;
+    float host[256]{}, *device = nullptr;
+    float host_in[256];
+    for (int i = 0; i < 256; ++i) host_in[i] = i + 1;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    ld_global_v8_kernel<<<1, 32>>>(device);
+    ld_global_v8_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    verify::generated(host, [](int i) { return float(i % 256 + 1); });
+    verify::equal(host, host_in);
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

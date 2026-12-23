@@ -44,7 +44,7 @@
     } while (0)
 
 // 32 个线程各自通过 malloc 在 GPU 的 heap (堆内存区域) 中分配一块独立的内存.
-__global__ void device_malloc_kernel(int* out) {
+__global__ void device_malloc_kernel(const int* in, int* out) {
     // 每个线程请求 4*sizeof(int)=16 字节, malloc 失败时返回 nullptr.
     // 该 heap 的容量可在 host 用 cudaDeviceSetLimit(cudaLimitMallocHeapSize, bytes) 配置.
     // device malloc 分配的指针须用 device free 释放, host 的 cudaMalloc/cudaFree 使用另一套分配器.
@@ -55,19 +55,25 @@ __global__ void device_malloc_kernel(int* out) {
     }
     // 例如 T5 分配 p=[5,6,7,8],
     // 取 p[5 % 4]=p[1]=6 写到 out[5].
-    for (int i = 0; i < 4; ++i) p[i] = threadIdx.x + i;
+    for (int i = 0; i < 4; ++i) p[i] = in[4 * threadIdx.x + i];
     out[threadIdx.x] = p[threadIdx.x % 4];
     // 结果已经写入 host 预先分配的 GPU 输出区, 当前线程可以释放自己的临时内存.
     free(p);
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    int host_in[128];
+    for (int i = 0; i < 128; ++i) host_in[i] = i / 4 + i % 4;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    device_malloc_kernel<<<1, 32>>>(device);
+    device_malloc_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return i + i % 4; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

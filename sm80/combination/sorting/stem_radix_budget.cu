@@ -37,9 +37,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void stem_radix_budget_kernel(int* out) {
+__global__ void stem_radix_budget_kernel(const float* in, int* out) {
     int lane = threadIdx.x;
-    float x = float((lane * 7) % 32 - 16);
+    float x = in[lane];
     unsigned b = __bfloat16_as_ushort(__float2bfloat16(x));
     unsigned key = b & 0x8000u ? (~b & 0xffffu) : (b ^ 0x8000u);
     unsigned threshold = 0;
@@ -52,13 +52,19 @@ __global__ void stem_radix_budget_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float((i * 7) % 32 - 16);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    stem_radix_budget_kernel<<<1, 32>>>(device);
+    stem_radix_budget_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [](int i) { return (i * 7) % 32 >= 25 ? 1 : 0; });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

@@ -37,17 +37,22 @@
     } while (0)
 
 #include <cuda/atomic>
-__global__ void last_cta_reduce_kernel(int* values, int* arrivals, int* result) {
+__global__ void last_cta_reduce_kernel(const int* in, int* values, int* arrivals, int* result) {
     if (threadIdx.x != 0) return;
-    values[blockIdx.x] = (blockIdx.x + 1) * 3;
-    // atomic_ref 将对已存在的 arrivals 对象的访问封装为 device scope 原子操作.
-    // fetch_add(1, memory_order_acq_rel) 返回加法前的计数, 同时提供 acquire 和 release 语义.
+    // 每个 CTA (block) 的 T0 写入自己的部分结果, values[0..3] 最终为 [3,6,9,12].
+    values[blockIdx.x] = in[blockIdx.x];
+    // atomic_ref 引用已分配的 global int (*arrivals), 所有 CTA 操作同一个计数器, 初值为 0.
+    // thread_scope_device 指原子同步的作用域覆盖同一个 GPU 上的所有 CTA.
     cuda::atomic_ref<int, cuda::thread_scope_device> count(*arrivals);
-    // 通过 acquire-release 到达计数器发布各 block 的部分结果.
+    // fetch_add(1, memory_order_acq_rel) 原子加 1, 返回递增前的值 previous.
+    // release 发布本 CTA 之前写入的 values[blockIdx.x], acquire 获取上一次原子更新所发布的数据.
     int previous = count.fetch_add(1, cuda::memory_order_acq_rel);
-    // 只有最后到达的 CTA 负责合并所有已发布的部分结果.
-    // 每次原子 RMW 从前一次 RMW 读取计数, 形成跨 CTA 的同步链; 最后一位到达者可读到全部 values.
-    // 该协议没有等待未调度 CTA 的自旋屏障, 适合普通非 cooperative grid.
+    // 例如某种到达顺序: CTA 2 -> CTA 0 -> CTA 3 -> CTA 1.
+    // previous:             0        1        2        3
+    // count 更新:           1        2        3        4
+    // 每次原子 fetch_add 都读取前一次的写入, acquire/release 沿此链传递所有已发布的 values.
+    // previous==gridDim.x-1 (3) 说明自己是最后一个到达者, 此时全部 4 个 values 均可读.
+    // 前面 3 个 CTA 直接结束, 最后到达的 CTA 计算 3+6+9+12=30, 因而没有跨 CTA 自旋等待.
     if (previous == gridDim.x - 1) {
         int total = 0;
         for (int i = 0; i < gridDim.x; ++i) total += values[i];
@@ -56,11 +61,16 @@ __global__ void last_cta_reduce_kernel(int* values, int* arrivals, int* result) 
 }
 int main() {
     int *values = nullptr, *count = nullptr, *result = nullptr, host = 0;
+    int host_in[4];
+    for (int i = 0; i < 4; ++i) host_in[i] = (i + 1) * 3;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&values, 4 * sizeof(int)));
     CUDA_CHECK(cudaMalloc(&count, sizeof(int)));
     CUDA_CHECK(cudaMalloc(&result, sizeof(int)));
     CUDA_CHECK(cudaMemset(count, 0, sizeof(int)));
-    last_cta_reduce_kernel<<<4, 32>>>(values, count, result);
+    last_cta_reduce_kernel<<<4, 32>>>(device_in, values, count, result);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(&host, result, sizeof(host), cudaMemcpyDeviceToHost));
@@ -68,4 +78,5 @@ int main() {
     CUDA_CHECK(cudaFree(values));
     CUDA_CHECK(cudaFree(count));
     CUDA_CHECK(cudaFree(result));
+    CUDA_CHECK(cudaFree(device_in));
 }

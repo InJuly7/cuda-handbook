@@ -44,14 +44,14 @@
     } while (0)
 
 namespace cg = cooperative_groups;
-__global__ void cooperative_block_kernel(int* out) {
+__global__ void cooperative_block_kernel(const int* in, int* out) {
     __shared__ int tile[32];
     // cg::this_thread_block() 返回当前 block 的 cooperative group, 包含 T0~T31.
     auto block = cg::this_thread_block();
     // thread_rank() 返回线程在 group 内的线性编号, size() 返回 group 的线程总数 32.
     unsigned rank = block.thread_rank();
     // 各线程写入自己的 shared memory 元素, tile = {1, 2, ..., 32}.
-    tile[rank] = rank + 1;
+    tile[rank] = in[rank];
     // block.sync() 等待 group 内全部线程到达, 保证之前的 shared memory 写入对所有线程可见.
     block.sync();
     // T0 读取 T1 写入的 tile[1]=2, T30 读取 tile[31]=32, T31 通过 %32 回到 tile[0]=1.
@@ -59,11 +59,17 @@ __global__ void cooperative_block_kernel(int* out) {
 }
 int main() {
     int host[32]{}, *p = nullptr;
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i + 1;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
-    cooperative_block_kernel<<<1, 32>>>(p);
+    cooperative_block_kernel<<<1, 32>>>(device_in, p);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, p, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i + 1) % 32 + 1; });
     CUDA_CHECK(cudaFree(p));
+    CUDA_CHECK(cudaFree(device_in));
 }

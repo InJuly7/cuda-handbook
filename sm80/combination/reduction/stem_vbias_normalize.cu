@@ -36,9 +36,9 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void stem_vbias_normalize_kernel(float* out) {
+__global__ void stem_vbias_normalize_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float v = logf(float(i + 1)), sum = v;
+    float v = logf(in[i]), sum = v;
     for (int d = 16; d; d /= 2) sum += __shfl_xor_sync(0xffffffff, sum, d);
     float mean = sum / 32;
     float sq = (v - mean) * (v - mean);
@@ -51,9 +51,14 @@ __global__ void stem_vbias_normalize_kernel(float* out) {
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(i + 1);
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    stem_vbias_normalize_kernel<<<1, 32>>>(device);
+    stem_vbias_normalize_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -71,4 +76,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

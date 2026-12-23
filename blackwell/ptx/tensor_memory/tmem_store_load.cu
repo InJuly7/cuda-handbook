@@ -53,7 +53,7 @@
 #define TCGEN05_WAIT_LD() asm volatile("tcgen05.wait::ld.sync.aligned;" ::: "memory")
 #define TCGEN05_DEALLOC(tmem, cols) asm volatile("tcgen05.dealloc.cta_group::1.sync.aligned.b32 %0, %1;" ::"r"(tmem), "n"(cols) : "memory")
 
-__global__ void tmem_store_load_kernel(unsigned* out) {
+__global__ void tmem_store_load_kernel(const unsigned* in, unsigned* out) {
     __shared__ unsigned base;
     if (threadIdx.x < 32) {
         unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(&base));
@@ -62,7 +62,7 @@ __global__ void tmem_store_load_kernel(unsigned* out) {
     }
     __syncthreads();
     unsigned addr = base + ((threadIdx.x / 32) * 32u << 16);
-    unsigned value = threadIdx.x + 1, result;
+    unsigned value = in[threadIdx.x], result;
     TCGEN05_ST_32X32B_X1(addr, value);
     TCGEN05_WAIT_ST();
     TCGEN05_LD_32X32B_X1(result, addr);
@@ -75,13 +75,19 @@ __global__ void tmem_store_load_kernel(unsigned* out) {
 int main() {
     unsigned* device = nullptr;
     unsigned host[128]{};
+    unsigned host_in[128];
+    for (int i = 0; i < 128; ++i) host_in[i] = i + 1;
+    unsigned* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    tmem_store_load_kernel<<<1, 128>>>(device);
+    tmem_store_load_kernel<<<1, 128>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return unsigned(i + 1); });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

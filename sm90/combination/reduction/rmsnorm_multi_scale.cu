@@ -37,23 +37,33 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void rmsnorm_multi_scale_kernel(float* out) {
+__global__ void rmsnorm_multi_scale_kernel(const float* in, float* out) {
     int i = threadIdx.x;
-    float x = i % 2 ? 2.f : -2.f;
-    // warp 归约得到该行平方和, 本例输入为 +/-2, mean(x^2)=4, 归一化结果为 +/-1.
+    float x = in[i];
+    // 32 个 lane 的输入为 [-2,+2,-2,+2,...], 每个 lane 先计算平方 4, 5 轮 XOR shuffle 求得整行平方和 128.
     float ss = x * x;
     for (int d = 16; d; d /= 2) ss += __shfl_xor_sync(0xffffffff, ss, d);
+    // mean(x^2)=128/32=4, RMS=sqrt(4)=2, rsqrtf 返回 1/2; 因此 y 为 [-1,+1,...].
     float y = x * rsqrtf(ss / 32.f);
-    // 同一份 FP32 RMSNorm 结果可用于多个输出量化尺度, 这里分别乘 2 和 8 再转 E4M3.
+    // 同一个 y 同时用于 FP32 输出和两种 FP8 量化尺度, 这样归约和归一化只需执行一次.
+    // lane  | y   | FP8(y*2) | FP8(y*8)
+    // T0    | -1  |    -2    |    -8
+    // T1    | +1  |    +2    |    +8
+    // 后两项仍为量化域值, 反量化时分别除以 2 和 8. 本例所有数值均能用 E4M3 精确表示.
     out[3 * i] = y;
     out[3 * i + 1] = float(__nv_fp8_e4m3(y * 2));
     out[3 * i + 2] = float(__nv_fp8_e4m3(y * 8));
 }
 int main() {
     float host[96]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i % 2 ? 2.f : -2.f;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    rmsnorm_multi_scale_kernel<<<1, 32>>>(device);
+    rmsnorm_multi_scale_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -63,4 +73,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

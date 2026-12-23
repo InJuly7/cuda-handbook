@@ -103,7 +103,7 @@ struct MBarrierModel {
 // mbarrier.inval.shared.b64 [addr]: 将 shared memory 中的 barrier 对象标记为无效.
 #define MBARRIER_INVAL(addr) asm volatile("mbarrier.inval.shared.b64 [%0];" ::"r"(addr) : "memory")
 
-__global__ void mbarrier_arrive_kernel(int* out) {
+__global__ void mbarrier_arrive_kernel(const int* in, int* out) {
     // 使用 mbarrier 实现分离式同步 (Split-phase Barrier), 保证线程之间能够安全地交换 shared memory 中的数据.
     // mbarrier = memory barrier, 由 shared memory 中按 8 字节对齐的 64 位对象保存状态.
     __shared__ __align__(8) unsigned long long barrier;
@@ -118,7 +118,7 @@ __global__ void mbarrier_arrive_kernel(int* out) {
 
     // 每个 lane 先执行 1 次 shared memory 写入, 再执行 1 次 arrive.
     // 计数由 arrive 更新, 每个 lane 也可以在一次 arrive 前执行多次写入.
-    shared[threadIdx.x] = threadIdx.x + 1;
+    shared[threadIdx.x] = in[threadIdx.x];
     unsigned long long state;
     // 每个 lane 执行到这里时, 原子地将 address 指向的 barrier 的 pending 减 1.
     // 32 -> 31 -> ... -> 1 -> 0. 最后一次 arrive 使 phase 从 0 变为 1, pending 自动重置为 32.
@@ -142,13 +142,19 @@ __global__ void mbarrier_arrive_kernel(int* out) {
 int main() {
     int* device = nullptr;
     int host[32]{};
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i + 1;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    mbarrier_arrive_kernel<<<1, 32>>>(device);
+    mbarrier_arrive_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return (i ^ 1) + 1; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

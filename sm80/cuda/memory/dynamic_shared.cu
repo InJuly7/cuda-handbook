@@ -38,16 +38,21 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void dynamic_shared_kernel(int* out) {
+__global__ void dynamic_shared_kernel(const int* in, int* out) {
     // 该 shared 数组的大小在运行时决定, 通过 kernel launch 的第三个参数传入字节数.
     extern __shared__ int s[];
-    s[threadIdx.x] = threadIdx.x * 2;
+    s[threadIdx.x] = in[threadIdx.x];
     out[threadIdx.x] = s[threadIdx.x];
 }
 
 int main() {
     int* device = nullptr;
     int host[32]{};
+    int host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = i * 2;
+    int* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
@@ -55,10 +60,11 @@ int main() {
     // 1: 启动 1 个 block.
     // 32: 每个 block 包含 32 个线程.
     // 32 * sizeof(int): 为每个 block 分配 32 个 int 所需的动态 shared memory 字节数.
-    dynamic_shared_kernel<<<1, 32, 32 * sizeof(int)>>>(device);
+    dynamic_shared_kernel<<<1, 32, 32 * sizeof(int)>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::generated(host, [&](int i) { return i * 2; });
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }

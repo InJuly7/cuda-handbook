@@ -39,13 +39,13 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void half_fma_kernel(float* out) {
+__global__ void half_fma_kernel(float a, float b, float c, float* out) {
     // FMA = Fused Multiply-Add (融合乘加).
     // __hfma(a, b, c) 接收三个 half 值, 计算 a * b + c, 只对最终结果执行一次最近偶数舍入.
     // a 和 b 为乘数, c 为加数, 乘积不在中间单独舍入为 half.
     // 1.5 * 2.0 + 1.0 = 4.0, 返回 half, 再转换为 FP32 验证.
     // 常用于乘加密集的数值计算.
-    out[threadIdx.x] = __half2float(__hfma(__float2half(1.5f), __float2half(2.0f), __float2half(1.0f)));
+    out[threadIdx.x] = __half2float(__hfma(__float2half(a), __float2half(b), __float2half(c)));
 }
 
 int main() {
@@ -54,7 +54,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    half_fma_kernel<<<1, 32>>>(device);
+    half_fma_kernel<<<1, 32>>>(1.5f, 2.0f, 1.0f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

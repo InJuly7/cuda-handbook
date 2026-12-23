@@ -41,8 +41,7 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fp_order_kernel(int* out) {
-    float huge = 0x1p24f;
+__global__ void fp_order_kernel(float huge, int* out) {
     // 对 2^24 连续加两次 1 会丢失增量, 先将两个 1 相加可保留增量 2.
     float serial = __fadd_rn(__fadd_rn(huge, 1.0f), 1.0f);
     float grouped = __fadd_rn(huge, __fadd_rn(1.0f, 1.0f));
@@ -52,7 +51,7 @@ int main() {
     int host[32]{}, *device = nullptr;
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
-    fp_order_kernel<<<1, 32>>>(device);
+    fp_order_kernel<<<1, 32>>>(0x1p24f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

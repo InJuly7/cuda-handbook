@@ -58,7 +58,7 @@
 #define LDMATRIX_X4(R0, R1, R2, R3, addr) \
     asm volatile("ldmatrix.sync.aligned.x4.m8n8.shared.b16 {%0,%1,%2,%3}, [%4];" : "=r"(R0), "=r"(R1), "=r"(R2), "=r"(R3) : "r"(addr) : "memory")
 
-__global__ void ldmatrix_kernel(unsigned* out) {
+__global__ void ldmatrix_kernel(const unsigned short* in, unsigned* out) {
     // 四个 8x8 矩阵, 每行 8 个 16 位元素, 共 16 字节, 满足 ldmatrix 的行地址对齐要求.
     __shared__ __align__(16) unsigned short tile[4][8][8];
     unsigned lane = threadIdx.x;
@@ -68,7 +68,7 @@ __global__ void ldmatrix_kernel(unsigned* out) {
         int st_smem_tile_matrix = i / 64;
         int st_smem_tile_r = (i / 8) % 8;
         int st_smem_tile_c = i % 8;
-        tile[st_smem_tile_matrix][st_smem_tile_r][st_smem_tile_c] = i + 1;
+        tile[st_smem_tile_matrix][st_smem_tile_r][st_smem_tile_c] = in[i];
     }
     __syncwarp();
     // 每 8 个 lane 为一个矩阵提供 8 行的起始地址, 每行从第 0 列开始.
@@ -143,8 +143,13 @@ __global__ void ldmatrix_kernel(unsigned* out) {
 int main() {
     unsigned* d = nullptr;
     unsigned result[7][32]{};
+    unsigned short host_in[256];
+    for (int i = 0; i < 256; ++i) host_in[i] = i + 1;
+    unsigned short* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&d, sizeof(result)));
-    ldmatrix_kernel<<<1, 32>>>(d);
+    ldmatrix_kernel<<<1, 32>>>(device_in, d);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(result, d, sizeof(result), cudaMemcpyDeviceToHost));
@@ -156,4 +161,5 @@ int main() {
         return result[reg][lane] == (low | (high << 16));
     });
     CUDA_CHECK(cudaFree(d));
+    CUDA_CHECK(cudaFree(device_in));
 }

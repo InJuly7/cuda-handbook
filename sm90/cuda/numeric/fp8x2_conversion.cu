@@ -39,10 +39,15 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void fp8x2_conversion_kernel(unsigned* out) {
-    // __nv_cvt_float2_to_fp8x2(float2, saturation, format) 将 x/y 分别转换并打包到 16 位返回值的低/高字节.
-    // E4M3 的 1.0=0x38, 2.0=0x40, 因此结果为 0x4038.
-    auto bits = __nv_cvt_float2_to_fp8x2(make_float2(1.0f, 2.0f), __NV_SATFINITE, __NV_E4M3);
+__global__ void fp8x2_conversion_kernel(float2 input, unsigned* out) {
+    // __nv_cvt_float2_to_fp8x2(float2,saturation,format) 分别将两个 FP32 元素量化为 FP8.
+    // __NV_E4M3 指定格式, __NV_SATFINITE 表示范围外的值饱和到同符号最大有限值.
+    // float2 分量:        y=2.0         x=1.0
+    // E4M3 编码:          0x40          0x38
+    // 返回值 bit:          15..8         7..0
+    // 16 bit packed:      01000000      00111000 = 0x4038
+    // 最后将这个 16 bit 整数写入 unsigned (高 16 位补零), 验证的是原始编码及打包顺序.
+    auto bits = __nv_cvt_float2_to_fp8x2(input, __NV_SATFINITE, __NV_E4M3);
     out[threadIdx.x] = bits;
 }
 
@@ -52,7 +57,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
     CUDA_CHECK(cudaMemset(device, 0, sizeof(host)));
 
-    fp8x2_conversion_kernel<<<1, 32>>>(device);
+    fp8x2_conversion_kernel<<<1, 32>>>(make_float2(1.0f, 2.0f), device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));

@@ -35,16 +35,21 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void gumbel_noise_kernel(float* out) {
-    float u = float(threadIdx.x + 1) / 32;
+__global__ void gumbel_noise_kernel(const float* in, float* out) {
+    float u = in[threadIdx.x];
     // 对 -log(u) 设置正数下界, 使 u 为 1 时外层 log 仍然得到有限值.
     out[threadIdx.x] = -logf(fmaxf(-logf(u), 1e-20f));
 }
 int main() {
     float host[32]{}, *device = nullptr;
+    float host_in[32];
+    for (int i = 0; i < 32; ++i) host_in[i] = float(i + 1) / 32;
+    float* device_in = nullptr;
+    CUDA_CHECK(cudaMalloc(&device_in, sizeof(host_in)));
+    CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    gumbel_noise_kernel<<<1, 32>>>(device);
+    gumbel_noise_kernel<<<1, 32>>>(device_in, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
@@ -54,4 +59,5 @@ int main() {
     });
 
     CUDA_CHECK(cudaFree(device));
+    CUDA_CHECK(cudaFree(device_in));
 }
