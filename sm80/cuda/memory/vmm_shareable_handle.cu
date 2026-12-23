@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cuMemExportToShareableHandle",
     "cuMemImportFromShareableHandle",
@@ -16,7 +16,8 @@
   ],
   "variants": [],
   "knowledge_points": [
-    "A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other."
+    "A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other.",
+    "Retaining a mapped address returns the handle value used to map it and adds a reference that must be released."
   ],
   "prerequisites": [
     "sm80.cuda.memory.vmm_mapping"
@@ -75,7 +76,8 @@ int main() {
     prop.type = CU_MEM_ALLOCATION_TYPE_PINNED;
     prop.location.type = CU_MEM_LOCATION_TYPE_DEVICE;
     prop.location.id = 0;
-    // prop 指定 GPU 0 的物理显存, requestedHandleTypes 指定允许把此分配导出为 Linux 文件描述符 (fd).
+    // prop 指定 GPU 0 的物理显存,
+    // requestedHandleTypes 指定允许把此分配导出为 Linux 文件描述符 (fd).
     prop.requestedHandleTypes = CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR;
     size_t size = 0;
     CUDA_DRIVER_CHECK(cuMemGetAllocationGranularity(&size, &prop, CU_MEM_ALLOC_GRANULARITY_MINIMUM));
@@ -90,7 +92,8 @@ int main() {
     CUDA_DRIVER_CHECK(cuMemExportToShareableHandle(&fd, h, CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR, 0));
     CUDA_DRIVER_CHECK(
         cuMemImportFromShareableHandle(&imported, reinterpret_cast<void*>(static_cast<intptr_t>(fd)), CU_MEM_HANDLE_TYPE_POSIX_FILE_DESCRIPTOR));
-    // 导入完成后 imported 自己持有物理分配的引用, 可以用 Linux close 关闭 fd.
+    // 导入完成后 imported 自己持有物理分配的引用,
+    // 可以用 Linux close 关闭 fd.
     verify::require(close(fd) == 0);
     CUdeviceptr a = 0, b = 0;
     // 预留两段独立的虚拟地址, alignment=0 由驱动选择默认对齐, addr=0 由驱动选择起始地址.
@@ -109,8 +112,9 @@ int main() {
     CUDA_DRIVER_CHECK(cuMemSetAccess(a, size, &access, 1));
     CUDA_DRIVER_CHECK(cuMemSetAccess(b, size, &access, 1));
     // cuMemRetainAllocationHandle(&retained,mappedPtr) 根据已经映射的虚拟地址 b 获取物理分配的另一个句柄引用.
-    // 即使 retained 的句柄数值与此前句柄相同, retain 也新增一份必须单独 release 的引用.
+    // b 是用 imported 映射的, 因此 retained 的句柄数值与 imported 相同, 但新增了一份必须单独 release 的引用.
     CUDA_DRIVER_CHECK(cuMemRetainAllocationHandle(&retained, reinterpret_cast<void*>(b)));
+    verify::require(retained == imported);
     CUmemAllocationProp actual{};
     CUDA_DRIVER_CHECK(cuMemGetAllocationPropertiesFromHandle(&actual, retained));
     verify::require(actual.location.id == 0);

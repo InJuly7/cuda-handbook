@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / execution
 
-已学习 3 / 7
+已学习 4 / 7
 
 - [x] [Bounds checked launch](predicated_tail.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.execution.predicated_tail -->
   - A ceiling-divided launch covers all logical elements and guards surplus threads.
@@ -20,6 +20,6 @@
 - [ ] [Adaptive child grid sizes](adaptive_child_grid.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.adaptive_child_grid -->
   - Parent threads select different sample counts from device data and launch independent child grids for disjoint output segments.
   - 先修 [device_fire_forget](../../cuda/execution/device_fire_forget.cu), [predicated_tail](predicated_tail.cu)
-- [ ] [Persistent CTA work queue](persistent_work_queue.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.persistent_work_queue -->
+- [x] [Persistent CTA work queue](persistent_work_queue.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.execution.persistent_work_queue -->
   - Several CTAs claim unique logical work items from one atomic counter until the queue is exhausted.
   - 先修 [atomic_add](../../cuda/memory/atomic_add.cu), [grid_stride](grid_stride.cu)

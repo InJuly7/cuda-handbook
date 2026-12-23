@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / memory
 
-已学习 24 / 25
+已学习 25 / 25
 
 - [x] [Shared memory](shared_memory.cu) - `sm_80` 12-20 18:08 <!-- lesson: sm80.cuda.memory.shared_memory -->
   - Each block has its own shared array; each lane reads its initialized element. / All threads in a block can access the same shared memory during the block's lifetime; cross-thread communication requires appropriate synchronization. / On-chip shared memory generally offers lower latency and higher bandwidth than global memory without bank conflicts, enabling data reuse and fewer global memory accesses (conceptual).
@@ -74,6 +74,6 @@
 - [x] [atomicOr](atomic_or.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.memory.atomic_or -->
   - Concurrent lanes set disjoint bits of one mask without lost updates.
   - 先修 [atomic_add](atomic_add.cu)
-- [ ] [Export and import a VMM handle](vmm_shareable_handle.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_shareable_handle -->
-  - A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other.
+- [x] [Export and import a VMM handle](vmm_shareable_handle.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.memory.vmm_shareable_handle -->
+  - A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other. / Retaining a mapped address returns the handle value used to map it and adds a reference that must be released.
   - 先修 [vmm_mapping](vmm_mapping.cu)

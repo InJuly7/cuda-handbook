@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "synchronization",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -45,7 +45,8 @@ __global__ void last_cta_reduce_kernel(const int* in, int* values, int* arrivals
     // thread_scope_device 指原子同步的作用域覆盖同一个 GPU 上的所有 CTA.
     cuda::atomic_ref<int, cuda::thread_scope_device> count(*arrivals);
     // fetch_add(1, memory_order_acq_rel) 原子加 1, 返回递增前的值 previous.
-    // release 发布本 CTA 之前写入的 values[blockIdx.x], acquire 获取上一次原子更新所发布的数据.
+    // release 发布本 CTA 之前写入的 values[blockIdx.x],
+    // acquire 获取上一次原子更新所发布的数据.
     int previous = count.fetch_add(1, cuda::memory_order_acq_rel);
     // 例如某种到达顺序: CTA 2 -> CTA 0 -> CTA 3 -> CTA 1.
     // previous:             0        1        2        3

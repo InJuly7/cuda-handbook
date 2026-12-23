@@ -1,6 +1,6 @@
 # Ampere / SM80 / ptx / async
 
-已学习 3 / 5
+已学习 5 / 5
 
 - [x] [cp.async](cp_async.cu) - `sm_80` 12-21 14:42 <!-- lesson: sm80.ptx.async.cp_async -->
   - Each lane submits a 4-byte global-to-shared copy; committing and waiting exposes its result.
@@ -11,9 +11,9 @@
 - [x] [cp.async source-size zero fill](cp_async_zero_fill.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.async.cp_async_zero_fill -->
   - An eight-byte source size copies valid bytes and zero-fills the remainder of a 16-byte destination.
   - 先修 [cp_async_cg](cp_async_cg.cu)
-- [ ] [cp.async with explicit L2 policy](cp_async_cache_policy.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_cache_policy -->
+- [x] [cp.async with explicit L2 policy](cp_async_cache_policy.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.async.cp_async_cache_policy -->
   - A cache-policy descriptor can be supplied to cp.async while preserving a 16-byte copy.
   - 先修 [cp_async_cg](cp_async_cg.cu)
-- [ ] [4-byte cp.async zero fill](cp_async_ca_zero_fill.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_ca_zero_fill -->
+- [x] [4-byte cp.async zero fill](cp_async_ca_zero_fill.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.async.cp_async_ca_zero_fill -->
   - Source size zero suppresses the source read and writes a zero into the destination.
   - 先修 [cp_async](cp_async.cu)

@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / matrix
 
-已学习 3 / 22
+已学习 5 / 22
 
 - [x] [One thread per matrix output](matmul_naive.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.matrix.matmul_naive -->
   - Row-major offset arithmetic maps a thread to one dot product; non-square shapes are checked.
@@ -23,13 +23,13 @@
 - [ ] [BF16 high plus scaled residual weight](bf16_residual_weight.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.bf16_residual_weight -->
   - Represent an FP32 weight by two BF16 terms, then combine two dot products to recover precision.
   - 先修 [bfloat16_conversion](../../cuda/numeric/bfloat16_conversion.cu), [splitk_reduce](splitk_reduce.cu)
-- [ ] [Online softmax with weighted values](online_softmax.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.online_softmax -->
+- [x] [Online softmax with weighted values](online_softmax.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.matrix.online_softmax -->
   - Streaming tiles update the running max, denominator, and numerator by rescaling old state before adding new terms.
   - 先修 [softmax_merge_stats](../reduction/softmax_merge_stats.cu)
 - [ ] [Causal attention mask](attention_causal_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_causal_mask -->
   - Masked future positions contribute zero probability and valid prefix probabilities sum to one.
   - 先修 [stable_softmax](../reduction/stable_softmax.cu)
-- [ ] [Combine split-K attention outputs](attention_splitk_combine.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_splitk_combine -->
+- [x] [Combine split-K attention outputs](attention_splitk_combine.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.matrix.attention_splitk_combine -->
   - Normalized per-split vectors are merged with log-sum-exp weights, retaining the full attention result.
   - 先修 [online_softmax](online_softmax.cu), [softmax_merge_stats](../reduction/softmax_merge_stats.cu)
 - [ ] [Block-sparse attention tile compaction](attention_sparse_tiles.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_sparse_tiles -->

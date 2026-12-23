@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "runtime",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaMallocAsync",
     "cudaFreeAsync"
@@ -43,15 +43,17 @@ int main() {
     cudaStream_t stream;
     int *device = nullptr, host[32]{};
     CUDA_CHECK(cudaStreamCreate(&stream));
-    // 分配操作在 stream 中有序执行, 同一 stream 的后续任务可以使用返回的指针.
-    // cudaMallocAsync(&ptr, size, stream) 将内存池的分配排入 stream, 返回后可用指针提交有序的后续操作.
+    // cudaMallocAsync(&device, size, stream) 从 GPU 内存池分配 size 字节, 操作排入指定 stream.
+    // host 获得 device 指针后即可用它提交同一 stream 的后续任务, stream 顺序保证分配先完成.
+    // 本例的 stream 队列: malloc(128 B) -> kernel -> D2H(128 B) -> free.
+    // kernel 由 T0..T31 写入 [0,2,4,...,62], D2H 将这些值复制到 host.
     CUDA_CHECK(cudaMallocAsync(&device, sizeof(host), stream));
     async_alloc_kernel<<<1, 32, 0, stream>>>(device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaMemcpyAsync(host, device, sizeof(host), cudaMemcpyDeviceToHost, stream));
-    // 在 kernel 最后一次使用该内存之后, 将释放操作加入 stream.
-    // cudaFreeAsync(ptr, stream) 将释放排入 stream; 本例在 kernel 和 D2H copy 之后释放, 同步后才访问 host 结果.
+    // cudaFreeAsync(device, stream) 将释放操作排在 D2H 拷贝之后, 此时 host 已提交所有使用 device 的任务.
     CUDA_CHECK(cudaFreeAsync(device, stream));
+    // cudaStreamSynchronize 等待这条 stream 已提交的操作全部完成, 因此之后 host 数组可安全读取.
     CUDA_CHECK(cudaStreamSynchronize(stream));
     CUDA_CHECK(cudaStreamDestroy(stream));
     verify::generated(host, [](int i) { return 2 * i; });

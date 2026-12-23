@@ -1,6 +1,6 @@
 # 完整学习顺序
 
-<details><summary>Ampere / SM80 (158 / 285)</summary>
+<details><summary>Ampere / SM80 (181 / 285)</summary>
 
 - [x] 001. [Device allocation and free](sm80/cuda/runtime/malloc.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.malloc -->
 - [x] 002. [Host and device copies](sm80/cuda/runtime/memcpy.cu) - `sm_80` 12-20 16:16 <!-- lesson: sm80.cuda.runtime.memcpy -->
@@ -205,22 +205,22 @@
 - [x] 201. [Volatile vector global load](sm80/ptx/memory/ld_global_volatile.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.memory.ld_global_volatile -->
 - [x] 202. [Cache-global vector load](sm80/ptx/memory/ld_global_cg_vector.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.memory.ld_global_cg_vector -->
 - [x] 203. [cp.async source-size zero fill](sm80/ptx/async/cp_async_zero_fill.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.ptx.async.cp_async_zero_fill -->
-- [ ] 204. [System-scope CAS memory ordering](sm80/ptx/synchronization/atom_cas_memory_order.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.atom_cas_memory_order -->
-- [ ] 205. [Stream-ordered allocation](sm80/cuda/runtime/async_alloc.cu) - `sm_80`  <!-- lesson: sm80.cuda.runtime.async_alloc -->
-- [ ] 206. [CUDA pipeline intrinsics](sm80/cuda/async/pipeline_intrinsics.cu) - `sm_80`  <!-- lesson: sm80.cuda.async.pipeline_intrinsics -->
+- [x] 204. [System-scope CAS memory ordering](sm80/ptx/synchronization/atom_cas_memory_order.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.synchronization.atom_cas_memory_order -->
+- [x] 205. [Stream-ordered allocation](sm80/cuda/runtime/async_alloc.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.runtime.async_alloc -->
+- [x] 206. [CUDA pipeline intrinsics](sm80/cuda/async/pipeline_intrinsics.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.async.pipeline_intrinsics -->
 - [ ] 207. [SiLU gate and multiply](sm80/combination/numeric/silu_gate.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.silu_gate -->
 - [ ] 208. [Sigmoid, ReLU and softplus](sm80/combination/numeric/activation_functions.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.activation_functions -->
 - [ ] 209. [Warp RMS normalization](sm80/combination/reduction/rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.rmsnorm -->
-- [ ] 210. [Multi-warp RMS normalization](sm80/combination/reduction/multiwarp_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.multiwarp_rmsnorm -->
+- [x] 210. [Multi-warp RMS normalization](sm80/combination/reduction/multiwarp_rmsnorm.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.reduction.multiwarp_rmsnorm -->
 - [ ] 211. [NeoX rotary position embedding](sm80/combination/numeric/rope_neox.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.rope_neox -->
 - [ ] 212. [Paged KV-cache indexing](sm80/combination/memory/paged_kv_cache.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.paged_kv_cache -->
 - [ ] 213. [Clear unused cache rows](sm80/combination/memory/kv_cache_clear_tail.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.kv_cache_clear_tail -->
 - [ ] 214. [RMSNorm followed by RoPE](sm80/combination/numeric/rope_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.rope_rmsnorm -->
 - [ ] 215. [Sign-sensitive repetition penalty](sm80/combination/numeric/repetition_penalty.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.repetition_penalty -->
-- [ ] 216. [Stable warp softmax](sm80/combination/reduction/stable_softmax.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.stable_softmax -->
-- [ ] 217. [Merge split softmax statistics](sm80/combination/reduction/softmax_merge_stats.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.softmax_merge_stats -->
+- [x] 216. [Stable warp softmax](sm80/combination/reduction/stable_softmax.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.reduction.stable_softmax -->
+- [x] 217. [Merge split softmax statistics](sm80/combination/reduction/softmax_merge_stats.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.reduction.softmax_merge_stats -->
 - [ ] 218. [Guarded Gumbel transform](sm80/combination/numeric/gumbel_noise.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.gumbel_noise -->
-- [ ] 219. [Philox device RNG](sm80/cuda/numeric/philox_uniform.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.philox_uniform -->
+- [x] 219. [Philox device RNG](sm80/cuda/numeric/philox_uniform.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.numeric.philox_uniform -->
 - [ ] 220. [Warp bitonic candidate selection](sm80/combination/sorting/warp_bitonic_topk.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.warp_bitonic_topk -->
 - [ ] 221. [Merge independent local top-K lists](sm80/combination/sorting/merge_local_topk.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.merge_local_topk -->
 - [ ] 222. [Nucleus sampling prefix cutoff](sm80/combination/scan/top_p_cutoff.cu) - `sm_80`  <!-- lesson: sm80.combination.scan.top_p_cutoff -->
@@ -234,9 +234,9 @@
 - [ ] 230. [Weighted MoE output reduction](sm80/combination/algorithms/moe_weighted_gather.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.moe_weighted_gather -->
 - [ ] 231. [Split-K partial GEMM reduction](sm80/combination/matrix/splitk_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.splitk_reduce -->
 - [ ] 232. [BF16 high plus scaled residual weight](sm80/combination/matrix/bf16_residual_weight.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.bf16_residual_weight -->
-- [ ] 233. [Online softmax with weighted values](sm80/combination/matrix/online_softmax.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.online_softmax -->
+- [x] 233. [Online softmax with weighted values](sm80/combination/matrix/online_softmax.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.matrix.online_softmax -->
 - [ ] 234. [Causal attention mask](sm80/combination/matrix/attention_causal_mask.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_causal_mask -->
-- [ ] 235. [Combine split-K attention outputs](sm80/combination/matrix/attention_splitk_combine.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_splitk_combine -->
+- [x] 235. [Combine split-K attention outputs](sm80/combination/matrix/attention_splitk_combine.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.matrix.attention_splitk_combine -->
 - [ ] 236. [Block-sparse attention tile compaction](sm80/combination/matrix/attention_sparse_tiles.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_sparse_tiles -->
 - [ ] 237. [Persistent tiled attention task assignment](sm80/combination/matrix/attention_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.attention_tile_schedule -->
 - [ ] 238. [Greedy decode tile load balancing](sm80/combination/algorithms/greedy_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.greedy_tile_schedule -->
@@ -249,11 +249,11 @@
 - [ ] 245. [Sampled top-K threshold with exact fallback](sm80/combination/sorting/topk_sampled_fallback.cu) - `sm_80`  <!-- lesson: sm80.combination.sorting.topk_sampled_fallback -->
 - [ ] 246. [Shared candidate buffer with global overflow](sm80/combination/memory/candidate_spill.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.candidate_spill -->
 - [ ] 247. [Byte interleave using permutation](sm80/combination/memory/byte_interleave_0189.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.byte_interleave_0189 -->
-- [ ] 248. [XOR swizzle for shared-memory tiles](sm80/combination/memory/xor_shared_swizzle.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.xor_shared_swizzle -->
+- [x] 248. [XOR swizzle for shared-memory tiles](sm80/combination/memory/xor_shared_swizzle.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.memory.xor_shared_swizzle -->
 - [ ] 249. [Group-padded scale layout transpose](sm80/combination/memory/transpose_scale_layout.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.transpose_scale_layout -->
 - [ ] 250. [Blockwise scaled partial GEMM](sm80/combination/matrix/blockwise_scaled_gemm.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.blockwise_scaled_gemm -->
 - [ ] 251. [Warp prefix task lookup](sm80/combination/matrix/grouped_tile_scan.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.grouped_tile_scan -->
-- [ ] 252. [Persistent CTA work queue](sm80/combination/execution/persistent_work_queue.cu) - `sm_80`  <!-- lesson: sm80.combination.execution.persistent_work_queue -->
+- [x] 252. [Persistent CTA work queue](sm80/combination/execution/persistent_work_queue.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.execution.persistent_work_queue -->
 - [ ] 253. [Reverse zigzag tile traversal](sm80/combination/matrix/reverse_tile_schedule.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.reverse_tile_schedule -->
 - [ ] 254. [Two projections sharing input registers](sm80/combination/matrix/paired_dot_product.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.paired_dot_product -->
 - [ ] 255. [Gated channel mixing epilogue](sm80/combination/matrix/gated_channel_mix.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_channel_mix -->
@@ -262,12 +262,12 @@
 - [ ] 258. [BF16 ordered radix threshold](sm80/combination/numeric/bf16_ordered_threshold.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.bf16_ordered_threshold -->
 - [ ] 259. [Two-shot logical-rank allreduce](sm80/combination/reduction/two_shot_allreduce.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.two_shot_allreduce -->
 - [ ] 260. [Reduce, residual add and RMSNorm](sm80/combination/reduction/allreduce_residual_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.allreduce_residual_rmsnorm -->
-- [ ] 261. [cp.async with explicit L2 policy](sm80/ptx/async/cp_async_cache_policy.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_cache_policy -->
-- [ ] 262. [4-byte cp.async zero fill](sm80/ptx/async/cp_async_ca_zero_fill.cu) - `sm_80`  <!-- lesson: sm80.ptx.async.cp_async_ca_zero_fill -->
-- [ ] 263. [Runtime named warpgroup barrier](sm80/ptx/synchronization/named_warpgroup_barrier.cu) - `sm_80`  <!-- lesson: sm80.ptx.synchronization.named_warpgroup_barrier -->
-- [ ] 264. [Two-stage cp.async pipeline](sm80/combination/async/cp_async_double_buffer.cu) - `sm_80`  <!-- lesson: sm80.combination.async.cp_async_double_buffer -->
-- [ ] 265. [Release reduction counter](sm80/ptx/memory/red_release_counter.cu) - `sm_80`  <!-- lesson: sm80.ptx.memory.red_release_counter -->
-- [ ] 266. [Last-arriving CTA reduction](sm80/combination/synchronization/last_cta_reduce.cu) - `sm_80`  <!-- lesson: sm80.combination.synchronization.last_cta_reduce -->
+- [x] 261. [cp.async with explicit L2 policy](sm80/ptx/async/cp_async_cache_policy.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.async.cp_async_cache_policy -->
+- [x] 262. [4-byte cp.async zero fill](sm80/ptx/async/cp_async_ca_zero_fill.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.async.cp_async_ca_zero_fill -->
+- [x] 263. [Runtime named warpgroup barrier](sm80/ptx/synchronization/named_warpgroup_barrier.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.synchronization.named_warpgroup_barrier -->
+- [x] 264. [Two-stage cp.async pipeline](sm80/combination/async/cp_async_double_buffer.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.async.cp_async_double_buffer -->
+- [x] 265. [Release reduction counter](sm80/ptx/memory/red_release_counter.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.memory.red_release_counter -->
+- [x] 266. [Last-arriving CTA reduction](sm80/combination/synchronization/last_cta_reduce.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.synchronization.last_cta_reduce -->
 - [ ] 267. [Lamport negative-zero sentinel](sm80/combination/synchronization/lamport_sentinel.cu) - `sm_80`  <!-- lesson: sm80.combination.synchronization.lamport_sentinel -->
 - [ ] 268. [Lamport three-buffer rotation](sm80/combination/memory/lamport_triple_buffer.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.lamport_triple_buffer -->
 - [ ] 269. [STEM strided sample-group reduction](sm80/combination/matrix/stem_sample_group_sum.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.stem_sample_group_sum -->
@@ -281,12 +281,12 @@
 - [ ] 277. [Fast constant division and modulo](sm80/combination/numeric/fast_divmod.cu) - `sm_80`  <!-- lesson: sm80.combination.numeric.fast_divmod -->
 - [ ] 278. [Sigmoid gate over GEMM output](sm80/combination/matrix/gated_mla_epilogue.cu) - `sm_80`  <!-- lesson: sm80.combination.matrix.gated_mla_epilogue -->
 - [ ] 279. [Cooperative count and route](sm80/combination/algorithms/cooperative_expert_route.cu) - `sm_80`  <!-- lesson: sm80.combination.algorithms.cooperative_expert_route -->
-- [ ] 280. [Export and import a VMM handle](sm80/cuda/memory/vmm_shareable_handle.cu) - `sm_80`  <!-- lesson: sm80.cuda.memory.vmm_shareable_handle -->
-- [ ] 281. [CUB block exclusive scan](sm80/cuda/scan/cub_block_scan.cu) - `sm_80`  <!-- lesson: sm80.cuda.scan.cub_block_scan -->
-- [ ] 282. [CUB block reduction](sm80/cuda/reduction/cub_block_reduce.cu) - `sm_80`  <!-- lesson: sm80.cuda.reduction.cub_block_reduce -->
-- [ ] 283. [CUB block radix sort key-value](sm80/cuda/sorting/cub_radix_sort.cu) - `sm_80`  <!-- lesson: sm80.cuda.sorting.cub_radix_sort -->
-- [ ] 284. [PTX predicate selection](sm80/ptx/numeric/selp.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.selp -->
-- [ ] 285. [PTX zero-extension conversion](sm80/ptx/numeric/cvt_u64_u32.cu) - `sm_80`  <!-- lesson: sm80.ptx.numeric.cvt_u64_u32 -->
+- [x] 280. [Export and import a VMM handle](sm80/cuda/memory/vmm_shareable_handle.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.memory.vmm_shareable_handle -->
+- [x] 281. [CUB block exclusive scan](sm80/cuda/scan/cub_block_scan.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.scan.cub_block_scan -->
+- [x] 282. [CUB block reduction](sm80/cuda/reduction/cub_block_reduce.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.reduction.cub_block_reduce -->
+- [x] 283. [CUB block radix sort key-value](sm80/cuda/sorting/cub_radix_sort.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.sorting.cub_radix_sort -->
+- [x] 284. [PTX predicate selection](sm80/ptx/numeric/selp.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.numeric.selp -->
+- [x] 285. [PTX zero-extension conversion](sm80/ptx/numeric/cvt_u64_u32.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.ptx.numeric.cvt_u64_u32 -->
 
 </details>
 

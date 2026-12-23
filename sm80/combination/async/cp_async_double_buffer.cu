@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "async",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
