@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / reduction
 
-已学习 2 / 12
+已学习 5 / 12
 
 - [x] [Shared-memory reduction tree](block_reduction.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.combination.reduction.block_reduction -->
   - A balanced tree reduces 64 inputs with adjacent-lane active groups and shared synchronization between levels.
@@ -11,13 +11,13 @@
 - [ ] [Warp RMS normalization](rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.rmsnorm -->
   - Reduce sum of squares across the warp, then apply per-element scale weights.
   - 先修 [warp_reduce](../warp/warp_reduce.cu), [rsqrtf](../../cuda/numeric/rsqrtf.cu)
-- [ ] [Multi-warp RMS normalization](multiwarp_rmsnorm.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.multiwarp_rmsnorm -->
+- [x] [Multi-warp RMS normalization](multiwarp_rmsnorm.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.reduction.multiwarp_rmsnorm -->
   - Warp reductions spill only a sum per warp to shared memory before normalization.
   - 先修 [rmsnorm](rmsnorm.cu), [block_reduction](block_reduction.cu)
-- [ ] [Stable warp softmax](stable_softmax.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.stable_softmax -->
+- [x] [Stable warp softmax](stable_softmax.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.reduction.stable_softmax -->
   - Subtract the row maximum before exponentiation and reduce the denominator over the same warp.
   - 先修 [warp_reduce](../warp/warp_reduce.cu), [ex2_approx](../../ptx/numeric/ex2_approx.cu)
-- [ ] [Merge split softmax statistics](softmax_merge_stats.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.softmax_merge_stats -->
+- [x] [Merge split softmax statistics](softmax_merge_stats.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.reduction.softmax_merge_stats -->
   - Each segment has a local maximum and exponential sum; rebasing all sums to the global maximum yields the full-row denominator.
   - 先修 [stable_softmax](stable_softmax.cu)
 - [ ] [Gumbel-max token selection](gumbel_argmax.cu) - `sm_80`  <!-- lesson: sm80.combination.reduction.gumbel_argmax -->

@@ -1,6 +1,6 @@
 # Ampere / SM80 / combination / memory
 
-已学习 3 / 13
+已学习 4 / 13
 
 - [x] [Float maximum via CAS](atomic_max_float.cu) - `sm_80` 12-21 20:34 <!-- lesson: sm80.combination.memory.atomic_max_float -->
   - CAS loop implements atomic maximum for finite floating-point values including negatives.
@@ -29,8 +29,8 @@
 - [ ] [Byte interleave using permutation](byte_interleave_0189.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.byte_interleave_0189 -->
   - Two source words are permuted into alternating low/high halves, the basic register operation for FP8 V transposes.
   - 先修 [byte_perm](../../cuda/numeric/byte_perm.cu)
-- [ ] [XOR swizzle for shared-memory tiles](xor_shared_swizzle.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.xor_shared_swizzle -->
-  - A row-dependent XOR permutes each tile row bijectively and the inverse restores logical element order.
+- [x] [XOR swizzle for shared-memory tiles](xor_shared_swizzle.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.combination.memory.xor_shared_swizzle -->
+  - A column-wise shared-memory store with a 32-word stride has a 32-way bank conflict; a row-dependent XOR maps the same logical elements to 32 distinct banks and preserves their order.
   - 先修 [transpose_tiled](transpose_tiled.cu)
 - [ ] [Group-padded scale layout transpose](transpose_scale_layout.cu) - `sm_80`  <!-- lesson: sm80.combination.memory.transpose_scale_layout -->
   - Row-major blockwise scales are transposed into tile-major stride with padding left untouched.

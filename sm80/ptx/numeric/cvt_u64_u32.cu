@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cvt.u64.u32"
   ],

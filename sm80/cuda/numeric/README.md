@@ -1,6 +1,6 @@
 # Ampere / SM80 / cuda / numeric
 
-已学习 37 / 38
+已学习 38 / 38
 
 - [x] [half conversion](half_conversion.cu) - `sm_80` 12-20 21:00 <!-- lesson: sm80.cuda.numeric.half_conversion -->
   - FP32 midpoint values round to the binary16 neighbor with an even least significant significand bit and are converted back to FP32.
@@ -112,6 +112,6 @@
 - [x] [FP16/BF16 bit reinterpretation](low_precision_bitcast.cu) - `sm_80` 12-22 19:28 <!-- lesson: sm80.cuda.numeric.low_precision_bitcast -->
   - Raw half and BF16 bit patterns preserve their encodings through reinterpretation.
   - 先修 [half_conversion](half_conversion.cu), [bfloat16_conversion](bfloat16_conversion.cu)
-- [ ] [Philox device RNG](philox_uniform.cu) - `sm_80`  <!-- lesson: sm80.cuda.numeric.philox_uniform -->
+- [x] [Philox device RNG](philox_uniform.cu) - `sm_80` 12-23 20:29 <!-- lesson: sm80.cuda.numeric.philox_uniform -->
   - Equal seed, sequence and offset reproduce all four draws; advancing an offset changes the generated stream.
   - 先修 [thread_index](../execution/thread_index.cu)

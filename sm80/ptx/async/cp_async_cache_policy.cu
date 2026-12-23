@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "async",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "createpolicy.fractional",
     "cp.async.cg.shared.global.L2::cache_hint"
@@ -40,9 +40,10 @@
 
 // createpolicy.fractional.L2::evict_last.L2::evict_unchanged.b64 policy, fraction
 // 生成 64 位的 L2 缓存驱逐策略描述符, 用于后续带 .L2::cache_hint 的访存指令.
-// evict_last 是主优先级 (提示尽量晚从 L2 驱逐), evict_unchanged 是次优先级 (保留原驱逐优先级).
-// fractional 按 fraction 指定的概率使用主优先级, 其余访问使用次优先级.
-// 本例 fraction=1.0, 即所有访问都提示 evict_last; "=l" 指定 64 位 policy 输出寄存器.
+// evict_last 是主优先级 (提示尽可能晚从 L2 驱逐缓存数据),
+// fraction=1.0 表示全部访问都请求 evict_last. 如果改为 0.25, 则每次缓存访问有 25% 的概率使用 evict_last
+// evict_unchanged 是次优先级 (保留原驱逐优先级).
+// "=l" 指定 64 位 policy 输出寄存器.
 #define CREATE_L2_POLICY(policy) asm volatile("createpolicy.fractional.L2::evict_last.L2::evict_unchanged.b64 %0, 1.0;" : "=l"(policy))
 // cp.async.cg.shared.global.L2::cache_hint [dst],[src],16,policy: 从 global 向 shared 发起 16 字节异步拷贝.
 // .cg 提示数据只在 L2 缓存 (绕过 L1), .L2::cache_hint 表示最后的 policy 操作数提供 L2 驱逐策略.

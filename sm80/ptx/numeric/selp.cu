@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "numeric",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "selp.u32",
     "setp.lt.u32"
@@ -38,8 +38,11 @@
         }                                                                                                   \
     } while (0)
 
-// setp.lt.u32 p,lane,16: .lt 表示小于比较, .u32 表示无符号 32 位操作数, 将 lane<16 的布尔值写入 .pred 寄存器 p.
-// selp.u32 dst,a,b,p: 按谓词 p 选择一个 32 位无符号值写到 dst, 等价于 dst=p?a:b, 不产生 PTX 条件跳转.
+// setp.lt.u32 p,lane,16:
+// .lt 表示小于比较,
+// .u32 表示无符号 32 位操作数, 将 lane < 16 的布尔值写入
+// .pred 寄存器 p.
+// selp.u32 dst,a,b,p: 按谓词 p 选择一个 32 位无符号值写到 dst, 等价于 dst = p ? a : b, 不产生 PTX 条件跳转.
 // asm 内的 {} 限定局部谓词寄存器 p 的作用域, %0=dst, %1=lane, %2=a, %3=b.
 // "=r" 指定只写的 32 位输出寄存器, "r" 指定 32 位输入寄存器.
 #define SELP_BY_LANE(dst, lane, a, b) asm volatile("{.reg .pred p; setp.lt.u32 p,%1,16;selp.u32 %0,%2,%3,p;}" : "=r"(dst) : "r"(lane), "r"(a), "r"(b))

@@ -6,17 +6,18 @@
   "kind": "combination",
   "topic": "memory",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
-    "A row-dependent XOR permutes each tile row bijectively and the inverse restores logical element order."
+    "A column-wise shared-memory store with a 32-word stride has a 32-way bank conflict; a row-dependent XOR maps the same logical elements to 32 distinct banks and preserves their order."
   ],
   "prerequisites": [
     "sm80.combination.memory.transpose_tiled"
   ],
   "references": [
-    "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+    "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html",
+    "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#shared-memory-and-memory-banks"
   ]
 }
 */
@@ -35,38 +36,48 @@
         }                                                                                                   \
     } while (0)
 
+template <bool Swizzle>
 __global__ void xor_shared_swizzle_kernel(const int* in, int* out) {
-    __shared__ int tile[4][8];
-    int i = threadIdx.x;
-    int st_gmem_O_r = i / 8;
-    int st_gmem_O_c = i % 8;
-    // 将 32 个 lane 对应的 4x8 逻辑矩阵写入 shared memory, 逻辑坐标 r=i/8, c=i%8.
-    // swizzle 是按行进行的列地址置换: 物理行仍为 r, 物理列为 c^(2*r).
-    // 同一行的 8 个逻辑列映射到物理列的关系如下:
-    // 逻辑列 c:          0  1  2  3  4  5  6  7
-    // r=0, mask=0b000:  0  1  2  3  4  5  6  7
-    // r=1, mask=0b010:  2  3  0  1  6  7  4  5
-    // r=2, mask=0b100:  4  5  6  7  0  1  2  3
-    // r=3, mask=0b110:  6  7  4  5  2  3  0  1
-    // 例如 T17 的逻辑坐标 (2,1), 物理列 1^4=5, 因此将值 18 写入 tile[2][5].
-    int st_smem_A_r = st_gmem_O_r;
-    int st_smem_A_c = st_gmem_O_c ^ (2 * st_smem_A_r);
-    tile[st_smem_A_r][st_smem_A_c] = in[i];
-    // shared memory 中从物理列 0 到 7 保存的数值如下 (每行仍包含原来的 8 项):
-    // r=0:  1  2  3  4  5  6  7  8
-    // r=1: 11 12  9 10 15 16 13 14
-    // r=2: 21 22 23 24 17 18 19 20
-    // r=3: 31 32 29 30 27 28 25 26
-    // 在此让整个 warp 完成写入后再进入读取阶段; 本例每个 lane 只读取自己写的元素.
+    // 每行 32 个 int, stride=128 B. 128 B 对齐保证 tile[0][0] 位于 Bank 0.
+    __shared__ __align__(128) int tile[32][32];
+    int lane = threadIdx.x;
+    // T0~T31 连续读取 in[0..31], 共 128 B, SM80 上合并为 4 个 32 B sector.
+    int value = in[lane];
+    // 32 个 lane 写入 32x32 tile 的逻辑第 0 列: r=lane, c=0.
+    // 普通布局: 物理列 c;
+    // XOR 布局: 物理列 c^r, 同一行内可逆.
+    // bank = (addr / 4) % 32 = (r * 32 + physical_c) % 32, 每个 int 占一个 4 B bank word.
+    // 普通布局: T0 写 tile[0][0], T1 写 tile[1][0], ..., T31 写 tile[31][0].
+    // XOR 布局: T0 写 tile[0][0], T1 写 tile[1][1], ..., T31 写 tile[31][31].
+    //
+    // 写入 bank 图 (B 表示 Bank):
+    // thread:   T00 T01 T02 T03 T04 T05 T06 T07
+    // 普通:     B00 B00 B00 B00 B00 B00 B00 B00
+    // XOR:      B00 B01 B02 B03 B04 B05 B06 B07
+    // thread:   T08 T09 T10 T11 T12 T13 T14 T15
+    // 普通:     B00 B00 B00 B00 B00 B00 B00 B00
+    // XOR:      B08 B09 B10 B11 B12 B13 B14 B15
+    // thread:   T16 T17 T18 T19 T20 T21 T22 T23
+    // 普通:     B00 B00 B00 B00 B00 B00 B00 B00
+    // XOR:      B16 B17 B18 B19 B20 B21 B22 B23
+    // thread:   T24 T25 T26 T27 T28 T29 T30 T31
+    // 普通:     B00 B00 B00 B00 B00 B00 B00 B00
+    // XOR:      B24 B25 B26 B27 B28 B29 B30 B31
+    // 普通布局向同一 bank 的 32 个不同地址写入, 一次 warp store 请求被串行化为 32 个 wavefront.
+    // XOR 布局的 32 个地址分别位于不同 bank, 只需 1 个 wavefront.
+    int logical_c = 0;
+    int st_smem_A_r = lane;
+    int st_smem_A_c = Swizzle ? (logical_c ^ st_smem_A_r) : logical_c;
+    tile[st_smem_A_r][st_smem_A_c] = value;
+    // 每个 lane 读取相邻 lane 写入的元素并写回对应逻辑位置, 确保实际发生 shared 访存.
     __syncwarp();
-    int ld_smem_A_r = st_gmem_O_r;
-    int ld_smem_A_c = st_gmem_O_c ^ (2 * ld_smem_A_r);
-    // 读取时使用相同逻辑->物理地址映射, T17 仍从 tile[2][5] 取出 18, 写回逻辑位置 out[17].
-    // XOR 是可逆的一一映射, (c^mask)^mask=c, 因此全局输出恢复为 [1,2,...,32].
-    out[st_gmem_O_r * 8 + st_gmem_O_c] = tile[ld_smem_A_r][ld_smem_A_c];
+    int ld_smem_A_r = lane ^ 1;
+    int ld_smem_A_c = Swizzle ? (logical_c ^ ld_smem_A_r) : logical_c;
+    int st_gmem_O_r = ld_smem_A_r;
+    out[st_gmem_O_r] = tile[ld_smem_A_r][ld_smem_A_c];
 }
 int main() {
-    int host[32]{}, *device = nullptr;
+    int host[64]{}, *device = nullptr;
     int host_in[32];
     for (int i = 0; i < 32; ++i) host_in[i] = i + 1;
     int* device_in = nullptr;
@@ -74,11 +85,14 @@ int main() {
     CUDA_CHECK(cudaMemcpy(device_in, host_in, sizeof(host_in), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
 
-    xor_shared_swizzle_kernel<<<1, 32>>>(device_in, device);
+    xor_shared_swizzle_kernel<false><<<1, 32>>>(device_in, device);
+    CUDA_CHECK(cudaGetLastError());
+    xor_shared_swizzle_kernel<true><<<1, 32>>>(device_in, device + 32);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    verify::generated(host, [](int i) { return i + 1; });
+    verify::equal(host, host_in, 32);
+    verify::equal(host + 32, host_in, 32);
 
     CUDA_CHECK(cudaFree(device));
     CUDA_CHECK(cudaFree(device_in));

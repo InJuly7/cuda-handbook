@@ -5259,7 +5259,7 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "atom.global.release.sys.cas.b32",
       "atom.global.acquire.sys.cas.b32",
@@ -5267,10 +5267,12 @@
     ],
     "variants": [],
     "knowledge_points": [
-      "A producer releases a payload through a flag, an acquiring consumer sees the payload, and a relaxed CAS resets the flag."
+      "A producer warp releases 32 payload values through a flag, an acquiring consumer warp sees the payload, and a relaxed CAS resets the flag."
     ],
     "prerequisites": [
-      "sm80.cuda.memory.atomic_cas"
+      "sm80.cuda.memory.atomic_cas",
+      "sm80.cuda.synchronization.syncwarp",
+      "sm80.cuda.synchronization.syncthreads"
     ],
     "references": [
       "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
@@ -5284,7 +5286,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaMallocAsync",
       "cudaFreeAsync"
@@ -5308,7 +5310,7 @@
     "kind": "cuda",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__pipeline_memcpy_async",
       "__pipeline_commit",
@@ -5316,7 +5318,7 @@
     ],
     "variants": [],
     "knowledge_points": [
-      "Per-thread asynchronous copy becomes visible after pipeline commit and wait."
+      "Commit groups multiple asynchronous copies into a batch, and wait_prior selectively waits for committed batches."
     ],
     "prerequisites": [
       "sm80.ptx.async.cp_async"
@@ -5398,7 +5400,7 @@
     "kind": "combination",
     "topic": "reduction",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -5527,7 +5529,7 @@
     "kind": "combination",
     "topic": "reduction",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -5549,7 +5551,7 @@
     "kind": "combination",
     "topic": "reduction",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -5591,7 +5593,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "curand_init",
       "curand_uniform4",
@@ -5893,7 +5895,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -5935,7 +5937,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -6214,17 +6216,18 @@
     "kind": "combination",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
-      "A row-dependent XOR permutes each tile row bijectively and the inverse restores logical element order."
+      "A column-wise shared-memory store with a 32-word stride has a 32-way bank conflict; a row-dependent XOR maps the same logical elements to 32 distinct banks and preserves their order."
     ],
     "prerequisites": [
       "sm80.combination.memory.transpose_tiled"
     ],
     "references": [
-      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html"
+      "https://docs.nvidia.com/cuda/archive/12.9.1/cuda-c-programming-guide/index.html",
+      "https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html#shared-memory-and-memory-banks"
     ],
     "path": "sm80/combination/memory/xor_shared_swizzle.cu"
   },
@@ -6300,7 +6303,7 @@
     "kind": "combination",
     "topic": "execution",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -6493,7 +6496,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "createpolicy.fractional",
       "cp.async.cg.shared.global.L2::cache_hint"
@@ -6517,7 +6520,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async.ca source-size"
     ],
@@ -6540,16 +6543,19 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
-      "barrier.cta.sync"
+      "barrier.cta.sync",
+      "barrier.cta.arrive"
     ],
     "variants": [],
     "knowledge_points": [
-      "Disjoint warpgroups synchronize their own 128 threads using different barrier ids."
+      "One warpgroup completes barrier 1 while barrier 2 is still waiting for 96 threads."
     ],
     "prerequisites": [
-      "sm80.ptx.synchronization.bar_sync"
+      "sm80.ptx.synchronization.bar_sync",
+      "sm80.ptx.synchronization.bar_arrive",
+      "sm80.ptx.synchronization.atom_cas_memory_order"
     ],
     "references": [
       "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
@@ -6563,7 +6569,7 @@
     "kind": "combination",
     "topic": "async",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -6584,13 +6590,15 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
-      "red.release.global.gpu.add.u32"
+      "red.release.global.gpu.add.u32",
+      "ld.acquire.gpu.global.u32"
     ],
     "variants": [],
     "knowledge_points": [
-      "A release atomic reduction increments a counter without returning the previous value."
+      "A release atomic reduction increments a counter without returning the previous value.",
+      "An acquire load observing the final counter value synchronizes with all producer release increments before reading their payloads."
     ],
     "prerequisites": [
       "sm80.cuda.memory.atomic_add"
@@ -6598,6 +6606,7 @@
     "references": [
       "https://docs.nvidia.com/cuda/archive/12.9.1/parallel-thread-execution/index.html"
     ],
+    "warp_reason": "A producer warp publishes 32 payloads and a consumer warp waits for them with acquire loads.",
     "path": "sm80/ptx/memory/red_release_counter.cu"
   },
   {
@@ -6607,7 +6616,7 @@
     "kind": "combination",
     "topic": "synchronization",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -6910,7 +6919,7 @@
     "kind": "cuda",
     "topic": "memory",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cuMemExportToShareableHandle",
       "cuMemImportFromShareableHandle",
@@ -6920,7 +6929,8 @@
     ],
     "variants": [],
     "knowledge_points": [
-      "A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other."
+      "A POSIX file descriptor imports the same physical allocation at a second virtual address; writes through either mapping are visible through the other.",
+      "Retaining a mapped address returns the handle value used to map it and adds a reference that must be released."
     ],
     "prerequisites": [
       "sm80.cuda.memory.vmm_mapping"
@@ -6939,7 +6949,7 @@
     "kind": "cuda",
     "topic": "scan",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cub::BlockScan",
       "BlockScan::ExclusiveSum"
@@ -6963,7 +6973,7 @@
     "kind": "cuda",
     "topic": "reduction",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cub::BlockReduce",
       "BlockReduce::Sum"
@@ -6987,7 +6997,7 @@
     "kind": "cuda",
     "topic": "sorting",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cub::BlockRadixSort",
       "BlockRadixSort::SortDescending"
@@ -7011,7 +7021,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "selp.u32",
       "setp.lt.u32"
@@ -7035,7 +7045,7 @@
     "kind": "ptx",
     "topic": "numeric",
     "target": "sm_80",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cvt.u64.u32"
     ],

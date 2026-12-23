@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "matrix",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -38,38 +38,41 @@
 __global__ void online_softmax_kernel(const float* scores, const float* values, float* out) {
     int lane = threadIdx.x;
     // 用一个 warp 依次处理两块 score/V, 每块有 32 对元素, 最终计算 sum(softmax(score_i)*v_i).
-    // m = 已处理 score 的最大值
-    // s = sum(exp(score_i-m)), 稳定 softmax 分母
-    // y = sum(exp(score_i-m)*v_i), 尚未除以分母的加权和
-    // 初始尚未处理任何元素: m=-Inf, s=0, y=0.
-    float m = -INFINITY, s = 0, y = 0;
+    // m_old = 已处理 score 的最大值.
+    // l_old = sum(exp(score_i-m_old)), 稳定 softmax 分母.
+    // y_old = sum(exp(score_i-m_old)*v_i), 尚未除以分母的加权和.
+    // 初始尚未处理任何元素: m_old=-Inf, l_old=0, y_old=0.
+    float m_old = -INFINITY, l_old = 0, y_old = 0;
     for (int tile = 0; tile < 2; ++tile) {
         float score = scores[tile * 32 + lane];
         float v = values[tile * 32 + lane];
-        // tile=0: score=[0,0.125,...,3.875], v=[0,1,2,3,4,0,...], tm=3.875
-        // tile=1: score=[2.125,2.25,...,6], v=[1,2,3,4,5,1,...], tm=6
-        // XOR shuffle 归约当前块的最大值 tm, 每个 lane 得到相同的 tm.
-        float tm = score;
-        for (int d = 16; d; d /= 2) tm = fmaxf(tm, __shfl_xor_sync(0xffffffff, tm, d));
-        // nm=max(m,tm) 是合并旧数据和当前块后的新最大值, w=exp(score-nm).
-        // 同一组 XOR shuffle 步骤分别归约当前块的指数和 ts=sum(w), 加权值和 ty=sum(w*v).
-        float nm = fmaxf(m, tm), w = expf(score - nm), ts = w, ty = w * v;
+        // tile=0: score=[0,0.125,...,3.875], v=[0,1,2,3,4,0,...], m_curr=3.875
+        // tile=1: score=[2.125,2.25,...,6], v=[1,2,3,4,5,1,...], m_curr=6
+        // XOR shuffle 归约当前块的最大值 m_curr, 每个 lane 得到相同的 m_curr.
+        float m_curr = score;
+        for (int d = 16; d; d /= 2) m_curr = fmaxf(m_curr, __shfl_xor_sync(0xffffffff, m_curr, d));
+        // m_new=max(m_old,m_curr) 是合并旧数据和当前块后的新最大值.
+        float m_new = fmaxf(m_old, m_curr);
+        // 当前块统一以 m_new 为基准计算指数和 l_curr=sum(w), 加权值和 y_curr=sum(w*v).
+        float w = expf(score - m_new), l_curr = w, y_curr = w * v;
         for (int d = 16; d; d /= 2) {
-            ts += __shfl_xor_sync(0xffffffff, ts, d);
-            ty += __shfl_xor_sync(0xffffffff, ty, d);
+            l_curr += __shfl_xor_sync(0xffffffff, l_curr, d);
+            y_curr += __shfl_xor_sync(0xffffffff, y_curr, d);
         }
-        // 旧项以 m 为基准, 新项以 nm 为基准, 由 exp(score-nm)=exp(score-m)*exp(m-nm) 得缩放因子 old.
-        // tile=0: nm=3.875, old=exp(-Inf)=0, 得到 s 约 8.35454, y 约 15.55124.
-        // tile=1: nm=6, old=exp(3.875-6)=exp(-2.125), 旧的 s,y 都必须乘该因子.
-        // 然后累加当前块的 ts,ty, 得到合并后的 s,y, 同时将 m 更新为 nm.
-        float old = expf(m - nm);
-        s = s * old + ts;
-        y = y * old + ty;
-        m = nm;
+        // 旧项以 m_old 为基准, 当前块以 m_new 为基准, 旧项须乘缩放因子 alpha=exp(m_old-m_new).
+        // tile=0: m_new=3.875, alpha=exp(-Inf)=0, 得到 l_new 约 8.35454, y_new 约 15.55124.
+        // tile=1: m_new=6, alpha=exp(3.875-6)=exp(-2.125), l_old,y_old 都乘该因子.
+        float alpha = expf(m_old - m_new);
+        float l_new = l_old * alpha + l_curr;
+        float y_new = y_old * alpha + y_curr;
+        // 保存合并后的统计量, 供下一个 tile 继续使用.
+        m_old = m_new;
+        l_old = l_new;
+        y_old = y_new;
     }
-    // 处理完两块后 s 约 9.35235, y 约 25.76311, 每个 lane 写出相同的 y/s 约 2.75472.
-    // 这种递推只需保留 m,s,y, 无需保存已经处理的全部 score 或 softmax 概率.
-    out[lane] = y / s;
+    // 处理完两块后 l_old 约 9.35235, y_old 约 25.76311, 每个 lane 写出相同的 y_old/l_old 约 2.75472.
+    // 这种递推只需保留 m_old,l_old,y_old, 无需保存已经处理的全部 score 或 softmax 概率.
+    out[lane] = y_old / l_old;
 }
 int main() {
     float host[32]{}, *device = nullptr;
@@ -89,14 +92,14 @@ int main() {
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    double s = 0, y = 0;
+    double l_ref = 0, y_ref = 0;
     for (int t = 0; t < 2; ++t)
         for (int i = 0; i < 32; ++i) {
             double w = std::exp((i + t * 17) / 8.);
-            s += w;
-            y += w * (i % 5 + t);
+            l_ref += w;
+            y_ref += w * (i % 5 + t);
         }
-    verify::check_indices(32, [&](int i) { return std::abs(host[i] - y / s) < 1e-5; });
+    verify::check_indices(32, [&](int i) { return std::abs(host[i] - y_ref / l_ref) < 1e-5; });
 
     CUDA_CHECK(cudaFree(device));
     CUDA_CHECK(cudaFree(device_scores));

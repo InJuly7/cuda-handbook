@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "sorting",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cub::BlockRadixSort",
     "BlockRadixSort::SortDescending"
@@ -40,7 +40,7 @@
     } while (0)
 
 __global__ void cub_radix_sort_kernel(const float* in, int* out) {
-    // BlockRadixSort<KeyT,BLOCK_DIM_X,ITEMS_PER_THREAD,ValueT> 的参数为 float,32,2,int.
+    // BlockRadixSort<KeyT, BLOCK_DIM_X, ITEMS_PER_THREAD, ValueT> 的参数为 float, 32, 2, int.
     // block 内 32 个线程各持有 2 个 float key 和 2 个关联的 int ID, 合计 64 组 key/ID.
     using Sort = cub::BlockRadixSort<float, 32, 2, int>;
     __shared__ typename Sort::TempStorage scratch;
@@ -54,7 +54,7 @@ __global__ void cub_radix_sort_kernel(const float* in, int* out) {
     // 排序后仍为 blocked 布局, 每个 lane 的两组记录在排序结果中相邻:
     // T0: (63,15) (62,30)   T1: (61,45) (60,60)   T2: (59,11) (58,26)
     Sort(scratch).SortDescending(keys, ids);
-    // 只将排序后的 ID 写到 out, 前 6 项是 [15,30,45,60,11,26], host 可用 key=(ID*17)%64 验证降序.
+    // 只将排序后的 ID 写到 out, 前 6 项是 [15,30,45,60,11,26], host 可用 key = (ID * 17) % 64 验证降序.
     out[2 * i] = ids[0];
     out[2 * i + 1] = ids[1];
 }

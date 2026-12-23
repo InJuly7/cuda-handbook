@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "matrix",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -36,20 +36,28 @@
         }                                                                                                   \
     } while (0)
 
-__global__ void attention_splitk_combine_kernel(const float* in, float m0, float m1, float s0, float s1, float* out) {
+__global__ void attention_splitk_combine_kernel(const float* in, float m_old, float m_curr, float l_old, float l_curr, float* out) {
     int i = threadIdx.x;
-    // 将同一个 query 对应的 K/V 序列分为两块 split, 设各 split 已独立计算完 attention.
-    // m_j = split j 的 score 最大值, s_j=sum(exp(score-m_j)) 为局部分母.
-    // y_j = sum(exp(score-m_j)*V)/s_j, 是各 split 已经完成归一化的局部输出向量.
-    // 每个 lane i 处理该向量的一个分量, 本例直接给定两块的统计量 (m0,s0)=(2,3), (m1,s1)=(5,4).
-    // 全局最大值 M=max(2,5)=5, 将局部分母统一到此基准: w_j=s_j*exp(m_j-M).
-    // w0=3*exp(-3) 约 0.14936, w1=4*exp(0)=4, 全局分母为 w0+w1.
-    float m = fmaxf(m0, m1);
-    float w0 = s0 * expf(m0 - m), w1 = s1 * expf(m1 - m);
-    float y0 = in[i], y1 = in[32 + i];
-    // 乘 w_j 相当于恢复同一最大值基准下的各 split 分子, 相加后除以全局分母.
-    // 例如 T0: y0=0,y1=8, 输出 (0*w0+8*w1)/(w0+w1) 约 7.71203.
-    out[i] = (w0 * y0 + w1 * y1) / (w0 + w1);
+    // 背景: 一个 query q 与 64 个 K/V token 计算 attention, 输出向量 O 有 32 个分量.
+    // K/V 按 token 维度分成两个 split, 每块 32 个 token.
+    // 第一轮: q 与 K[0..31], V[0..31] 计算局部 attention, 得到 (m_old, l_old, o_old).
+    // 第二轮: q 与 K[32..63], V[32..63] 计算局部 attention, 得到 (m_curr, l_curr, o_curr).
+    // 每个 split 独立计算 m=max(score), l=sum(exp(score-m)), o=sum(exp(score-m)*V)/l.
+    // o 是已归一化的局部 attention 输出向量, m 和 l 是该 split 的最大值与 Softmax 分母.
+    // 本实验直接接收两个 split 已计算好的统计量和输出, 每个 lane 处理 o 的一个分量.
+    // in[0..31] 保存 o_old, in[32..63] 保存 o_curr; (m_old,l_old)=(2,3), (m_curr,l_curr)=(5,4).
+    // 合并两块时先求 m_new, 并将两个局部分母都转换到 m_new 的基准.
+    float m_new = fmaxf(m_old, m_curr);
+    float alpha = expf(m_old - m_new);
+    float beta = expf(m_curr - m_new);
+    // m_new=5, alpha=exp(-3), beta=1, 合并后的全局分母 l_new 约 4.14936.
+    float l_new = alpha * l_old + beta * l_curr;
+    float o_old = in[i], o_curr = in[32 + i];
+    // l_old*o_old 和 l_curr*o_curr 恢复局部分子, 分别乘 alpha 和 beta 统一最大值基准.
+    // 例如 T0: o_old=0,o_curr=8, o_new=(alpha*3*0+beta*4*8)/l_new 约 7.71203.
+    float o_new = (alpha * l_old * o_old + beta * l_curr * o_curr) / l_new;
+    // (m_new,l_new,o_new) 对应 q 与全部 64 个 K/V 的 attention 结果, 可继续合并下一个 split.
+    out[i] = o_new;
 }
 int main() {
     float host[32]{}, *device = nullptr;
@@ -64,9 +72,11 @@ int main() {
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
+    double alpha = std::exp(-3.0), beta = 1.0;
+    double l_new = alpha * 3 + beta * 4;
     verify::check_indices(32, [&](int i) {
-        double w0 = 3 * std::exp(-3.);
-        return std::abs(host[i] - (w0 * i + 4 * (i + 8)) / (w0 + 4)) < 1e-5;
+        double o_new = (alpha * 3 * host_in[i] + beta * 4 * host_in[32 + i]) / l_new;
+        return std::abs(host[i] - o_new) < 1e-5;
     });
 
     CUDA_CHECK(cudaFree(device));

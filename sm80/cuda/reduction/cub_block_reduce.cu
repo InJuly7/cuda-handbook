@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "reduction",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cub::BlockReduce",
     "BlockReduce::Sum"
@@ -40,7 +40,8 @@
     } while (0)
 
 __global__ void cub_block_reduce_kernel(const int* in, int* out) {
-    // cub::BlockReduce<T,BLOCK_DIM_X> 声明一个 block 级归约, T=int, BLOCK_DIM_X=64 (2 个 warp).
+    // cub::BlockReduce<T,BLOCK_DIM_X>
+    // 声明一个 block 级归约, T=int, BLOCK_DIM_X=64 (2 个 warp).
     // 64 个线程共同调用 Sum, 各自提供一个输入值, CUB 在整个 block 范围内求和.
     using Reduce = cub::BlockReduce<int, 64>;
     // CUB 算法所需的 shared 临时空间.

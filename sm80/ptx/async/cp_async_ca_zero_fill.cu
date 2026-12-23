@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "async",
   "target": "sm_80",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cp.async.ca source-size"
   ],
@@ -38,7 +38,8 @@
     } while (0)
 
 // cp.async.ca.shared.global [dst],[src],cp-size,src-size: 发起 global -> shared 异步拷贝.
-// .ca 提示允许使用各级缓存 (包括 L1/L2), cp-size 必须为立即数 4/8/16, 指定写入 dst 的总字节数.
+// .ca 提示允许使用各级缓存 (包括 L1/L2),
+// cp-size 必须为立即数 4/8/16, 指定写入 dst 的总字节数.
 // src-size 指定真正从 src 拷贝的字节数 (0<=src-size<=cp-size), 剩余 cp-size-src-size 字节写为 0.
 // 本例 cp-size=4, src-size=0 时写入 4 个零字节, src-size=4 时原样拷贝全部 4 字节.
 // %0=dst ("r", 32 位 shared 地址), %1=src ("l", 64 位 global 地址), %2=bytes ("r", 32 位字节数).
