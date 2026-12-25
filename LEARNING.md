@@ -1,6 +1,6 @@
 # 学习进度
 
-已学习 181 / 346
+已学习 207 / 346
 
 <details><summary>Ampere / SM80 (181 / 285)</summary>
 
@@ -451,23 +451,23 @@
 
 </details>
 
-<details><summary>Hopper / SM90 (0 / 42)</summary>
+<details><summary>Hopper / SM90 (26 / 42)</summary>
 
-<details><summary>ptx/synchronization (0 / 4)</summary>
+<details><summary>ptx/synchronization (2 / 4)</summary>
 
-- [ ] 286. [mbarrier phase parity](sm90/ptx/synchronization/mbarrier_parity.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.mbarrier_parity -->
-- [ ] 309. [Nonblocking mbarrier.test_wait parity](sm90/ptx/synchronization/mbarrier_test_parity.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.mbarrier_test_parity -->
+- [x] 286. [mbarrier phase parity](sm90/ptx/synchronization/mbarrier_parity.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.synchronization.mbarrier_parity -->
+- [x] 309. [Nonblocking mbarrier.test_wait parity](sm90/ptx/synchronization/mbarrier_test_parity.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.synchronization.mbarrier_test_parity -->
 - [ ] 310. [Remote cluster mbarrier arrival](sm90/ptx/synchronization/cluster_barrier_remote.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.cluster_barrier_remote -->
 - [ ] 311. [Remote cluster mbarrier transaction](sm90/ptx/synchronization/cluster_barrier_tx.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.cluster_barrier_tx -->
 
 </details>
 
-<details><summary>ptx/matrix (0 / 8)</summary>
+<details><summary>ptx/matrix (4 / 8)</summary>
 
-- [ ] 287. [stmatrix](sm90/ptx/matrix/stmatrix.cu) - `sm_90`  <!-- lesson: sm90.ptx.matrix.stmatrix -->
-- [ ] 288. [stmatrix transpose](sm90/ptx/matrix/stmatrix_trans.cu) - `sm_90`  <!-- lesson: sm90.ptx.matrix.stmatrix_trans -->
-- [ ] 298. [WGMMA shared/shared](sm90/ptx/matrix/wgmma_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_ss -->
-- [ ] 299. [WGMMA register/shared](sm90/ptx/matrix/wgmma_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_rs -->
+- [x] 287. [stmatrix](sm90/ptx/matrix/stmatrix.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.stmatrix -->
+- [x] 288. [stmatrix transpose](sm90/ptx/matrix/stmatrix_trans.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.stmatrix_trans -->
+- [x] 298. [WGMMA shared/shared](sm90/ptx/matrix/wgmma_ss.cu) - `sm_90a` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.wgmma_ss -->
+- [x] 299. [WGMMA register/shared](sm90/ptx/matrix/wgmma_rs.cu) - `sm_90a` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.wgmma_rs -->
 - [ ] 316. [WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_fp8_ss -->
 - [ ] 317. [WGMMA bf16.bf16](sm90/ptx/matrix/wgmma_bf16_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_bf16_ss -->
 - [ ] 324. [Register/shared WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_fp8_rs -->
@@ -475,63 +475,63 @@
 
 </details>
 
-<details><summary>cuda/numeric (0 / 4)</summary>
+<details><summary>cuda/numeric (4 / 4)</summary>
 
-- [ ] 289. [FP8 conversion](sm90/cuda/numeric/fp8_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8_conversion -->
-- [ ] 290. [FP8 raw conversion](sm90/cuda/numeric/fp8_raw_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8_raw_conversion -->
-- [ ] 291. [Packed FP8 conversion](sm90/cuda/numeric/fp8x2_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8x2_conversion -->
-- [ ] 302. [Packed FP8 x4 conversion](sm90/cuda/numeric/fp8x4_conversion.cu) - `sm_90`  <!-- lesson: sm90.cuda.numeric.fp8x4_conversion -->
-
-</details>
-
-<details><summary>cuda/cluster (0 / 1)</summary>
-
-- [ ] 292. [Thread block cluster](sm90/cuda/cluster/cluster_group.cu) - `sm_90`  <!-- lesson: sm90.cuda.cluster.cluster_group -->
+- [x] 289. [FP8 conversion](sm90/cuda/numeric/fp8_conversion.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.numeric.fp8_conversion -->
+- [x] 290. [FP8 raw conversion](sm90/cuda/numeric/fp8_raw_conversion.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.numeric.fp8_raw_conversion -->
+- [x] 291. [Packed FP8 conversion](sm90/cuda/numeric/fp8x2_conversion.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.numeric.fp8x2_conversion -->
+- [x] 302. [Packed FP8 x4 conversion](sm90/cuda/numeric/fp8x4_conversion.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.numeric.fp8x4_conversion -->
 
 </details>
 
-<details><summary>ptx/async (0 / 3)</summary>
+<details><summary>cuda/cluster (1 / 1)</summary>
 
-- [ ] 293. [Bulk global to shared copy](sm90/ptx/async/bulk_load.cu) - `sm_90`  <!-- lesson: sm90.ptx.async.bulk_load -->
-- [ ] 294. [Bulk shared to global copy](sm90/ptx/async/bulk_store.cu) - `sm_90`  <!-- lesson: sm90.ptx.async.bulk_store -->
+- [x] 292. [Thread block cluster](sm90/cuda/cluster/cluster_group.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.cluster.cluster_group -->
+
+</details>
+
+<details><summary>ptx/async (2 / 3)</summary>
+
+- [x] 293. [Bulk global to shared copy](sm90/ptx/async/bulk_load.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.async.bulk_load -->
+- [x] 294. [Bulk shared to global copy](sm90/ptx/async/bulk_store.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.async.bulk_store -->
 - [ ] 312. [Async proxy fence for global data](sm90/ptx/async/fence_proxy_global.cu) - `sm_90`  <!-- lesson: sm90.ptx.async.fence_proxy_global -->
 
 </details>
 
-<details><summary>cuda/tma (0 / 1)</summary>
+<details><summary>cuda/tma (1 / 1)</summary>
 
-- [ ] 295. [Tensor map descriptor](sm90/cuda/tma/tensor_map.cu) - `sm_90`  <!-- lesson: sm90.cuda.tma.tensor_map -->
+- [x] 295. [Tensor map descriptor](sm90/cuda/tma/tensor_map.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.tma.tensor_map -->
 
 </details>
 
-<details><summary>ptx/tma (0 / 3)</summary>
+<details><summary>ptx/tma (2 / 3)</summary>
 
-- [ ] 296. [Tensor map load](sm90/ptx/tma/tma_load.cu) - `sm_90`  <!-- lesson: sm90.ptx.tma.tma_load -->
-- [ ] 297. [Tensor map store](sm90/ptx/tma/tma_store.cu) - `sm_90`  <!-- lesson: sm90.ptx.tma.tma_store -->
+- [x] 296. [Tensor map load](sm90/ptx/tma/tma_load.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.tma.tma_load -->
+- [x] 297. [Tensor map store](sm90/ptx/tma/tma_store.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.tma.tma_store -->
 - [ ] 315. [Device-side tensor map update](sm90/ptx/tma/tensormap_replace.cu) - `sm_90a`  <!-- lesson: sm90.ptx.tma.tensormap_replace -->
 
 </details>
 
-<details><summary>ptx/execution (0 / 1)</summary>
+<details><summary>ptx/execution (1 / 1)</summary>
 
-- [ ] 300. [Warpgroup register budget](sm90/ptx/execution/setmaxnreg.cu) - `sm_90a`  <!-- lesson: sm90.ptx.execution.setmaxnreg -->
-
-</details>
-
-<details><summary>cuda/runtime (0 / 3)</summary>
-
-- [ ] 301. [Driver entry point lookup](sm90/cuda/runtime/driver_entry_point.cu) - `sm_90`  <!-- lesson: sm90.cuda.runtime.driver_entry_point -->
-- [ ] 303. [Programmatic dependent launch](sm90/cuda/runtime/programmatic_launch.cu) - `sm_90`  <!-- lesson: sm90.cuda.runtime.programmatic_launch -->
-- [ ] 323. [Runtime cluster launch attribute](sm90/cuda/runtime/cluster_launch_attribute.cu) - `sm_90`  <!-- lesson: sm90.cuda.runtime.cluster_launch_attribute -->
+- [x] 300. [Warpgroup register budget](sm90/ptx/execution/setmaxnreg.cu) - `sm_90a` 12-26 01:10 <!-- lesson: sm90.ptx.execution.setmaxnreg -->
 
 </details>
 
-<details><summary>combination/numeric (0 / 4)</summary>
+<details><summary>cuda/runtime (3 / 3)</summary>
 
-- [ ] 304. [Half-warp FP8 block quantization](sm90/combination/numeric/fp8_block_quant.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.fp8_block_quant -->
-- [ ] 305. [Scaled FP8 vector body plus scalar tail](sm90/combination/numeric/fp8_scale_tail.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.fp8_scale_tail -->
-- [ ] 306. [Fused SiLU, multiply and scaled FP8 output](sm90/combination/numeric/fused_silu_fp8.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.fused_silu_fp8 -->
-- [ ] 308. [Per-head FP8 KV-cache scaling](sm90/combination/numeric/kv_fp8_per_head.cu) - `sm_90`  <!-- lesson: sm90.combination.numeric.kv_fp8_per_head -->
+- [x] 301. [Driver entry point lookup](sm90/cuda/runtime/driver_entry_point.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.runtime.driver_entry_point -->
+- [x] 303. [Programmatic dependent launch](sm90/cuda/runtime/programmatic_launch.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.runtime.programmatic_launch -->
+- [x] 323. [Runtime cluster launch attribute](sm90/cuda/runtime/cluster_launch_attribute.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.cuda.runtime.cluster_launch_attribute -->
+
+</details>
+
+<details><summary>combination/numeric (4 / 4)</summary>
+
+- [x] 304. [Half-warp FP8 block quantization](sm90/combination/numeric/fp8_block_quant.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.combination.numeric.fp8_block_quant -->
+- [x] 305. [Scaled FP8 vector body plus scalar tail](sm90/combination/numeric/fp8_scale_tail.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.combination.numeric.fp8_scale_tail -->
+- [x] 306. [Fused SiLU, multiply and scaled FP8 output](sm90/combination/numeric/fused_silu_fp8.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.combination.numeric.fused_silu_fp8 -->
+- [x] 308. [Per-head FP8 KV-cache scaling](sm90/combination/numeric/kv_fp8_per_head.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.combination.numeric.kv_fp8_per_head -->
 
 </details>
 
@@ -541,9 +541,9 @@
 
 </details>
 
-<details><summary>ptx/memory (0 / 2)</summary>
+<details><summary>ptx/memory (1 / 2)</summary>
 
-- [ ] 313. [Vector BF16x2 reduction store](sm90/ptx/memory/red_bf16_vector.cu) - `sm_90`  <!-- lesson: sm90.ptx.memory.red_bf16_vector -->
+- [x] 313. [Vector BF16x2 reduction store](sm90/ptx/memory/red_bf16_vector.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.memory.red_bf16_vector -->
 - [ ] 322. [NVLink multicast load-reduce and store](sm90/ptx/memory/multimem_allreduce.cu) - `sm_90`  <!-- lesson: sm90.ptx.memory.multimem_allreduce -->
 
 </details>
@@ -563,9 +563,9 @@
 
 </details>
 
-<details><summary>ptx/warp (0 / 1)</summary>
+<details><summary>ptx/warp (1 / 1)</summary>
 
-- [ ] 320. [Warp leader election](sm90/ptx/warp/elect_sync.cu) - `sm_90`  <!-- lesson: sm90.ptx.warp.elect_sync -->
+- [x] 320. [Warp leader election](sm90/ptx/warp/elect_sync.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.warp.elect_sync -->
 
 </details>
 

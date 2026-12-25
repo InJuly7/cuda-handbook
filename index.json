@@ -7068,7 +7068,7 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mbarrier.try_wait.parity"
     ],
@@ -7091,7 +7091,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "stmatrix"
     ],
@@ -7118,7 +7118,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "stmatrix.trans"
     ],
@@ -7145,7 +7145,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__nv_fp8_e4m3",
       "__nv_fp8_e5m2"
@@ -7169,7 +7169,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__nv_cvt_float_to_fp8",
       "__nv_cvt_fp8_to_halfraw"
@@ -7193,7 +7193,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__nv_cvt_float2_to_fp8x2"
     ],
@@ -7216,7 +7216,7 @@
     "kind": "cuda",
     "topic": "cluster",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "this_cluster",
       "cluster_group::block_rank",
@@ -7244,7 +7244,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async.bulk.shared::cta.global",
       "mbarrier.arrive.expect_tx",
@@ -7272,7 +7272,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async.bulk.global.shared::cta",
       "cp.async.bulk.commit_group",
@@ -7299,7 +7299,7 @@
     "kind": "cuda",
     "topic": "tma",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cuTensorMapEncodeTiled"
     ],
@@ -7323,7 +7323,7 @@
     "kind": "ptx",
     "topic": "tma",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async.bulk.tensor.2d.shared::cluster.global.mbarrier::complete_tx::bytes"
     ],
@@ -7348,7 +7348,7 @@
     "kind": "ptx",
     "topic": "tma",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cp.async.bulk.tensor.2d.global.shared::cta.bulk_group"
     ],
@@ -7376,7 +7376,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "wgmma.mma_async.ss",
       "wgmma.fence",
@@ -7392,7 +7392,7 @@
       "wgmma.wait_group.sync.aligned"
     ],
     "knowledge_points": [
-      "All 128 warpgroup lanes participate; all accumulator values match 16*1*2+1.",
+      "All 128 warpgroup lanes participate. Each of the 512 outputs matches its CPU dot product plus 1.",
       "Fence, group commit and wait establish the async register lifetime."
     ],
     "prerequisites": [
@@ -7412,7 +7412,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "wgmma.mma_async.rs"
     ],
@@ -7422,7 +7422,7 @@
       "wgmma.mma_async.sync.aligned.m64n128k16.f16.f16.f16"
     ],
     "knowledge_points": [
-      "All 128 warpgroup lanes participate; all accumulator values match 16*1*2+1.",
+      "Each lane packs eight FP16 elements of A into four registers. All 512 outputs match CPU dot products plus 1.",
       "Fence, group commit and wait establish the async register lifetime."
     ],
     "prerequisites": [
@@ -7441,7 +7441,7 @@
     "kind": "ptx",
     "topic": "execution",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "setmaxnreg.dec",
       "setmaxnreg.inc"
@@ -7470,7 +7470,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaGetDriverEntryPointByVersion"
     ],
@@ -7493,7 +7493,7 @@
     "kind": "cuda",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "__nv_fp8x4_e4m3"
     ],
@@ -7516,7 +7516,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaLaunchKernelEx",
       "cudaLaunchAttributeProgrammaticStreamSerialization",
@@ -7543,7 +7543,7 @@
     "kind": "combination",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7565,7 +7565,7 @@
     "kind": "combination",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7587,7 +7587,7 @@
     "kind": "combination",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7631,7 +7631,7 @@
     "kind": "combination",
     "topic": "numeric",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7653,7 +7653,7 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mbarrier.test_wait.parity"
     ],
@@ -7752,7 +7752,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "red.global.add.noftz.v4.bf16x2"
     ],
@@ -7932,7 +7932,7 @@
     "kind": "ptx",
     "topic": "warp",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "elect.sync"
     ],
@@ -8011,7 +8011,7 @@
     "kind": "cuda",
     "topic": "runtime",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cudaLaunchAttributeClusterDimension"
     ],

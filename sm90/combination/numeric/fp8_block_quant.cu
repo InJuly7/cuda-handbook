@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "numeric",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -28,6 +28,9 @@
 #include <cstdlib>
 #include <cuda_fp8.h>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -48,9 +51,12 @@ __global__ void fp8_block_quant_kernel(const float* in, float* out) {
     for (int delta = 8; delta; delta /= 2) a = fmaxf(a, __shfl_xor_sync(0xffffffff, a, delta, 16));
     // E4M3 最大有限值 448, 反量化 scale=absmax/448, 因此组内最大值量化后正好映射到 448.
     // 量化: q=FP8(x/scale), 反量化: x_hat=float(q)*scale.
-    // group0 scale=16/448=1/28, group1 scale=32/448=1/14.
+    // 例如 T0 在 4 轮中依次与 T8, T4, T2, T1 交换局部最大值, 得到 9, 13, 15, 16.
+    // group0 scale=16/448=1/28,
+    // group1 scale=32/448=1/14.
     // 例如 T2 x=3: x/scale=84, E4M3 最近偶数舍入为 80, 反量化约 2.85714, 允许量化误差.
-    // T18 x=6: x/scale 同样为 84, 但反量化约 5.71429. 若 absmax=0, 实际量化器需避免除零.
+    // T18 x=6: x/scale 同样为 84, 但反量化约 5.71429.
+    // 若 absmax=0, 实际量化器需避免除零.
     float scale = a / 448.f;
     __nv_fp8_e4m3 q(x / scale);
     out[i] = float(q) * scale;

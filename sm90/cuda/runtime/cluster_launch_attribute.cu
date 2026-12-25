@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "runtime",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaLaunchAttributeClusterDimension"
   ],
@@ -47,7 +47,7 @@ int main() {
     int *p = nullptr, host[4]{};
     CUDA_CHECK(cudaMalloc(&p, sizeof(host)));
     cudaLaunchAttribute a{};
-    // cudaLaunchAttributeClusterDimension 在 host 启动时指定 cluster 的 block 数量, 本例 (2,1,1) 每 cluster 有 2 个 CTA.
+    // cudaLaunchAttributeClusterDimension 在 host 启动时指定 cluster 的 block 数量, 设为 (2,1,1) 时每个 cluster 有 2 个 CTA.
     a.id = cudaLaunchAttributeClusterDimension;
     a.val.clusterDim.x = 2;
     a.val.clusterDim.y = 1;
