@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "numeric",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -28,6 +28,9 @@
 #include <cstdlib>
 #include <cuda_fp8.h>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -40,10 +43,12 @@
 __global__ void fused_silu_fp8_kernel(const float* in, float* out) {
     int i = threadIdx.x;
     float gate = in[i], up = in[32 + i];
-    // SiLU(gate)=gate*sigmoid(gate)=gate/(1+exp(-gate)), 再乘 up (门控乘法) 和量化乘数 2.
+    // 一个 warp 处理 32 对输入. Ti 读取前半段的 in[i] 和后半段的 in[32+i], 将量化后解码的值写入 out[i].
+    // SiLU(gate)=gate * sigmoid(gate) = gate/(1 + exp(-gate)), 再乘 up (门控乘法) 和 量化乘数 2.
     // 例如 T6: gate=(6-4)/2=1, up=6%3+1=1, 结果为 2/(1+exp(-1)) 约 1.46212.
-    // 该结果转换为 E4M3 时舍入为 1.5, 此处直接在同一个 kernel 中完成计算和量化, 不写中间数组.
-    // float(q) 解码量化域数值, 本例输出仍含乘数 2, host 按同一尺度比较 FP8 误差.
+    // 该结果转换为 E4M3 时舍入为 1.5,
+    // 此处直接在同一个 kernel 中完成计算和量化, 不写中间数组.
+    // float(q) 将 FP8 转回 float, 保留量化前乘的因子 2. host 按量化后的尺度比较 FP8 误差.
     __nv_fp8_e4m3 q((gate / (1 + expf(-gate)) * up) * 2);
     out[i] = float(q);
 }

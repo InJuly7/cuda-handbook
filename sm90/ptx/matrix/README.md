@@ -1,18 +1,18 @@
 # Hopper / SM90 / ptx / matrix
 
-已学习 0 / 8
+已学习 4 / 8
 
-- [ ] [stmatrix](stmatrix.cu) - `sm_90`  <!-- lesson: sm90.ptx.matrix.stmatrix -->
+- [x] [stmatrix](stmatrix.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.stmatrix -->
   - Warp stores packed register fragments into one, two, or four shared-memory matrices; every element is checked.
   - 先修 [ldmatrix](../../../sm80/ptx/matrix/ldmatrix.cu)
-- [ ] [stmatrix transpose](stmatrix_trans.cu) - `sm_90`  <!-- lesson: sm90.ptx.matrix.stmatrix_trans -->
+- [x] [stmatrix transpose](stmatrix_trans.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.stmatrix_trans -->
   - Warp stores packed register fragments into one, two, or four shared-memory matrices; every element is checked.
   - 先修 [stmatrix](stmatrix.cu)
-- [ ] [WGMMA shared/shared](wgmma_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_ss -->
-  - All 128 warpgroup lanes participate; all accumulator values match 16*1*2+1. / Fence, group commit and wait establish the async register lifetime.
+- [x] [WGMMA shared/shared](wgmma_ss.cu) - `sm_90a` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.wgmma_ss -->
+  - All 128 warpgroup lanes participate. Each of the 512 outputs matches its CPU dot product plus 1. / Fence, group commit and wait establish the async register lifetime.
   - 先修 [mma_sync_f32](../../../sm80/ptx/matrix/mma_sync_f32.cu), [bulk_store](../async/bulk_store.cu)
-- [ ] [WGMMA register/shared](wgmma_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_rs -->
-  - All 128 warpgroup lanes participate; all accumulator values match 16*1*2+1. / Fence, group commit and wait establish the async register lifetime.
+- [x] [WGMMA register/shared](wgmma_rs.cu) - `sm_90a` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.wgmma_rs -->
+  - Each lane packs eight FP16 elements of A into four registers. All 512 outputs match CPU dot products plus 1. / Fence, group commit and wait establish the async register lifetime.
   - 先修 [wgmma_ss](wgmma_ss.cu)
 - [ ] [WGMMA e4m3.e4m3](wgmma_fp8_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_fp8_ss -->
   - A full 128-thread warpgroup accumulates two shared-memory matrices and waits before reading its four FP32 registers.

@@ -6,7 +6,7 @@
   "kind": "cuda",
   "topic": "runtime",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cudaGetDriverEntryPointByVersion"
   ],
@@ -30,6 +30,9 @@
 #include <cstdint>
 #include <cuda.h>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -42,11 +45,13 @@
 int main() {
     void* pointer = nullptr;
     cudaDriverEntryPointQueryResult query{};
-    // cudaGetDriverEntryPointByVersion(symbol,&funcPtr,cudaVersion,flags,&status) 动态查询 Driver API 的函数指针.
-    // symbol="cuTensorMapEncodeTiled", cudaVersion=12000 (12*1000+0*10, 表示 CUDA 12.0 接口版本).
-    // flags=0 使用默认查询语义, &pointer 接收函数地址, &query 接收查询结果 (例如成功或符号未找到).
-    // API 调用成功还需要 query==cudaDriverEntryPointSuccess 且 pointer 非空, 才表示找到对应接口.
-    // 本例仅验证地址可查询, 真正调用需要转换为与该 Driver API 一致的函数指针类型.
+    // "cuTensorMapEncodeTiled" 是函数名字符串, 告诉驱动要查找哪个函数.
+    // &pointer 让驱动把找到的函数地址写进 pointer.
+    // 12000 表示按 CUDA 12.0 的接口版本查找.
+    // 0 表示使用默认查询选项.
+    // &query 让驱动把查询状态写进 query, 例如查询成功或找不到函数.
+    // 这里只检查查询结果. 要调用该函数, 还需把 pointer 转成与函数签名匹配的函数指针.
     CUDA_CHECK(cudaGetDriverEntryPointByVersion("cuTensorMapEncodeTiled", &pointer, 12000, 0, &query));
+    // CUDA_CHECK 检查 API 的返回值, verify::require 再核对符号查询状态和返回地址.
     verify::require(query == cudaDriverEntryPointSuccess && pointer != nullptr);
 }

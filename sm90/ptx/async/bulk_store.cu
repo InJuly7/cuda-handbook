@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "async",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "cp.async.bulk.global.shared::cta",
     "cp.async.bulk.commit_group",
@@ -33,6 +33,9 @@
 #include <cstdlib>
 #include <cstdint>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 的返回值.
+// 执行 call 一次, 若调用失败, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -42,31 +45,41 @@
         }                                                                                                   \
     } while (0)
 
-// 普通 shared store 使用 generic proxy, bulk store 读取 shared 使用 async proxy.
-// fence.proxy.async.shared::cta 建立两种访问方式之间的顺序, 发布当前线程先前写入的 shared 数据.
+// fence.proxy.async.shared::cta: 向异步操作发布调用线程对共享内存的写入.
+// 让后续通过 async proxy 读取共享内存的 bulk 拷贝能看到调用线程先前通过 generic proxy 写入的数据.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
-// cp.async.bulk.global.shared::cta.bulk_group [dst],[src],size: shared -> global 整块异步拷贝.
-// %0=dst ("l", 64 位 global 地址), %1=src ("r", 32 位 shared 地址), %2=size ("n", 16 的倍数的字节数).
-// .bulk_group 表示使用异步组跟踪完成, 不使用 mbarrier 字节计数.
+// cp.async.bulk.global.shared::cta.bulk_group [dst], [src], bytes: 发起从共享内存到全局内存的异步拷贝.
+// 从共享内存地址 src 起连续读取 bytes 字节, 写到全局内存地址 dst, 由发起线程用 bulk group 跟踪完成进度.
+// dst   (%0, "l"): 全局内存中目标缓冲区的 64 位起始地址, 需 16 字节对齐.
+// src   (%1, "r"): CTA 共享内存中源数据的 32 位起始地址, 需 16 字节对齐.
+// bytes (%2, "n"): 拷贝的字节数, 必须是 16 的整数倍且为编译期常量.
 #define CP_ASYNC_BULK_S2G(dst, src, bytes) \
     asm volatile("cp.async.bulk.global.shared::cta.bulk_group [%0], [%1], %2;" ::"l"(dst), "r"(src), "n"(bytes) : "memory")
-// commit_group 将本线程未提交的 bulk 操作组成一组; wait_group N 等待除最近 N 组外的所有组完成.
+// cp.async.bulk.commit_group: 提交一个异步拷贝组.
+// 将当前线程此前发起且尚未分组的 bulk_group 操作归入新组, 供该线程随后用 wait_group 等待.
 #define CP_ASYNC_BULK_COMMIT_GROUP() asm volatile("cp.async.bulk.commit_group;" ::: "memory")
+// cp.async.bulk.wait_group n: 等待已提交的异步拷贝组完成.
+// 当前线程等到除最近 n 组外的所有已提交组都完成后才继续执行. n=0 时等待所有组完成, 包括目标写入.
+// n (%0, "n"): 允许仍未完成的最新组数上限, 必须是非负整数立即数.
 #define CP_ASYNC_BULK_WAIT_GROUP(n) asm volatile("cp.async.bulk.wait_group %0;" ::"n"(n) : "memory")
 
 __global__ void bulk_store_kernel(const int* input, int* output) {
     __shared__ __align__(16) int s[32];
     s[threadIdx.x] = input[threadIdx.x];
-    // 32 个线程分别读取 input, 填充 s=[1,4,7,...,94], 每项 4 B.
-    // 每个线程先执行 proxy fence (使自己的 shared 写对 async proxy 可见), 再使用 CTA 同步确保全部线程就绪.
+    // 每个线程写一个 int, s[0..31]=[1,4,7,...,94]. 例如 T5 写入 s[5]=16.
+    // 让每个线程先前的写入 SMem (generic proxy 访问方式) 对 (async proxy 访问方式可见) SMem 读取可见
+    // 每个写入者先用 fence 发布自己的写入.
+    // __syncthreads() 保证 T0 发起拷贝前所有线程都已执行 fence.
     FENCE_PROXY_ASYNC_SHARED();
     __syncthreads();
     if (threadIdx.x == 0) {
+        // 将 s[0] 的通用指针转为 32 位共享内存地址 addr. output 指向全局内存中的 output[0].
         unsigned addr = static_cast<unsigned>(__cvta_generic_to_shared(s));
-        // T0 一次将 s[0..31] 的 128 B 异步写回 output[0..31], 提交为一个 bulk group.
+        // SM90 支持 SMem --> GMem 异步写入,
+        // T0 发起一次 32*sizeof(int)=128 B 的拷贝, 将 s[0..31] 写到 output[0..31], 再单独提交为一组.
         CP_ASYNC_BULK_S2G(output, addr, 128);
         CP_ASYNC_BULK_COMMIT_GROUP();
-        // wait_group 0 等待本线程全部已提交 bulk group 完成, 此时整块数据已写入 global.
+        // 只有 T0 提交了这一组. n=0 让 T0 等到全部 128 B 写完再退出, 此时 output[5]=16.
         CP_ASYNC_BULK_WAIT_GROUP(0);
     }
 }

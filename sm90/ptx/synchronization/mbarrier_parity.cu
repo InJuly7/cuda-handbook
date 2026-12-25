@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "synchronization",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "mbarrier.try_wait.parity"
   ],
@@ -39,15 +39,18 @@
     } while (0)
 
 // mbarrier.init.shared.b64 [addr],count 初始化位于 shared 中的 64 位屏障对象, 地址要求 8 字节对齐.
-// 初始 phase=0, 当前剩余到达次数 pending arrival=count. 每轮完成后自动开始下一轮并恢复 count.
+// 初始 phase=0, 用输入 count 初始化 expected arrival count 和 pending arrival count.
+// 每轮完成时自动推进 phase, 用预期到达次数重置下一轮的剩余到达次数.
 // %0=addr ("r", 32 位 shared 地址), %1=count ("n", 编译期立即数).
 #define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
 // mbarrier.arrive 当前轮的 pending arrival 减 1, 返回该轮的 64 位状态 token, _ 表示不保存 token.
 // 最后一次 arrive 使计数归零, 完成当前轮并将 phase 推进, 屏障可重复使用.
 #define MBARRIER_ARRIVE_NO_STATE(addr) asm volatile("mbarrier.arrive.shared.b64 _, [%0];" ::"r"(addr) : "memory")
+
+// parity 奇偶性
 // mbarrier.try_wait.parity p,[addr],phase 等待由 parity (phase%2, 0 或 1) 标识的一轮完成.
 // 可短暂挂起线程, 若该轮尚未完成可返回 p=false, 因此需要循环重试; p=true 时该轮的数据可读.
-// selp 将谓词 p 转为 done=0 或 1, %0=done ("=r"), %1=addr ("r"), %2=phase ("r").
+// selp 将谓词 p 转为 done = p ? 1 : 0, %0=done ("=r"), %1=addr ("r"), %2=phase ("r").
 #define MBARRIER_TRY_WAIT_PARITY(done, addr, phase)                        \
     asm volatile(                                                          \
         "{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p, [%1], %2;" \

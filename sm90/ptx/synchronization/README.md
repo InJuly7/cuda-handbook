@@ -1,11 +1,11 @@
 # Hopper / SM90 / ptx / synchronization
 
-已学习 0 / 4
+已学习 2 / 4
 
-- [ ] [mbarrier phase parity](mbarrier_parity.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.mbarrier_parity -->
+- [x] [mbarrier phase parity](mbarrier_parity.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.synchronization.mbarrier_parity -->
   - Repeated arrivals complete consecutive phases; try_wait.parity tests the old parity.
   - 先修 [mbarrier_arrive](../../../sm80/ptx/synchronization/mbarrier_arrive.cu)
-- [ ] [Nonblocking mbarrier.test_wait parity](mbarrier_test_parity.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.mbarrier_test_parity -->
+- [x] [Nonblocking mbarrier.test_wait parity](mbarrier_test_parity.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.synchronization.mbarrier_test_parity -->
   - Test-wait can observe an unfinished phase without blocking and then report the completed phase after arrival.
   - 先修 [mbarrier_parity](mbarrier_parity.cu)
 - [ ] [Remote cluster mbarrier arrival](cluster_barrier_remote.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.cluster_barrier_remote -->

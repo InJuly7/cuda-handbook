@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "memory",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "red.global.add.noftz.v4.bf16x2"
   ],
@@ -29,6 +29,9 @@
 #include <cstdio>
 #include <cstdlib>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 的调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -38,11 +41,13 @@
         }                                                                                                   \
     } while (0)
 
-// red.global.add.noftz.v4.bf16x2 [addr],{a,b,c,d}: 向 global memory 的 4 个 BF16x2 word 执行逐元素原子加.
-// .v4 指 4 个向量分量, .bf16x2 指每个 32 bit 分量打包两个 16 bit BF16, 共 8 个元素 (16 B).
-// 每个 word 的低/高半字各自加法, 各 BF16 具有独立原子性, 整个 16 B 向量并非一个整体原子事务.
-// .noftz 保留 BF16 非规格化数, 地址要求 16 字节对齐; red 仅更新内存, 无返回旧值的寄存器.
-// %0=addr ("l",64 位 global 地址), %1..%4=四个 packed 32 位加数 ("r").
+// red.global.add.noftz.v4.bf16x2 [addr], {a, b, c, d}: 逐元素执行 8 次 BF16 原子加.
+// 从 addr 起将 a, b, c, d 分别加到连续 4 个字中. 每个 BF16 独立保证原子性, 整个向量不保证同时更新, 指令不返回旧值.
+// addr (%0, "l"): 全局内存中 16 字节对齐的 64 位首地址.
+// a (%1, "r"):    32 位寄存器, 低半字和高半字分别累加到第 0 和第 1 个 BF16 元素.
+// b (%2, "r"):    32 位寄存器, 低半字和高半字分别累加到第 2 和第 3 个 BF16 元素.
+// c (%3, "r"):    32 位寄存器, 低半字和高半字分别累加到第 4 和第 5 个 BF16 元素.
+// d (%4, "r"):    32 位寄存器, 低半字和高半字分别累加到第 6 和第 7 个 BF16 元素.
 #define RED_BF16X2_V4(addr, a, b, c, d) \
     asm volatile("red.global.add.noftz.v4.bf16x2 [%0],{%1,%2,%3,%4};" ::"l"(addr), "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
 __global__ void red_bf16_vector_kernel(const unsigned* in, unsigned* out) {
@@ -50,6 +55,7 @@ __global__ void red_bf16_vector_kernel(const unsigned* in, unsigned* out) {
     unsigned* packed = reinterpret_cast<unsigned*>(out);
     if (lane < 2) {
         unsigned v = in[lane];
+        // .noftz 保留 BF16 非规格化数. T0 和 T1 都向同一地址累加, 谁先执行都得到相同的 8 个结果.
         // word 中每个 BF16 半字的原始编码: 1.0=0x3F80, 2.0=0x4000, 3.0=0x4040.
         //        word0         word1         word2         word3
         // 初值   0x00000000    0x00000000    0x00000000    0x00000000

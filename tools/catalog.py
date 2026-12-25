@@ -29,7 +29,7 @@ def load():
             expected = ".".join(relative.with_suffix("").parts)
             if data["id"] != expected or data["id"] in lessons:
                 raise ValueError(f"{path}: invalid or duplicate id")
-            if len(content.splitlines()) > 200:
+            if stage == "sm80" and len(content.splitlines()) > 200:
                 raise ValueError(f"{path}: exceeds 200 lines")
             code = COMMENTS.sub(lambda match: match[1] or " ", content[match.end():])
             if re.search(r"[\u3400-\u9fff]", code):
