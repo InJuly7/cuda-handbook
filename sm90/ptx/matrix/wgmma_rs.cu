@@ -35,6 +35,7 @@
 #include <cstdlib>
 #include <cstdint>
 #include <cuda_fp16.h>
+#include <random>
 
 // CUDA_CHECK(call): 检查 CUDA Runtime API 调用结果.
 // 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
@@ -157,10 +158,6 @@ __global__ void wgmma_rs_kernel(const __half* input_A, const __half* input_B, fl
     // desc_B 描述 SMem_B 在共享内存中的布局. 128 个线程共用同一份 B, 各自的 reg_C0..reg_C3 则对应不同的输出位置.
     float reg_C0 = initial_C, reg_C1 = initial_C, reg_C2 = initial_C, reg_C3 = initial_C;
     unsigned long long desc_B = descriptor(SMem_B);
-    // 空 asm 用 "+f" 约束编译器先初始化 reg_C0..reg_C3, 本例每个累加器的初值为 1.
-    WGMMA_FENCE_ACCUMULATORS(reg_C0, reg_C1, reg_C2, reg_C3);
-    // 4 个 warp 共同执行 wgmma.fence, 将累加器初始化排在 WGMMA 访问之前.
-    WGMMA_FENCE();
 
     // C (64x8) 的寄存器映射. T00.reg_C0 表示线程 0 的 reg_C0, 乘加完成后同一寄存器保存 D 的对应元素.
     // warpgroup 的片段按 16 行一 warp 分布.
@@ -213,6 +210,10 @@ __global__ void wgmma_rs_kernel(const __half* input_A, const __half* input_B, fl
     unsigned reg_A1 = pack_A(input_A, r + 8, k);
     unsigned reg_A2 = pack_A(input_A, r, k + 8);
     unsigned reg_A3 = pack_A(input_A, r + 8, k + 8);
+    // 空 asm 用 "+f" 约束编译器先初始化 reg_C0..reg_C3, 本例每个累加器的初值为 1.
+    WGMMA_FENCE_ACCUMULATORS(reg_C0, reg_C1, reg_C2, reg_C3);
+    // 4 个 warp 共同执行 wgmma.fence, 将 A 的打包和累加器初始化排在 WGMMA 访问之前.
+    WGMMA_FENCE();
     WGMMA_M64N8K16_F32_RS(reg_C0, reg_C1, reg_C2, reg_C3, reg_A0, reg_A1, reg_A2, reg_A3, desc_B);
 
     // 将异步 MMA 提交为一组, wait_group(0) 等待该组完成后才能读取 reg_C0..reg_C3.
@@ -220,39 +221,47 @@ __global__ void wgmma_rs_kernel(const __half* input_A, const __half* input_B, fl
     WGMMA_WAIT_GROUP(0);
     WGMMA_FENCE_ACCUMULATORS(reg_C0, reg_C1, reg_C2, reg_C3);
     // 例如线程 0 的 reg_C0 对应 D[0][0], reg_C1 对应 D[0][1], reg_C2 和 reg_C3 对应 D[8][0] 和 D[8][1].
-    int col = (threadIdx.x % 4) * 2;
-    out[r * 8 + col] = reg_C0;
-    out[r * 8 + col + 1] = reg_C1;
-    out[(r + 8) * 8 + col] = reg_C2;
-    out[(r + 8) * 8 + col + 1] = reg_C3;
+    int st_gmem_D_r = r;
+    int st_gmem_D_c = (threadIdx.x % 4) * 2;
+    out[st_gmem_D_r * 8 + st_gmem_D_c] = reg_C0;
+    out[st_gmem_D_r * 8 + st_gmem_D_c + 1] = reg_C1;
+    out[(st_gmem_D_r + 8) * 8 + st_gmem_D_c] = reg_C2;
+    out[(st_gmem_D_r + 8) * 8 + st_gmem_D_c + 1] = reg_C3;
 }
+
 int main() {
     float *device = nullptr, host[64 * 8]{};
-    // 与 SS 使用相同输入, A 按行递增, B 用互不相同的非零整数区分 K 维和列号.
-    __half host_A[64 * 16];
-    for (int i = 0; i < 64 * 16; ++i) host_A[i] = __float2half(float(i + 1));
-    __half* device_A = nullptr;
+    __half host_A[64 * 16], host_B[16 * 8];
+    // 固定种子使 RS 和 SS 使用相同的行优先输入, 此时 D 的 512 个期望值互不相同.
+    // 8..15 左移 0..4 位只需 4 位有效数字, FP16 可精确表示.
+    std::mt19937 gen(4);
+    auto next_value = [&]() {
+        unsigned x = gen();
+        return __float2half(float((8 + x % 8) << ((x / 8) % 5)));
+    };
+    for (auto& a : host_A) a = next_value();
+    for (auto& b : host_B) b = next_value();
+    __half *device_A = nullptr, *device_B = nullptr;
     CUDA_CHECK(cudaMalloc(&device_A, sizeof(host_A)));
-    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
-    __half host_B[128];
-    for (int i = 0; i < 128; ++i) host_B[i] = __float2half(float((i * 37) % 131 + 1));
-    __half* device_B = nullptr;
     CUDA_CHECK(cudaMalloc(&device_B, sizeof(host_B)));
-    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
+
     wgmma_rs_kernel<<<1, 128>>>(device_A, device_B, 1.f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    verify::generated(host, [&](int i) {
-        int r = i / 8, c = i % 8;
+    // CPU 直接按行优先坐标计算 D = A*B+C. 点积加 1 不超过 16*240*240+1, 可用 FP32 精确比较.
+    verify::check_indices(64, 8, [&](int r, int c) {
         float expected = 1.f;
         for (int k = 0; k < 16; ++k) {
             expected += __half2float(host_A[r * 16 + k]) * __half2float(host_B[k * 8 + c]);
         }
-        return expected;
+        return host[r * 8 + c] == expected;
     });
+
     CUDA_CHECK(cudaFree(device_A));
-    CUDA_CHECK(cudaFree(device));
     CUDA_CHECK(cudaFree(device_B));
+    CUDA_CHECK(cudaFree(device));
 }

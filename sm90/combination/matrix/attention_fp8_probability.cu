@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "matrix",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -27,6 +27,9 @@
 #include <cstdlib>
 #include <cuda_fp8.h>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 的调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -39,18 +42,20 @@
 __global__ void attention_fp8_probability_kernel(const float* in, float* out) {
     int i = threadIdx.x;
     float p = in[i];
-    // 本例直接给定 p=(i%4+1)/128 (32 项之和为 0.625), 用于单独验证 PV 的概率量化步骤.
-    // lane:        T0       T1        T2        T3        (每 4 个 lane 重复)
-    // p:           1/128    2/128     3/128     4/128
-    // p*64:        0.5      1         1.5       2
-    // q 编码:      0x30     0x38      0x3C      0x40
-    // 先把较小的概率放大再量化, 使它们更远离 FP8 下溢区, 本例放大后的值都可精确表示.
-    float q = float(__nv_fp8_e4m3(p * 64));
+    // 直接给定 p = (i % 4 + 1) / 128 (32 项之和为 0.625), 用于单独验证 PV 的概率量化步骤.
+    // lane:        T0         T1         T2         T3         (每 4 个 lane 重复)
+    // p:           1 / 128    2 / 128    3 / 128    4 / 128
+    // p * 64:      0.5        1          1.5        2
+    // FP8 编码:    0x30       0x38       0x3C       0x40
+    // 每个 lane 将 p 放大 64 倍以降低下溢风险, 再量化为 FP8 E4M3 并转回 float.
+    float p_scaled_fp8 = float(__nv_fp8_e4m3(p * 64));
     float v = in[32 + i];
-    // q=FP8(p*64), 先累加 sum(q*v), 最后统一除以 64 恢复概率的放大比例.
-    float sum = q * v;
+    // 每个 lane 计算 p_scaled_fp8 * v, 整个 warp 求和后再统一除以 64.
+    // T2 读取 in[2] = 3 / 128 和 in[34] = 3, 乘积为 1.5 * 3 = 4.5. 还原尺度后得到 9 / 128.
+    float sum = p_scaled_fp8 * v;
     for (int d = 16; d; d /= 2) sum += __shfl_xor_sync(0xffffffff, sum, d);
-    // 每个 lane 都得到相同的加权和 sum=78.5, 除以 64 得到 1.2265625, host 用原始 p 直接计算 sum(p*v) 验证.
+    // 5 轮 XOR 依次合并 2, 4, 8, 16, 32 个线程的贡献. p 的总和为 0.625, 还原尺度后保留这组权重的原始总量.
+    // 每个 lane 得到 sum = 78.5, 除以 64 得到 1.2265625. host 用原始权重计算 p * v 的总和进行验证.
     out[i] = sum / 64.f;
 }
 int main() {

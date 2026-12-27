@@ -118,7 +118,13 @@ uint16          (0x40 << 8) + 0x38 = 0x4038
 
 ## 5. 矩阵存储与 Warpgroup MMA
 
-[298. WGMMA SS 数据布局](figure/wgmma_ss.svg) / [299. WGMMA RS 数据布局](figure/wgmma_rs.svg)
+| 输入 | SS (共享内存 / 共享内存) | RS (寄存器 / 共享内存) |
+|---|---|---|
+| FP16 | [298 布局](figure/wgmma_ss.svg) | [299 布局](figure/wgmma_rs.svg) |
+| FP8 | [316 布局](figure/wgmma_fp8_ss.svg) | [324 布局](figure/wgmma_fp8_rs.svg) |
+| BF16 | [317 布局](figure/wgmma_bf16_ss.svg) | [325 布局](figure/wgmma_bf16_rs.svg) |
+
+[共享内存 bank 冲突与 XOR 映射对比](figure/bank-mapping.png)
 
 | 编号 / demo | SM80 怎么做 | 本课看什么 |
 |---|---|---|

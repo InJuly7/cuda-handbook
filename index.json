@@ -7609,7 +7609,7 @@
     "kind": "combination",
     "topic": "reduction",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7676,7 +7676,7 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mapa.shared::cluster",
       "mbarrier.arrive.shared::cluster",
@@ -7704,7 +7704,7 @@
     "kind": "ptx",
     "topic": "synchronization",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "mbarrier.arrive.expect_tx.shared::cluster",
       "st.async.shared::cluster.mbarrier::complete_tx::bytes"
@@ -7729,7 +7729,7 @@
     "kind": "ptx",
     "topic": "async",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "fence.proxy.async.global"
     ],
@@ -7776,11 +7776,11 @@
     "kind": "combination",
     "topic": "async",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
-      "Each slot has an independent transaction barrier; reusing a stage toggles the phase only after its previous payload has been consumed."
+      "Double buffer with per-slot phase parity: prefetch the next tile before waiting, then finish all warp reads before reuse."
     ],
     "prerequisites": [
       "sm90.ptx.async.fence_proxy_global",
@@ -7798,7 +7798,7 @@
     "kind": "ptx",
     "topic": "tma",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "tensormap.replace.tile.global_address",
       "tensormap.replace.tile.global_dim",
@@ -7826,7 +7826,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "wgmma.mma_async.f32.e4m3.e4m3"
     ],
@@ -7858,7 +7858,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "wgmma.mma_async.f32.bf16.bf16"
     ],
@@ -7889,7 +7889,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7911,7 +7911,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7955,7 +7955,7 @@
     "kind": "combination",
     "topic": "histogram",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -7977,7 +7977,7 @@
     "kind": "ptx",
     "topic": "memory",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "cuMulticastCreate",
       "cuMulticastAddDevice",
@@ -8035,7 +8035,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "wgmma.mma_async.rs.f32.e4m3.e4m3"
     ],
@@ -8065,7 +8065,7 @@
     "kind": "ptx",
     "topic": "matrix",
     "target": "sm_90a",
-    "learned": false,
+    "learned": true,
     "primitives": [
       "wgmma.mma_async.rs.f32.bf16.bf16"
     ],
@@ -8092,7 +8092,7 @@
     "kind": "combination",
     "topic": "matrix",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [
@@ -8114,7 +8114,7 @@
     "kind": "combination",
     "topic": "async",
     "target": "sm_90",
-    "learned": false,
+    "learned": true,
     "primitives": [],
     "variants": [],
     "knowledge_points": [

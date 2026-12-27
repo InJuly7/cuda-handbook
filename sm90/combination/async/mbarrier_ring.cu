@@ -6,11 +6,11 @@
   "kind": "combination",
   "topic": "async",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
-    "Each slot has an independent transaction barrier; reusing a stage toggles the phase only after its previous payload has been consumed."
+    "Double buffer with per-slot phase parity: prefetch the next tile before waiting, then finish all warp reads before reuse."
   ],
   "prerequisites": [
     "sm90.ptx.async.fence_proxy_global",
@@ -27,6 +27,9 @@
 #include <cstdio>
 #include <cstdlib>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 的调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -36,63 +39,79 @@
         }                                                                                                   \
     } while (0)
 
-// mbarrier.init.shared.b64 初始化一个 8 字节对齐的 shared barrier, 设置每 phase 的 arrival count.
-// "r" 为 32 位 shared 地址, "n" 为立即数 count.
+// mbarrier.init.shared.b64 [addr], 1: 初始化当前 CTA 的屏障.
+// 在 addr 处开始第 0 轮, 预期和剩余到达次数均设为 1, 事务计数清零.
+// addr (%0, "r"):  CTA 共享内存中屏障的 32 位地址, 需 8 字节对齐.
+// count (%1, "n"): 32 位立即数, 本实验取 1, 只等当前 CTA 的 T0 到达一次.
 #define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
-// mbarrier.arrive.expect_tx 将 pending arrival 减 1, 同时将预期事务字节数加入 tx-count.
-// phase 完成须 arrival count 和 tx-count 同时归零; _ 表示丢弃 state token.
+// mbarrier.arrive.expect_tx.shared::cta.b64 _, [addr], bytes: 向当前 CTA 的屏障报告一次到达并登记预期字节数.
+// 将 addr 处屏障的剩余到达次数减 1, 事务计数增加 bytes, 用 _ 丢弃状态令牌.
+// addr (%0, "r"):  CTA 共享内存中屏障的 32 位地址, 需 8 字节对齐.
+// bytes (%1, "r"): 32 位输入, 本次登记的预期传输字节数.
 #define MBARRIER_EXPECT(addr, bytes) asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(addr), "r"(bytes) : "memory")
-// mbarrier.try_wait.parity 检查给定 parity 的 phase 完成状态, 可短暂挂起调用线程; selp 将谓词转换为 0/1.
-// "=r" 为 32 位结果, "r" 为 shared 地址及 phase parity.
+// mbarrier.try_wait.parity.shared.b64 p, [addr], phase: 尝试等待目标轮次完成.
+// 检查 addr 处由 phase 指定的轮次是否完成, 指令可短暂挂起调用线程. selp.u32 将谓词 p 转为 done = p ? 1 : 0.
+// done (%0, "=r"): 32 位输出, 0 表示该轮次尚未确认. 1 表示指定轮次已完成.
+// addr (%1, "r"):  CTA 共享内存中屏障的 32 位地址, 需 8 字节对齐.
+// phase (%2, "r"): 32 位输入, 目标轮次的奇偶位, 每个槽首次使用取 0, 第二次使用取 1.
 #define MBARRIER_WAIT(done, addr, phase)                                                               \
     asm volatile("{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p,[%1],%2; selp.u32 %0,1,0,p; }" \
                  : "=r"(done)                                                                          \
                  : "r"(addr), "r"(phase)                                                               \
                  : "memory")
-// fence.proxy.async.shared::cta 建立 CTA shared 的 generic/async proxy 访问顺序, memory clobber 约束编译器重排.
+// fence.proxy.async.shared::cta: 在本 CTA 的共享内存上建立跨 proxy 的访问顺序.
+// 让 async proxy 看到屏障的初始状态, 并让 generic proxy 对槽的读取先于 async proxy 对该槽的下一次写入.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
-// global proxy fence 将普通 global 写发布给 bulk copy 的 async proxy.
+// fence.proxy.async.global: 在全局内存上建立跨 proxy 的访问顺序.
+// 当前线程通过 generic proxy 写入 out[128..255] 中的元素后, 让 async proxy 看到这些写入.
 #define FENCE_PROXY_ASYNC_GLOBAL() asm volatile("fence.proxy.async.global;" ::: "memory")
-// cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes 拷贝 128 字节, 完成时递减 barrier 的事务计数.
-// "r" 传入 shared 32 位目的地址/barrier 地址, "l" 传入 global 64 位源地址; 拷贝地址要求 16 字节对齐.
+// cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [dst], [src], 128, [bar]: 从全局内存异步搬运 128 字节到共享内存.
+// 将 src 处的 32 个 int 异步复制到 dst, 写入完成后硬件将 bar 处屏障的事务计数减 128.
+// dst (%0, "r"): 当前 CTA 共享内存中目标槽的 32 位地址, 需 16 字节对齐.
+// src (%1, "l"): 全局内存中源 tile 的 64 位地址, 需 16 字节对齐.
+// bar (%2, "r"): 当前 CTA 共享内存中目标槽对应屏障的 32 位地址, 需 8 字节对齐.
 #define BULK_G2S(dst, src, bar) \
     asm volatile("cp.async.bulk.shared::cta.global.mbarrier::complete_tx::bytes [%0],[%1],128,[%2];" ::"r"(dst), "l"(src), "r"(bar) : "memory")
 __global__ void mbarrier_ring_kernel(const int* in, int* out) {
     __shared__ __align__(16) int slots[2][32];
     __shared__ __align__(8) unsigned long long bars[2];
     int lane = threadIdx.x;
-    for (int tile = 0; tile < 4; ++tile) out[128 + tile * 32 + lane] = in[tile * 32 + lane];
-    // 源数据位于 out[128..255], 分为 4 个 32-int tile: [0..31], [100..131], [200..231], [300..331].
-    // 各 lane 将自己的 global 写通过 proxy fence 发布给 bulk copy, 再用 warp 同步等齐全部写入.
+    // 先把 4 个 tile 写入 out[128..255], 供异步搬运读取.
+    constexpr int tiles = 4;
+    for (int tile = 0; tile < tiles; ++tile) out[128 + tile * 32 + lane] = in[tile * 32 + lane];
     FENCE_PROXY_ASYNC_GLOBAL();
     __syncwarp();
     if (lane < 2) {
-        // T0,T1 分别初始化两个独立的 mbarrier, 每个 phase 只需 T0 arrive 一次, tx-count 初始为 0.
         MBARRIER_INIT(static_cast<unsigned>(__cvta_generic_to_shared(&bars[lane])), 1);
         FENCE_PROXY_ASYNC_SHARED();
     }
     __syncwarp();
-    for (int tile = 0; tile < 4; ++tile) {
-        // tile:       0       1       2       3
-        // slot:       0       1       0       1
-        // wait phase: 0       0       1       1
-        // barrier:    bars0   bars1   bars0   bars1
-        // 每个槽独立推进 phase; phase=tile/2 在本例只取 0,1, 若继续循环应使用 phase%2 作为 parity.
-        int slot = tile % 2, phase = tile / 2;
-        unsigned a = static_cast<unsigned>(__cvta_generic_to_shared(&bars[slot]));
-        if (lane == 0) {
-            // T0 为当前槽登记一次 arrival 和 128 B 事务, 使 (arrival,tx) 从 (1,0) 变成 (0,128).
-            // bulk 写完对应 slots[slot] 后 tx 归零并推进这个槽的 phase, 其他槽的 barrier 不受影响.
-            MBARRIER_EXPECT(a, 128);
-            BULK_G2S(static_cast<unsigned>(__cvta_generic_to_shared(slots[slot])), out + 128 + tile * 32, a);
-        }
+
+    auto prefetch = [&](int tile) {
+        int slot = tile % 2;
+        unsigned slot_mbarrier_addr = static_cast<unsigned>(__cvta_generic_to_shared(&bars[slot]));
+        unsigned dst = static_cast<unsigned>(__cvta_generic_to_shared(slots[slot]));
+        MBARRIER_EXPECT(slot_mbarrier_addr, 128);
+        BULK_G2S(dst, out + 128 + tile * 32, slot_mbarrier_addr);
+    };
+
+    // T0 先启动 tile 0. 每轮提前搬运下一块, 最后一轮只消费 tile 3.
+    if (lane == 0) prefetch(0);
+    for (int tile = 0; tile < tiles; ++tile) {
+        if (lane == 0 && tile + 1 < tiles) prefetch(tile + 1);
+
+        // 当前 (slot, phase) 依次为 (0,0), (1,0), (0,1), (1,1).
+        // 全 warp 只等待当前槽, 另一槽的搬运可与当前槽的读取和写回重叠.
+        int slot = tile % 2;
+        int phase = (tile / 2) % 2;
+        unsigned slot_mbarrier_addr = static_cast<unsigned>(__cvta_generic_to_shared(&bars[slot]));
         unsigned done;
         do {
-            MBARRIER_WAIT(done, a, phase);
+            MBARRIER_WAIT(done, slot_mbarrier_addr, phase);
         } while (!done);
-        // 所有 lane wait 成功后读取相邻元素, tile0 的输出为 [1,0,3,2,...], tile1 以 [101,100,...] 开始.
+        // 相邻 lane 交换元素. 所有 lane 读完后, T0 才能在下一轮用 tile + 2 覆盖此槽.
         out[tile * 32 + lane] = slots[slot][lane ^ 1];
-        // 等待全部 lane 读完当前槽; 之后才允许 T0 继续下一轮, 避免下一次复用槽时覆盖仍在读取的数据.
+        FENCE_PROXY_ASYNC_SHARED();
         __syncwarp();
     }
 }

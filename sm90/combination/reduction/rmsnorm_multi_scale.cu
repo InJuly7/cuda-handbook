@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "reduction",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -28,6 +28,9 @@
 #include <cstdlib>
 #include <cuda_fp8.h>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -46,10 +49,11 @@ __global__ void rmsnorm_multi_scale_kernel(const float* in, float* out) {
     // mean(x^2)=128/32=4, RMS=sqrt(4)=2, rsqrtf 返回 1/2; 因此 y 为 [-1,+1,...].
     float y = x * rsqrtf(ss / 32.f);
     // 同一个 y 同时用于 FP32 输出和两种 FP8 量化尺度, 这样归约和归一化只需执行一次.
+    // Ti 从 out[3*i] 开始连续写 3 项. 例如 T1 写 out[3..5]=[1,2,8].
     // lane  | y   | FP8(y*2) | FP8(y*8)
     // T0    | -1  |    -2    |    -8
     // T1    | +1  |    +2    |    +8
-    // 后两项仍为量化域值, 反量化时分别除以 2 和 8. 本例所有数值均能用 E4M3 精确表示.
+    // 后两项仍为量化域值, 反量化时分别除以 2 和 8. 这些数值均能用 E4M3 精确表示.
     out[3 * i] = y;
     out[3 * i + 1] = float(__nv_fp8_e4m3(y * 2));
     out[3 * i + 2] = float(__nv_fp8_e4m3(y * 8));

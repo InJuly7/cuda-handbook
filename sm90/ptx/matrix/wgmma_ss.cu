@@ -42,6 +42,7 @@
 #include <cstdlib>
 #include <cstdint>
 #include <cuda_fp16.h>
+#include <random>
 
 // CUDA_CHECK(call): 检查 CUDA Runtime API 调用结果.
 // 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
@@ -237,35 +238,40 @@ __global__ void wgmma_ss_kernel(const __half* input_A, const __half* input_B, fl
     out[(st_gmem_D_r + 8) * 8 + st_gmem_D_c] = reg_C2;
     out[(st_gmem_D_r + 8) * 8 + st_gmem_D_c + 1] = reg_C3;
 }
+
 int main() {
     float *device = nullptr, host[64 * 8]{};
-    // A 按行递增, B 用不同的非零整数打乱顺序, 让 K 维读错位置时点积也随之改变.
-    // 输入都能用 half 精确表示, 点积加 1 最大为 16*1024*131+1, 在 FP32 精确整数范围内.
-    __half host_A[1024];
-    for (int i = 0; i < 1024; ++i) host_A[i] = __float2half(float(i + 1));
-    __half* device_A = nullptr;
+    __half host_A[64 * 16], host_B[16 * 8];
+    // 固定种子使 RS 和 SS 使用相同的行优先输入, 此时 D 的 512 个期望值互不相同.
+    // 8..15 左移 0..4 位只需 4 位有效数字, FP16 可精确表示.
+    std::mt19937 gen(4);
+    auto next_value = [&]() {
+        unsigned x = gen();
+        return __float2half(float((8 + x % 8) << ((x / 8) % 5)));
+    };
+    for (auto& a : host_A) a = next_value();
+    for (auto& b : host_B) b = next_value();
+    __half *device_A = nullptr, *device_B = nullptr;
     CUDA_CHECK(cudaMalloc(&device_A, sizeof(host_A)));
-    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
-    __half host_B[128];
-    for (int i = 0; i < 128; ++i) host_B[i] = __float2half(float((i * 37) % 131 + 1));
-    __half* device_B = nullptr;
     CUDA_CHECK(cudaMalloc(&device_B, sizeof(host_B)));
-    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
     CUDA_CHECK(cudaMalloc(&device, sizeof(host)));
+    CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
+    CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
+
     wgmma_ss_kernel<<<1, 128>>>(device_A, device_B, 1.f, device);
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
-    // CPU 直接按行优先布局计算 D[r][c] = 1 + sum_k A[r][k]*B[k][c], 逐个核对 512 个结果.
-    verify::generated(host, [&](int i) {
-        int r = i / 8, c = i % 8;
+    // CPU 直接按行优先坐标计算 D = A*B+C. 点积加 1 不超过 16*240*240+1, 可用 FP32 精确比较.
+    verify::check_indices(64, 8, [&](int r, int c) {
         float expected = 1.f;
         for (int k = 0; k < 16; ++k) {
             expected += __half2float(host_A[r * 16 + k]) * __half2float(host_B[k * 8 + c]);
         }
-        return expected;
+        return host[r * 8 + c] == expected;
     });
-    CUDA_CHECK(cudaFree(device));
+
     CUDA_CHECK(cudaFree(device_A));
     CUDA_CHECK(cudaFree(device_B));
+    CUDA_CHECK(cudaFree(device));
 }
