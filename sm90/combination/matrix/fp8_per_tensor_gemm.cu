@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "matrix",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -29,6 +29,9 @@
 #include <cuda_bf16.h>
 #include <cuda_fp8.h>
 
+// CUDA_CHECK(call) 检查 CUDA Runtime API 调用结果.
+// 执行一次 call, 失败时打印文件名, 行号和错误信息后退出.
+// call 返回 cudaError_t 的表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -42,22 +45,26 @@ __global__ void fp8_per_tensor_gemm_kernel(const float* A, const float* B, float
     int i = threadIdx.x;
     int st_gmem_C_r = i / 8;
     int st_gmem_C_c = i % 8;
-    // 一个 warp 计算 C[4][8], 每个 lane 对应逻辑坐标 r=i/8,c=i%8, A[4][4]*B[4][8].
-    // 量化域中 A[r][k]=FP8(r+k+1), B[k][c]=FP8(c%4+k+1), 所有示例整数都能精确表示.
+    // 一个 warp 计算 A[4][4] * B[4][8] = C[4][8]. lane i 负责 C[r][c], r = i / 8, c = i % 8.
+    // 每个 lane 读取 A 的第 r 行和 B 的第 c 列, 沿 k 累加 A[r][k] * B[k][c].
+    // A[r][k] = r + k + 1, B[k][c] = k + c + 1. 输入整数 1 到 11 均可用 FP8 E4M3 精确表示.
     float sum = 0;
     for (int k = 0; k < 4; ++k) {
-        int ld_gmem_A_r = st_gmem_C_r, ld_gmem_A_c = k;
-        int ld_gmem_B_r = k, ld_gmem_B_c = st_gmem_C_c;
+        int ld_gmem_A_r = i / 8;
+        int ld_gmem_A_c = k;
+        int ld_gmem_B_r = k;
+        int ld_gmem_B_c = i % 8;
         float a = float(__nv_fp8_e4m3(A[ld_gmem_A_r * 4 + ld_gmem_A_c]));
         float b = float(__nv_fp8_e4m3(B[ld_gmem_B_r * 8 + ld_gmem_B_c]));
         sum += a * b;
     }
-    // A/B 的反量化 scale 是整个 tensor 共用的常量 0.5 和 0.25.
-    // C=sum((a*0.5)*(b*0.25))=sum(a*b)*0.125, 因此两个 scale 可以合并到最后的输出计算.
-    // 例如 T0 计算 C[0][0]: sum=1*1+2*2+3*3+4*4=30, 反量化为 3.75, 转 BF16 后仍为 3.75.
-    // 此处由各 lane 用 FP32 循环累加量化域乘积, 最后转 BF16 再扩展为 FP32 回传验证.
+    // A 和 B 各自共用一个反量化系数. FP32 累加结束后, C[r][c] = sum * 0.5 * 0.25 = sum / 8.
+    // T4 计算 C[0][4]: sum = 1 * 5 + 2 * 6 + 3 * 7 + 4 * 8 = 70, 缩放后得到 8.75.
+    // T31 计算 C[3][7]: 最大点积 sum = 4 * 8 + 5 * 9 + 6 * 10 + 7 * 11 = 214, 缩放后得到 26.75.
+    // 每个 lane 将结果转为 BF16, 再扩展为 FP32 写回供 Host 验证.
     out[st_gmem_C_r * 8 + st_gmem_C_c] = __bfloat162float(__float2bfloat16(sum * scale_A * scale_B));
 }
+
 int main() {
     float host[32]{}, *device = nullptr;
     float host_A[16];
@@ -66,7 +73,7 @@ int main() {
     CUDA_CHECK(cudaMalloc(&device_A, sizeof(host_A)));
     CUDA_CHECK(cudaMemcpy(device_A, host_A, sizeof(host_A), cudaMemcpyHostToDevice));
     float host_B[32];
-    for (int i = 0; i < 32; ++i) host_B[i] = i / 8 + i % 4 + 1;
+    for (int i = 0; i < 32; ++i) host_B[i] = i / 8 + i % 8 + 1;
     float* device_B = nullptr;
     CUDA_CHECK(cudaMalloc(&device_B, sizeof(host_B)));
     CUDA_CHECK(cudaMemcpy(device_B, host_B, sizeof(host_B), cudaMemcpyHostToDevice));
@@ -77,9 +84,11 @@ int main() {
     CUDA_CHECK(cudaDeviceSynchronize());
     CUDA_CHECK(cudaMemcpy(host, device, sizeof(host), cudaMemcpyDeviceToHost));
     verify::check_indices(32, [&](int i) {
-        float s = 0;
-        for (int k = 0; k < 4; ++k) s += (i / 8 + k + 1) * (i % 4 + k + 1);
-        return std::abs(host[i] - s / 8) < 0.04f;
+        int r = i / 8, c = i % 8;
+        float sum = 0;
+        for (int k = 0; k < 4; ++k) sum += host_A[r * 4 + k] * host_B[k * 8 + c];
+        // 最大点积为 214, 所有点积除以 8 后都能用 BF16 精确表示.
+        return host[i] == sum / 8;
     });
 
     CUDA_CHECK(cudaFree(device));

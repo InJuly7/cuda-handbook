@@ -6,7 +6,7 @@
   "kind": "ptx",
   "topic": "synchronization",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [
     "mbarrier.arrive.expect_tx.shared::cluster",
     "st.async.shared::cluster.mbarrier::complete_tx::bytes"
@@ -31,6 +31,9 @@
 #include <cstdlib>
 #include <cooperative_groups.h>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 的调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -40,65 +43,89 @@
         }                                                                                                   \
     } while (0)
 
-// mbarrier.init.shared.b64 初始化一个 8 字节对齐的 shared barrier, 设置每 phase 的 arrival count.
-// "r" 为 32 位 shared 地址, "n" 为立即数 count.
+// mbarrier.init.shared.b64 [addr], 1: 初始化当前 CTA 的屏障.
+// 在 addr 处开始第 0 轮, 预期和剩余到达次数均设为 1, 事务计数清零.
+// addr (%0, "r"): CTA 共享内存中屏障的 32 位地址, 需 8 字节对齐.
+// count (%1, "n"): 32 位立即数, 本实验取 1, 只等对方 CTA 的 T0 到达一次.
 #define MBARRIER_INIT(addr, count) asm volatile("mbarrier.init.shared.b64 [%0], %1;" ::"r"(addr), "n"(count) : "memory")
-// mbarrier.arrive.expect_tx 将 pending arrival 减 1, 同时将预期事务字节数加入 tx-count.
-// phase 完成须 arrival count 和 tx-count 同时归零; _ 表示丢弃 state token.
+// mbarrier.arrive.expect_tx.shared::cta.b64 _, [addr], bytes: 向当前 CTA 的屏障报告一次到达并登记预期字节数.
+// 将 addr 处屏障的剩余到达次数减 1, 事务计数增加 bytes, 用 _ 丢弃状态令牌.
+// addr (%0, "r"):  CTA 共享内存中屏障的 32 位地址, 需 8 字节对齐.
+// bytes (%1, "r"): 32 位输入, 本次登记的预期传输字节数.
 #define MBARRIER_EXPECT(addr, bytes) asm volatile("mbarrier.arrive.expect_tx.shared::cta.b64 _, [%0], %1;" ::"r"(addr), "r"(bytes) : "memory")
-// mbarrier.try_wait.parity 检查给定 parity 的 phase 完成状态, 可短暂挂起调用线程; selp 将谓词转换为 0/1.
-// "=r" 为 32 位结果, "r" 为 shared 地址及 phase parity.
+// mbarrier.try_wait.parity.shared.b64 p, [addr], 0: 尝试等待目标轮次完成.
+// 检查 addr 处第 0 轮是否完成, 指令可短暂挂起调用线程. selp.u32 将谓词 p 转为 done = p ? 1 : 0.
+// done (%0, "=r"): 32 位输出, 0 表示该轮次尚未确认. 1 表示指定轮次已完成.
+// addr (%1, "r"):  CTA 共享内存中屏障的 32 位地址, 需 8 字节对齐.
+// phase (%2, "r"): 32 位输入, 目标轮次的奇偶位, 本实验取 0, 等待第 0 轮完成.
 #define MBARRIER_WAIT(done, addr, phase)                                                               \
     asm volatile("{ .reg .pred p; mbarrier.try_wait.parity.shared.b64 p,[%1],%2; selp.u32 %0,1,0,p; }" \
                  : "=r"(done)                                                                          \
                  : "r"(addr), "r"(phase)                                                               \
                  : "memory")
-// fence.proxy.async.shared::cta 建立 CTA shared 的 generic/async proxy 访问顺序, memory clobber 约束编译器重排.
+// fence.proxy.async.shared::cta: 在本 CTA 的共享内存上建立跨 proxy 的访问顺序.
+// 当前线程通过 generic proxy 初始化屏障后, 让 async proxy 看到屏障的初始状态.
 #define FENCE_PROXY_ASYNC_SHARED() asm volatile("fence.proxy.async.shared::cta;" ::: "memory")
-// mapa.shared::cluster.u32 dst,src,rank: 将本地 shared 偏移映射到目标 CTA 的对应 shared 地址, 三个操作数都是 32 位寄存器.
+// mapa.shared::cluster.u32 dst, src, rank: 映射到指定 CTA 的共享内存.
+// 保留 src 在源 CTA 共享内存中的偏移, 按 rank 选中对应 CTA, 把可用于远端访问的地址写入 dst.
+// dst (%0, "=r"): 32 位输出, 目标 CTA 的集群共享内存地址.
+// src (%1, "r"):  32 位输入, 源 CTA 共享内存中待映射对象的地址.
+// rank (%2, "r"): 32 位目标 CTA 编号, 用 1 - blockIdx.x 选中对方.
 #define MAPA_SHARED(dst, src, rank) asm volatile("mapa.shared::cluster.u32 %0,%1,%2;" : "=r"(dst) : "r"(src), "r"(rank))
-// mbarrier.arrive.expect_tx.shared::cluster.b64 _,[addr],bytes 对 remote barrier arrive 并增加预期事务字节数.
-// addr 和 bytes 都用 32 位 "r" 寄存器.
+// mbarrier.arrive.expect_tx.shared::cluster.b64 _, [addr], bytes: 向另一 CTA 的屏障报告一次到达并登记预期字节数.
+// 将 addr 处远端屏障的剩余到达次数减 1, 事务计数增加 bytes. 远端到达必须用 _ 丢弃状态令牌.
+// addr (%0, "r"):  目标 CTA 共享内存中屏障的 32 位集群地址, 需 8 字节对齐.
+// bytes (%1, "r"): 32 位输入, 本实验登记 4 字节, 对应一次 u32 异步写入.
 #define MBARRIER_REMOTE_EXPECT(addr, bytes) \
     asm volatile("mbarrier.arrive.expect_tx.shared::cluster.b64 _,[%0],%1;" ::"r"(addr), "r"(bytes) : "memory")
-// st.async.shared::cluster.mbarrier::complete_tx::bytes.u32 [dst],value,[bar]: 异步写入远端 shared 的 4 B 无符号整数.
-// dst 和 bar 都指向目标 CTA, 数据写完时自动将其 mbarrier 的 tx-count 减少 4 B.
-// %0=远端目的地址, %1=value, %2=远端 mbarrier 地址, 三个输入均为 32 位 "r" 寄存器.
+// st.async.shared::cluster.mbarrier::complete_tx::bytes.u32 [dst], value, [bar]: 向另一 CTA 的共享内存异步写入 4 字节.
+// 将 value 异步写入 dst, 写入完成后硬件将 bar 处远端屏障的事务计数减 4.
+// dst (%0, "r"):   目标 CTA 共享内存中接收数据的 32 位集群地址, 需 4 字节对齐.
+// value (%1, "r"): 32 位输入, 当前 CTA 的 T0 从 in[blockIdx.x] 读出的无符号整数.
+// bar (%2, "r"):   目标 CTA 共享内存中屏障的 32 位集群地址, 需 8 字节对齐.
 #define ST_ASYNC_REMOTE(dst, value, bar) \
     asm volatile("st.async.shared::cluster.mbarrier::complete_tx::bytes.u32 [%0],%1,[%2];" ::"r"(dst), "r"(value), "r"(bar) : "memory")
-// 发布本地 mbarrier 初始化, 与后续 cluster 同步配合使远端 CTA 可以操作该对象.
+// fence.mbarrier_init.release.cluster: 向集群发布屏障初始化结果.
+// 配合集群同步, 让其他 CTA 看到当前线程对本 CTA 共享内存中屏障的初始化结果.
 #define MBARRIER_INIT_RELEASE() asm volatile("fence.mbarrier_init.release.cluster;" ::: "memory")
 __global__ void __cluster_dims__(2, 1, 1) cluster_barrier_tx_kernel(const unsigned* in, int* out) {
-    __shared__ __align__(8) unsigned long long b;
+    __shared__ __align__(8) unsigned long long mbarrier;
     __shared__ unsigned value;
-    unsigned a = static_cast<unsigned>(__cvta_generic_to_shared(&b)), v = static_cast<unsigned>(__cvta_generic_to_shared(&value));
+    unsigned mbarrier_addr = static_cast<unsigned>(__cvta_generic_to_shared(&mbarrier));
+    unsigned value_addr = static_cast<unsigned>(__cvta_generic_to_shared(&value));
     if (threadIdx.x == 0) {
-        // 每个 CTA 只有 T0 初始化自己的 b: phase0, pending arrival=1, tx-count=0.
-        MBARRIER_INIT(a, 1);
+        // CTA_0/CTA_1 的 T0 各自初始化本 CTA 的 mbarrier, phase=0, pending=1, tx_count=0.
+        MBARRIER_INIT(mbarrier_addr, 1);
+        // 配合后续的 cluster.sync(), 让其他 CTA 看到本 CTA 的 mbarrier 初始化结果.
         MBARRIER_INIT_RELEASE();
+        // 让 async proxy 看到线程 0 通过 generic proxy 完成的 mbarrier 初始化结果.
         FENCE_PROXY_ASYNC_SHARED();
     }
+    // CTA_0/CTA_1 的 32 个线程等 T0 初始化并发布 mbarrier.
     __syncthreads();
     auto cluster = cooperative_groups::this_cluster();
-    // 保证两个 CTA 的 b 均已初始化, 远端 arrive.expect_tx 和 st.async 才能使用它们.
+    // 两个 CTA 的所有线程都到达后, 各自的 T0 才能访问对方已初始化的 mbarrier.
     cluster.sync();
     if (threadIdx.x == 0) {
-        unsigned rb, rv, done;
-        MAPA_SHARED(rb, a, 1 - blockIdx.x);
-        MAPA_SHARED(rv, v, 1 - blockIdx.x);
-        // rb 指向对方的 b, rv 指向对方的 value. 两个 CTA 互相发送:
-        // CTA0 -> rb1 预期 4 B -> rv1 写 17 -> 完成 b1 的事务
-        // CTA1 -> rb0 预期 4 B -> rv0 写 18 -> 完成 b0 的事务
-        // 对接收方的本地 b, (arrival,tx)=(1,0) -> (0,4) -> (0,0), phase0 自动完成.
-        // remote expect 只表示数据即将写入, 本地 try_wait 成功才保证 4 B 写入完成并可读取.
-        MBARRIER_REMOTE_EXPECT(rb, 4);
-        ST_ASYNC_REMOTE(rv, in[blockIdx.x], rb);
+        unsigned another_rank_mbarrier_addr, another_rank_value_addr, done;
+        // CTA_0 的 T0 选 rank 1, CTA_1 的 T0 选 rank 0, 分别取得对方 mbarrier 和 value 的集群地址.
+        MAPA_SHARED(another_rank_mbarrier_addr, mbarrier_addr, 1 - blockIdx.x);
+        MAPA_SHARED(another_rank_value_addr, value_addr, 1 - blockIdx.x);
+        // 同时修改另一个CTA another_rank_mbarrier_addr 的 mbarrier 中的两个计数器
+        // pending--, tx_count += 4
+        MBARRIER_REMOTE_EXPECT(another_rank_mbarrier_addr, 4);
+        // 当前 CTA 向另一个 CTA 的 shared memory 异步写入 4 字节
+        // CTA_0 的 T0 将 in[0] = 17 写入 CTA_1 的 value, CTA_1 的 T0 将 in[1] = 18 写入 CTA_0 的 value.
+        ST_ASYNC_REMOTE(another_rank_value_addr, in[blockIdx.x], another_rank_mbarrier_addr);
+        // 每个 T0 等待本 CTA 的 mbarrier. 对方写入完成后, 硬件将本 CTA 的 tx_count 减 4.
+        // 第 0 轮的 pending 和 tx_count 都归零后, 该轮完成, T0 才能读取 value.
         do {
-            MBARRIER_WAIT(done, a, 0);
+            MBARRIER_WAIT(done, mbarrier_addr, 0);
         } while (!done);
+        // CTA_0 读到 18, CTA_1 读到 17, 分别写入 out[0] 和 out[1].
         out[blockIdx.x] = value;
     }
-    // CTA0 读到 18, CTA1 读到 17, 退出前确保远端操作都已结束.
+    // 两个 CTA 都读完收到的值后再退出, 防止任一 CTA 提前退出导致其共享内存失效.
     cluster.sync();
 }
 int main() {

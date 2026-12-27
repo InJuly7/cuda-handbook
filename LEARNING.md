@@ -1,6 +1,6 @@
 # 学习进度
 
-已学习 207 / 346
+已学习 223 / 346
 
 <details><summary>Ampere / SM80 (181 / 285)</summary>
 
@@ -451,27 +451,27 @@
 
 </details>
 
-<details><summary>Hopper / SM90 (26 / 42)</summary>
+<details><summary>Hopper / SM90 (42 / 42)</summary>
 
-<details><summary>ptx/synchronization (2 / 4)</summary>
+<details><summary>ptx/synchronization (4 / 4)</summary>
 
 - [x] 286. [mbarrier phase parity](sm90/ptx/synchronization/mbarrier_parity.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.synchronization.mbarrier_parity -->
 - [x] 309. [Nonblocking mbarrier.test_wait parity](sm90/ptx/synchronization/mbarrier_test_parity.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.synchronization.mbarrier_test_parity -->
-- [ ] 310. [Remote cluster mbarrier arrival](sm90/ptx/synchronization/cluster_barrier_remote.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.cluster_barrier_remote -->
-- [ ] 311. [Remote cluster mbarrier transaction](sm90/ptx/synchronization/cluster_barrier_tx.cu) - `sm_90`  <!-- lesson: sm90.ptx.synchronization.cluster_barrier_tx -->
+- [x] 310. [Remote cluster mbarrier arrival](sm90/ptx/synchronization/cluster_barrier_remote.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.ptx.synchronization.cluster_barrier_remote -->
+- [x] 311. [Remote cluster mbarrier transaction](sm90/ptx/synchronization/cluster_barrier_tx.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.ptx.synchronization.cluster_barrier_tx -->
 
 </details>
 
-<details><summary>ptx/matrix (4 / 8)</summary>
+<details><summary>ptx/matrix (8 / 8)</summary>
 
 - [x] 287. [stmatrix](sm90/ptx/matrix/stmatrix.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.stmatrix -->
 - [x] 288. [stmatrix transpose](sm90/ptx/matrix/stmatrix_trans.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.stmatrix_trans -->
 - [x] 298. [WGMMA shared/shared](sm90/ptx/matrix/wgmma_ss.cu) - `sm_90a` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.wgmma_ss -->
 - [x] 299. [WGMMA register/shared](sm90/ptx/matrix/wgmma_rs.cu) - `sm_90a` 12-26 01:10 <!-- lesson: sm90.ptx.matrix.wgmma_rs -->
-- [ ] 316. [WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_fp8_ss -->
-- [ ] 317. [WGMMA bf16.bf16](sm90/ptx/matrix/wgmma_bf16_ss.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_bf16_ss -->
-- [ ] 324. [Register/shared WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_fp8_rs -->
-- [ ] 325. [Register/shared WGMMA bf16.bf16](sm90/ptx/matrix/wgmma_bf16_rs.cu) - `sm_90a`  <!-- lesson: sm90.ptx.matrix.wgmma_bf16_rs -->
+- [x] 316. [WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_ss.cu) - `sm_90a` 12-27 18:09 <!-- lesson: sm90.ptx.matrix.wgmma_fp8_ss -->
+- [x] 317. [WGMMA bf16.bf16](sm90/ptx/matrix/wgmma_bf16_ss.cu) - `sm_90a` 12-27 18:09 <!-- lesson: sm90.ptx.matrix.wgmma_bf16_ss -->
+- [x] 324. [Register/shared WGMMA e4m3.e4m3](sm90/ptx/matrix/wgmma_fp8_rs.cu) - `sm_90a` 12-27 18:09 <!-- lesson: sm90.ptx.matrix.wgmma_fp8_rs -->
+- [x] 325. [Register/shared WGMMA bf16.bf16](sm90/ptx/matrix/wgmma_bf16_rs.cu) - `sm_90a` 12-27 18:09 <!-- lesson: sm90.ptx.matrix.wgmma_bf16_rs -->
 
 </details>
 
@@ -490,11 +490,11 @@
 
 </details>
 
-<details><summary>ptx/async (2 / 3)</summary>
+<details><summary>ptx/async (3 / 3)</summary>
 
 - [x] 293. [Bulk global to shared copy](sm90/ptx/async/bulk_load.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.async.bulk_load -->
 - [x] 294. [Bulk shared to global copy](sm90/ptx/async/bulk_store.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.async.bulk_store -->
-- [ ] 312. [Async proxy fence for global data](sm90/ptx/async/fence_proxy_global.cu) - `sm_90`  <!-- lesson: sm90.ptx.async.fence_proxy_global -->
+- [x] 312. [Async proxy fence for global data](sm90/ptx/async/fence_proxy_global.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.ptx.async.fence_proxy_global -->
 
 </details>
 
@@ -504,11 +504,11 @@
 
 </details>
 
-<details><summary>ptx/tma (2 / 3)</summary>
+<details><summary>ptx/tma (3 / 3)</summary>
 
 - [x] 296. [Tensor map load](sm90/ptx/tma/tma_load.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.tma.tma_load -->
 - [x] 297. [Tensor map store](sm90/ptx/tma/tma_store.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.tma.tma_store -->
-- [ ] 315. [Device-side tensor map update](sm90/ptx/tma/tensormap_replace.cu) - `sm_90a`  <!-- lesson: sm90.ptx.tma.tensormap_replace -->
+- [x] 315. [Device-side tensor map update](sm90/ptx/tma/tensormap_replace.cu) - `sm_90a` 12-27 18:09 <!-- lesson: sm90.ptx.tma.tensormap_replace -->
 
 </details>
 
@@ -535,31 +535,31 @@
 
 </details>
 
-<details><summary>combination/reduction (0 / 1)</summary>
+<details><summary>combination/reduction (1 / 1)</summary>
 
-- [ ] 307. [RMSNorm with two FP8 output scales](sm90/combination/reduction/rmsnorm_multi_scale.cu) - `sm_90`  <!-- lesson: sm90.combination.reduction.rmsnorm_multi_scale -->
+- [x] 307. [RMSNorm with two FP8 output scales](sm90/combination/reduction/rmsnorm_multi_scale.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.combination.reduction.rmsnorm_multi_scale -->
 
 </details>
 
-<details><summary>ptx/memory (1 / 2)</summary>
+<details><summary>ptx/memory (2 / 2)</summary>
 
 - [x] 313. [Vector BF16x2 reduction store](sm90/ptx/memory/red_bf16_vector.cu) - `sm_90` 12-26 01:10 <!-- lesson: sm90.ptx.memory.red_bf16_vector -->
-- [ ] 322. [NVLink multicast load-reduce and store](sm90/ptx/memory/multimem_allreduce.cu) - `sm_90`  <!-- lesson: sm90.ptx.memory.multimem_allreduce -->
+- [x] 322. [NVLink multicast load-reduce and store](sm90/ptx/memory/multimem_allreduce.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.ptx.memory.multimem_allreduce -->
 
 </details>
 
-<details><summary>combination/async (0 / 2)</summary>
+<details><summary>combination/async (2 / 2)</summary>
 
-- [ ] 314. [Two-stage barrier ring with phase reuse](sm90/combination/async/mbarrier_ring.cu) - `sm_90`  <!-- lesson: sm90.combination.async.mbarrier_ring -->
-- [ ] 327. [Warp-specialized producer and consumer ring](sm90/combination/async/warp_specialized_pipeline.cu) - `sm_90`  <!-- lesson: sm90.combination.async.warp_specialized_pipeline -->
+- [x] 314. [Two-stage barrier ring with phase reuse](sm90/combination/async/mbarrier_ring.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.combination.async.mbarrier_ring -->
+- [x] 327. [Warp-specialized producer and consumer ring](sm90/combination/async/warp_specialized_pipeline.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.combination.async.warp_specialized_pipeline -->
 
 </details>
 
-<details><summary>combination/matrix (0 / 3)</summary>
+<details><summary>combination/matrix (3 / 3)</summary>
 
-- [ ] 318. [FP8 attention per-token QK and per-head V scales](sm90/combination/matrix/attention_fp8_scales.cu) - `sm_90`  <!-- lesson: sm90.combination.matrix.attention_fp8_scales -->
-- [ ] 319. [Probability scaling before FP8 PV multiplication](sm90/combination/matrix/attention_fp8_probability.cu) - `sm_90`  <!-- lesson: sm90.combination.matrix.attention_fp8_probability -->
-- [ ] 326. [Per-tensor scaled FP8 GEMM epilogue](sm90/combination/matrix/fp8_per_tensor_gemm.cu) - `sm_90`  <!-- lesson: sm90.combination.matrix.fp8_per_tensor_gemm -->
+- [x] 318. [FP8 attention per-token QK and per-head V scales](sm90/combination/matrix/attention_fp8_scales.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.combination.matrix.attention_fp8_scales -->
+- [x] 319. [Probability scaling before FP8 PV multiplication](sm90/combination/matrix/attention_fp8_probability.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.combination.matrix.attention_fp8_probability -->
+- [x] 326. [Per-tensor scaled FP8 GEMM epilogue](sm90/combination/matrix/fp8_per_tensor_gemm.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.combination.matrix.fp8_per_tensor_gemm -->
 
 </details>
 
@@ -569,9 +569,9 @@
 
 </details>
 
-<details><summary>combination/histogram (0 / 1)</summary>
+<details><summary>combination/histogram (1 / 1)</summary>
 
-- [ ] 321. [Distributed shared-memory histogram combine](sm90/combination/histogram/cluster_histogram.cu) - `sm_90`  <!-- lesson: sm90.combination.histogram.cluster_histogram -->
+- [x] 321. [Distributed shared-memory histogram combine](sm90/combination/histogram/cluster_histogram.cu) - `sm_90` 12-27 18:09 <!-- lesson: sm90.combination.histogram.cluster_histogram -->
 
 </details>
 

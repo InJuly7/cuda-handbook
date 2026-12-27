@@ -6,7 +6,7 @@
   "kind": "combination",
   "topic": "matrix",
   "target": "sm_90",
-  "learned": false,
+  "learned": true,
   "primitives": [],
   "variants": [],
   "knowledge_points": [
@@ -28,6 +28,9 @@
 #include <cstdlib>
 #include <cuda_fp8.h>
 
+// CUDA_CHECK(call): 检查 CUDA Runtime API 的调用结果.
+// 执行 call 一次, 若返回值不是 cudaSuccess, 则打印文件名, 行号和错误信息并退出程序.
+// call: 返回 cudaError_t 的 CUDA Runtime API 调用表达式.
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
@@ -56,7 +59,9 @@ attention_fp8_scales_kernel(const float* key, const float* value, const float* s
     // v_fp8=lane%3+1, V 的反量化尺度为 2, 因此实际 V=[2,4,6,2,...].
     // 每个 lane 计算 s=w, y=w*v_real; XOR shuffle 分别求整行分母和加权和.
     // 最终 y/s 是完整的 sum(softmax(score_i)*v_real_i), 所有 lane 得到相同结果 (约 3.93526).
-    float s = expf(score - m), y = s * float(__nv_fp8_e4m3(value[lane])) * scale_V;
+    // 例如 T2 的 score=2*3*0.5*0.5=1.5 恰好等于最大值, 初始权重为 1, 对分母贡献 1, 对分子贡献 1*3*2=6.
+    float s = expf(score - m);
+    float y = s * float(__nv_fp8_e4m3(value[lane])) * scale_V;
     for (int d = 16; d; d /= 2) {
         s += __shfl_xor_sync(0xffffffff, s, d);
         y += __shfl_xor_sync(0xffffffff, y, d);

@@ -37,41 +37,6 @@
 #include <cstdlib>
 #include <cstdint>
 
-// mbarrier 的语义模型, 仅用于理解, 不调用. 可将 address 想象成 MBarrierModel*.
-// 字段表示逻辑状态. 实际硬件以 64 位对象保存状态, arrive 原子更新状态并提供内存同步.
-struct MBarrierModel {
-    unsigned expected;  // 每轮预期到达次数.
-    unsigned pending;   // 本轮剩余到达次数.
-    unsigned phase;     // 当前同步轮次.
-    bool valid;         // 对象是否有效.
-
-    // MBARRIER_INIT(address, 32) 对应 address->init(32).
-    void init(unsigned count) {
-        expected = count;
-        pending = count;
-        phase = 0;
-        valid = true;
-    }
-
-    // MBARRIER_ARRIVE(state, address) 对应 state = address->arrive().
-    uint64_t arrive() {
-        uint64_t state = phase;  // 用 phase 表示真实 token 的等待语义.
-        --pending;
-        if (pending == 0) {
-            ++phase;
-            pending = expected;
-        }
-        return state;
-    }
-
-    // MBARRIER_TEST_WAIT(done, address, state) 对应 done = address->test_wait(state).
-    // state 必须来自同一个 barrier 的当前轮或刚完成的上一轮.
-    bool test_wait(uint64_t state) const { return phase != state; }
-
-    // MBARRIER_INVAL(address) 对应 address->inval().
-    void inval() { valid = false; }
-};
-
 #define CUDA_CHECK(call)                                                                                    \
     do {                                                                                                    \
         cudaError_t err = (call);                                                                           \
